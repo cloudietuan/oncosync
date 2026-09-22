@@ -229,26 +229,31 @@ const Landing = () => {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.2, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="relative rounded-2xl overflow-hidden border border-border/30 group" style={{ boxShadow: '0 25px 80px -20px hsla(258, 65%, 50%, 0.15), 0 10px 30px -10px hsla(0, 0%, 0%, 0.08)' }}>
-              <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-background/15 to-transparent z-10" />
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent z-10" />
+            <div
+              className="relative rounded-2xl overflow-hidden border border-border/30 group cursor-pointer"
+              style={{ boxShadow: '0 25px 80px -20px hsla(258, 65%, 50%, 0.15), 0 10px 30px -10px hsla(0, 0%, 0%, 0.08)' }}
+              onClick={() => navigate('/app')}
+              role="button"
+              aria-label="Preview the App"
+            >
+              <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-background/15 to-transparent z-10 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent z-10 pointer-events-none" />
               <img
                 src={heroIllustration}
                 alt="DNA helix and molecular structures illustration"
-                width={1280}
-                height={720}
+                width={1024}
+                height={1024}
                 className="w-full h-auto"
               />
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
-                <motion.button
-                  onClick={() => navigate('/app')}
-                  className="vax-btn-primary text-xs py-2 px-5 rounded-full shadow-xl backdrop-blur-sm"
+                <motion.div
+                  className="vax-btn-primary text-xs py-2 px-5 rounded-full shadow-xl backdrop-blur-sm inline-flex items-center gap-1.5"
                   whileHover={{ scale: 1.06, y: -2 }}
                   whileTap={{ scale: 0.96 }}
                   transition={{ type: 'spring', stiffness: 400, damping: 17 }}
                 >
                   Preview the App <ArrowRight size={14} />
-                </motion.button>
+                </motion.div>
               </div>
             </div>
           </motion.div>
