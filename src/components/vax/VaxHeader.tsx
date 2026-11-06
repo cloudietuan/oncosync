@@ -38,7 +38,7 @@ const VaxHeader = () => {
             OncoSync
           </h1>
           <p className="text-[10px] text-muted-foreground/60 font-medium tracking-wide hidden md:block leading-tight">
-            Pancreatic Cancer Vaccine Companion
+            Clinical Oncology Workspace · Physicians &amp; Staff
           </p>
         </div>
       </div>
@@ -50,7 +50,7 @@ const VaxHeader = () => {
         >
           {dark ? <Sun size={16} /> : <Moon size={16} />}
         </button>
-        <span className="vax-badge-amber shrink-0 text-[10px]">Research Only</span>
+        <span className="vax-badge-amber shrink-0 text-[10px]">Clinician Mode</span>
       </div>
     </header>
   );
