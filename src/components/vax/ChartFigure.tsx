@@ -1,4 +1,6 @@
 import { useId, type ReactNode } from 'react';
+import ProvenanceLabel from './ProvenanceLabel';
+import type { DatasetKey } from '@/data/provenance';
 
 interface ChartFigureProps {
   title: ReactNode;
@@ -9,13 +11,15 @@ interface ChartFigureProps {
   className?: string;
   /** Show the summary visually as well as to assistive tech. */
   showSummary?: boolean;
+  /** Dataset release(s) the figure is drawn from. */
+  provenance?: DatasetKey | DatasetKey[];
 }
 
 /**
  * Accessible wrapper for charts: the SVG is hidden from assistive tech and a
  * text summary is provided instead (WCAG 1.1.1 text alternative).
  */
-const ChartFigure = ({ title, summary, actions, children, className = '', showSummary = true }: ChartFigureProps) => {
+const ChartFigure = ({ title, summary, actions, children, className = '', showSummary = true, provenance }: ChartFigureProps) => {
   const id = useId();
   return (
     <figure className={`vax-card min-w-0 ${className}`} aria-labelledby={`${id}-t`} aria-describedby={`${id}-d`}>
@@ -31,6 +35,7 @@ const ChartFigure = ({ title, summary, actions, children, className = '', showSu
       <figcaption id={`${id}-d`} className={showSummary ? 'mt-3 text-[12px] leading-relaxed text-muted-foreground' : 'sr-only'}>
         {summary}
       </figcaption>
+      {provenance && <ProvenanceLabel dataset={provenance} className="mt-2" />}
     </figure>
   );
 };

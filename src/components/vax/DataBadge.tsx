@@ -1,6 +1,9 @@
 import { Database, FlaskConical, Lightbulb, Upload } from 'lucide-react';
+import { DATASETS, type DatasetKey } from '@/data/provenance';
 
 export type DataKind = 'geo' | 'simulated' | 'hypothetical' | 'user';
+
+export const KIND_TO_DATASET: Record<DataKind, DatasetKey> = { geo: 'gse62452', simulated: 'simulated', hypothetical: 'hypothetical', user: 'user' };
 
 const config: Record<DataKind, { label: string; className: string; Icon: typeof Database; title: string }> = {
   geo: {
@@ -37,8 +40,9 @@ interface DataBadgeProps {
 /** Plain-language label that says where the numbers on screen come from. */
 const DataBadge = ({ kind, className = '' }: DataBadgeProps) => {
   const { label, className: cls, Icon, title } = config[kind];
+  const d = DATASETS[KIND_TO_DATASET[kind]];
   return (
-    <span className={`${cls} gap-1 whitespace-nowrap ${className}`} title={title}>
+    <span className={`${cls} gap-1 whitespace-nowrap ${className}`} title={`${title} Release: ${d.release}${d.date !== 'n/a' ? ` (${d.date})` : ''}.`}>
       <Icon size={11} aria-hidden="true" />
       {label}
     </span>
