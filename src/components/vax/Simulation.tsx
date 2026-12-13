@@ -1,10 +1,12 @@
-import { useState } from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { FlaskConical } from 'lucide-react';
+import { useMemo, useState, useDeferredValue, useId } from 'react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Label } from 'recharts';
+import { RotateCcw, Shuffle } from 'lucide-react';
 import AlertBox from './AlertBox';
-import EmptyState from './EmptyState';
-import { ChartSkeleton } from './ChartSkeleton';
-import { jStat } from '@/lib/statistics';
+import DataBadge from './DataBadge';
+import ChartFigure from './ChartFigure';
+import InfoTooltip from './InfoTooltip';
+import { runVaccineBootstrap, DEFAULT_SIM_PARAMS, type SimParams, type SimPatient } from '@/lib/simulation';
+import { useIsMobile } from '@/hooks/use-mobile';
 import type { ExpressionData, ClinicalRecord } from '@/data/gse62452';
 
 interface SimulationProps {
@@ -12,143 +14,186 @@ interface SimulationProps {
   clin: ClinicalRecord[] | null;
 }
 
-interface SimResults {
-  meanBenefit: number;
-  ci: [number, number];
-  histogram: { bin: string; count: number }[];
-  responders: number;
-  total: number;
+const AXIS = 'hsl(220, 9%, 40%)';
+
+interface SliderProps {
+  id: string;
+  label: string;
+  help: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  format: (v: number) => string;
+  onChange: (v: number) => void;
 }
 
+const ParamSlider = ({ id, label, help, value, min, max, step, format, onChange }: SliderProps) => (
+  <div>
+    <div className="flex items-center justify-between gap-2">
+      <label htmlFor={id} className="vax-label mb-0 flex items-center gap-1">
+        {label} <InfoTooltip term={label} definition={help} />
+      </label>
+      <output htmlFor={id} className="text-[13px] font-semibold tabular-nums text-foreground">{format(value)}</output>
+    </div>
+    <input
+      id={id}
+      type="range"
+      min={min}
+      max={max}
+      step={step}
+      value={value}
+      onChange={e => onChange(parseFloat(e.target.value))}
+      aria-valuetext={format(value)}
+      className="vax-range mt-2"
+    />
+  </div>
+);
+
 const Simulation = ({ expr, clin }: SimulationProps) => {
-  const [running, setRunning] = useState(false);
-  const [results, setResults] = useState<SimResults | null>(null);
-  const [params, setParams] = useState({ efficacy: 0.35, nBootstrap: 500, responseBias: 0.6 });
+  const uid = useId();
+  const isMobile = useIsMobile();
+  const [params, setParams] = useState<SimParams>(DEFAULT_SIM_PARAMS);
+  const deferred = useDeferredValue(params);
+  const set = <K extends keyof SimParams>(k: K, v: SimParams[K]) => setParams(p => ({ ...p, [k]: v }));
 
-  const runSimulation = () => {
-    if (!expr || !clin) return;
-    setRunning(true);
-    setTimeout(() => {
-      const geneIdx = expr.genes.findIndex(g => g.toUpperCase() === 'APOC1');
-      const geneExpr = geneIdx >= 0 ? expr.values[geneIdx] : expr.values[0];
-      const threshold = [...geneExpr].sort((a, b) => a - b)[Math.floor(geneExpr.length / 2)];
-      const validClin = clin.filter(c => c.time_to_event_days != null && expr.samples.includes(c.sample_id));
-      const bootstrapResults: number[] = [];
+  const cohort = useMemo<SimPatient[]>(() => {
+    if (!expr || !clin) return [];
+    const gi = expr.genes.findIndex(g => g.toUpperCase() === 'APOC1');
+    if (gi < 0) return [];
+    const byId = new Map(clin.map(c => [c.sample_id, c]));
+    return expr.samples
+      .map((s, i) => ({ c: byId.get(s), x: expr.values[gi][i] }))
+      .filter(d => d.c && d.c.time_to_event_days != null)
+      .map(d => ({ time: d.c!.time_to_event_days as number, event: d.c!.event, apoc1: d.x }));
+  }, [expr, clin]);
 
-      for (let b = 0; b < params.nBootstrap; b++) {
-        let treatedBenefit = 0;
-        let n = 0;
-        validClin.forEach(c => {
-          const idx = expr.samples.indexOf(c.sample_id);
-          const exprVal = geneExpr[idx];
-          const isHighExpr = exprVal >= threshold;
-          const responseProb = isHighExpr ? params.responseBias : (1 - params.responseBias);
-          if (Math.random() < responseProb) {
-            const benefit = c.time_to_event_days! * params.efficacy * (0.5 + Math.random());
-            treatedBenefit += benefit;
-            n++;
-          }
-        });
-        bootstrapResults.push(n > 0 ? treatedBenefit / n : 0);
-      }
+  const results = useMemo(() => (cohort.length >= 4 ? runVaccineBootstrap(cohort, deferred) : null), [cohort, deferred]);
+  const stale = deferred !== params;
 
-      bootstrapResults.sort((a, b) => a - b);
-      const meanBenefit = jStat.mean(bootstrapResults);
-      const ci: [number, number] = [
-        bootstrapResults[Math.floor(params.nBootstrap * 0.025)],
-        bootstrapResults[Math.floor(params.nBootstrap * 0.975)]
-      ];
+  const pct = (v: number) => `${Math.round(v * 100)}%`;
+  const days = (v: number) => (Number.isFinite(v) ? `${Math.round(v)} d` : '—');
 
-      const min = bootstrapResults[0];
-      const max = bootstrapResults[bootstrapResults.length - 1];
-      const binCount = 30;
-      const binSize = (max - min) / binCount;
-      const bins: { bin: string; count: number }[] = [];
-      for (let i = 0; i < binCount; i++) {
-        const lo = min + i * binSize;
-        const hi = lo + binSize;
-        const count = bootstrapResults.filter(v => v >= lo && (i === binCount - 1 ? v <= hi : v < hi)).length;
-        bins.push({ bin: lo.toFixed(0), count });
-      }
-
-      setResults({
-        meanBenefit,
-        ci,
-        histogram: bins,
-        responders: Math.round(validClin.length * params.responseBias),
-        total: validClin.length,
-      });
-      setRunning(false);
-    }, 600);
-  };
+  const summary = results
+    ? `Distribution of the simulated change in Kaplan-Meier median survival across ${results.deltas.length} bootstrap resamples of ${results.n} patients, assuming responders have hazard ratio ${params.hazardRatio.toFixed(2)}. ` +
+      `Mean change ${days(results.mean)}; 95% percentile interval ${days(results.ci[0])} to ${days(results.ci[1])}. These numbers follow from the assumptions, not from any trial.`
+    : 'No simulation available.';
 
   return (
     <div className="space-y-6">
+      <AlertBox
+        variant="warning"
+        title="Hypothetical model, not a prediction"
+        description="No Qβ–APOC1 vaccine effect has been measured. The hazard ratio and response rates below are your assumptions. Resampling only shows how much an assumed effect would vary across cohorts of this size."
+      />
 
-      <AlertBox variant="warning" icon="⚠" title="Simulation Disclaimer" description="This is a hypothetical model assuming treatment effects not clinically established. For educational exploration only." />
-
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 lg:gap-6">
-        <div className="vax-card">
-          <h3 className="font-semibold text-sm mb-4">Parameters</h3>
-          <div className="space-y-5">
-            <div>
-              <label className="vax-label">Assumed Efficacy: {(params.efficacy * 100).toFixed(0)}%</label>
-              <input type="range" min="0.1" max="0.8" step="0.05" value={params.efficacy} onChange={e => setParams({ ...params, efficacy: parseFloat(e.target.value) })} className="w-full mt-2" />
-            </div>
-            <div>
-              <label className="vax-label">Bootstrap Iterations</label>
-              <select className="vax-input" value={params.nBootstrap} onChange={e => setParams({ ...params, nBootstrap: parseInt(e.target.value) })}>
-                <option value={200}>200</option>
-                <option value={500}>500</option>
-                <option value={1000}>1000</option>
-              </select>
-            </div>
-            <div>
-              <label className="vax-label">High-APOC1 Response Bias: {(params.responseBias * 100).toFixed(0)}%</label>
-              <input type="range" min="0.3" max="0.9" step="0.05" value={params.responseBias} onChange={e => setParams({ ...params, responseBias: parseFloat(e.target.value) })} className="w-full mt-2" />
-            </div>
-            <button onClick={runSimulation} disabled={running || !expr || !clin} className="vax-btn-primary w-full disabled:opacity-50">
-              {running ? 'Running...' : 'Run Simulation'}
-            </button>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+        <section className="vax-card space-y-5" aria-labelledby={`${uid}-params`}>
+          <div className="flex items-center justify-between gap-2">
+            <h2 id={`${uid}-params`} className="font-semibold text-sm">Assumptions</h2>
+            <DataBadge kind="hypothetical" />
           </div>
-        </div>
+          <ParamSlider id={`${uid}-hr`} label="Responder hazard ratio" value={params.hazardRatio} min={0.3} max={1} step={0.05}
+            help="Assumed multiplicative effect on the hazard of death for patients who respond. 1.0 = no effect; 0.7 = 30% lower hazard."
+            format={v => v.toFixed(2)} onChange={v => set('hazardRatio', v)} />
+          <ParamSlider id={`${uid}-ph`} label="Response rate, APOC1-high" value={params.pHigh} min={0} max={1} step={0.05}
+            help="Assumed probability that a patient with APOC1 at or above the cutoff responds."
+            format={pct} onChange={v => set('pHigh', v)} />
+          <ParamSlider id={`${uid}-pl`} label="Response rate, APOC1-low" value={params.pLow} min={0} max={1} step={0.05}
+            help="Assumed probability that a patient below the cutoff responds."
+            format={pct} onChange={v => set('pLow', v)} />
+          <ParamSlider id={`${uid}-cut`} label="APOC1 cutoff percentile" value={params.cutoffPercentile} min={0.1} max={0.9} step={0.05}
+            help="Percentile of APOC1 expression in the cohort that defines 'high'."
+            format={v => `${Math.round(v * 100)}th${results ? ` (${results.cutoff.toFixed(2)})` : ''}`} onChange={v => set('cutoffPercentile', v)} />
+          <div>
+            <label htmlFor={`${uid}-reps`} className="vax-label">Bootstrap replicates</label>
+            <select id={`${uid}-reps`} className="vax-input min-h-[44px]" value={params.replicates} onChange={e => set('replicates', parseInt(e.target.value))}>
+              {[200, 500, 1000, 2000, 5000].map(n => <option key={n} value={n}>{n.toLocaleString()}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor={`${uid}-seed`} className="vax-label">Random seed</label>
+            <div className="flex gap-2">
+              <input id={`${uid}-seed`} type="number" inputMode="numeric" className="vax-input min-h-[44px]" value={params.seed}
+                onChange={e => set('seed', parseInt(e.target.value) || 0)} />
+              <button type="button" className="vax-btn-secondary min-h-[44px] min-w-[44px] px-3" onClick={() => set('seed', Math.floor(Math.random() * 1e9))} aria-label="New random seed">
+                <Shuffle size={16} aria-hidden="true" />
+              </button>
+            </div>
+            <p className="mt-1 text-[11px] text-muted-foreground">Same seed and settings always reproduce the same result.</p>
+          </div>
+          <button type="button" className="vax-btn-ghost w-full min-h-[44px]" onClick={() => setParams(DEFAULT_SIM_PARAMS)}>
+            <RotateCcw size={14} aria-hidden="true" /> Reset to defaults
+          </button>
+        </section>
 
-        <div className="vax-card lg:col-span-3">
+        <div className="lg:col-span-2 space-y-4 min-w-0">
           {results ? (
             <>
-              <h3 className="font-semibold text-sm mb-2">Bootstrap Distribution of Survival Benefit</h3>
-              <ResponsiveContainer width="100%" height={340}>
-                <BarChart data={results.histogram} margin={{ top: 5, right: 20, bottom: 35, left: 15 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(220,12%,86%)" />
-                  <XAxis dataKey="bin" label={{ value: 'Mean Survival Benefit (days)', position: 'insideBottom', offset: -5, style: { fontSize: 11, fill: 'hsl(220,8%,52%)' } }} stroke="hsl(220,8%,52%)" tick={{ fontSize: 10 }} interval={4} />
-                  <YAxis label={{ value: 'Frequency', angle: -90, position: 'insideLeft', offset: 5, style: { fontSize: 11, fill: 'hsl(220,8%,52%)' } }} stroke="hsl(220,8%,52%)" />
-                  <Tooltip formatter={(value: number) => [value.toFixed(0), undefined]} />
-                  <Bar dataKey="count" fill="hsl(258,65%,60%)" />
-                </BarChart>
-              </ResponsiveContainer>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 pt-6 border-t border-border">
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-primary">{results.meanBenefit.toFixed(0)}</div>
-                  <div className="text-xs text-muted-foreground mt-1">Mean Benefit (days)</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-xl font-semibold text-foreground">{results.ci[0].toFixed(0)} – {results.ci[1].toFixed(0)}</div>
-                  <div className="text-xs text-muted-foreground mt-1">95% Confidence Interval</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-xl font-semibold text-foreground">{results.responders} / {results.total}</div>
-                  <div className="text-xs text-muted-foreground mt-1">Predicted Responders</div>
-                </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" aria-live="polite">
+                {[
+                  { label: 'Mean Δ median OS', value: days(results.mean) },
+                  { label: '95% interval', value: `${Math.round(results.ci[0])} to ${Math.round(results.ci[1])} d` },
+                  { label: 'Observed median', value: results.controlMedian != null ? `${results.controlMedian} d` : 'NR' },
+                  { label: 'Avg responders', value: `${results.meanResponders.toFixed(1)} / ${results.n}` },
+                ].map(s => (
+                  <div key={s.label} className="vax-card-compact text-center">
+                    <div className="text-lg font-semibold tabular-nums text-foreground">{s.value}</div>
+                    <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground mt-1">{s.label}</div>
+                  </div>
+                ))}
               </div>
+              <ChartFigure
+                title="Bootstrap distribution of Δ median survival"
+                summary={summary}
+                actions={<span className={`text-[11px] text-muted-foreground transition-opacity ${stale ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true">Updating…</span>}
+              >
+                <ResponsiveContainer width="100%" height={isMobile ? 260 : 340}>
+                  <BarChart data={results.histogram} margin={{ top: 22, right: 16, bottom: 30, left: 0 }} barCategoryGap={1}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(220,12%,86%)" vertical={false} />
+                    <XAxis dataKey="mid" type="number" domain={['dataMin', 'dataMax']} tickFormatter={v => Math.round(v).toString()} tick={{ fontSize: 11, fill: AXIS }} stroke={AXIS}
+                      label={{ value: 'Δ median overall survival (days)', position: 'insideBottom', offset: -15, style: { fontSize: 11, fill: AXIS } }} />
+                    <YAxis tick={{ fontSize: 11, fill: AXIS }} stroke={AXIS} width={40} allowDecimals={false} />
+                    <Tooltip
+                      cursor={{ fill: 'hsl(188 40% 50% / 0.08)' }}
+                      content={({ active, payload }) => {
+                        if (!active || !payload?.length) return null;
+                        const b = payload[0].payload as { lo: number; hi: number; count: number };
+                        return (
+                          <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-lg tabular-nums">
+                            <p className="font-semibold">{Math.round(b.lo)} to {Math.round(b.hi)} days</p>
+                            <p className="text-muted-foreground">{b.count} replicates ({((b.count / results.deltas.length) * 100).toFixed(1)}%)</p>
+                          </div>
+                        );
+                      }}
+                    />
+                    <Bar dataKey="count" fill="hsl(188, 60%, 36%)" isAnimationActive={false} />
+                    <ReferenceLine x={results.ci[0]} stroke={AXIS} strokeDasharray="4 4"><Label value="2.5%" position="top" style={{ fontSize: 10, fill: AXIS }} /></ReferenceLine>
+                    <ReferenceLine x={results.ci[1]} stroke={AXIS} strokeDasharray="4 4"><Label value="97.5%" position="top" style={{ fontSize: 10, fill: AXIS }} /></ReferenceLine>
+                  </BarChart>
+                </ResponsiveContainer>
+              </ChartFigure>
+              {results.notReachedRate > 0 && (
+                <p className="text-[12px] text-muted-foreground">
+                  {(results.notReachedRate * 100).toFixed(1)}% of replicates were dropped because a median was not reached.
+                </p>
+              )}
+              <details className="vax-card-compact text-[13px] leading-relaxed">
+                <summary className="cursor-pointer font-semibold min-h-[44px] flex items-center">How this model works</summary>
+                <ol className="list-decimal pl-5 space-y-1 text-muted-foreground mt-2">
+                  <li>Resample {results.n} patients with replacement from the loaded cohort (non-parametric bootstrap).</li>
+                  <li>Each resampled patient is a hypothetical responder with the probability set for their APOC1 group.</li>
+                  <li>Under proportional hazards with a constant (exponential) baseline hazard, scaling the hazard by HR scales survival time by 1/HR, so a responder's time becomes time ÷ HR. Event status is unchanged.</li>
+                  <li>Compare the Kaplan-Meier median of the modified cohort with the unmodified resample; repeat {params.replicates.toLocaleString()} times.</li>
+                  <li>Report the mean and 2.5th / 97.5th percentiles (percentile bootstrap interval).</li>
+                </ol>
+                <p className="mt-2 text-muted-foreground">
+                  Limitations: the exponential-baseline time-scaling is a simplification; response is assumed independent of prognosis; there is no control arm, toxicity or dropout; and with ~{results.n} patients the observed median itself is uncertain.
+                </p>
+              </details>
             </>
-          ) : running ? (
-            <ChartSkeleton height={340} bars={12} />
           ) : (
-            <EmptyState
-              icon={FlaskConical}
-              title="No Simulation Run Yet"
-              description="Configure parameters on the left and click 'Run Simulation' to generate bootstrap survival benefit estimates."
-            />
+            <AlertBox variant="info" title="No cohort available" description="Load expression and clinical data containing APOC1 and survival times to run the model." />
           )}
         </div>
       </div>

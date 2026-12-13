@@ -1,39 +1,52 @@
 import { motion } from 'framer-motion';
+import { AlertTriangle, CheckCircle2, Info, OctagonAlert, type LucideIcon } from 'lucide-react';
 
 interface AlertBoxProps {
   variant: 'info' | 'warning' | 'success' | 'error';
-  icon: string;
+  /** Optional lucide icon. Legacy string/emoji values are ignored in favour of the variant icon. */
+  icon?: LucideIcon | string;
   title: string;
   description: string;
 }
 
-const variantClass: Record<string, string> = {
+const variantClass: Record<AlertBoxProps['variant'], string> = {
   info: 'vax-alert-info',
   warning: 'vax-alert-warning',
   success: 'vax-alert-success',
   error: 'vax-alert-error',
 };
 
-const glowColor: Record<string, string> = {
-  info: '0 0 0 0 transparent',
-  warning: '0 0 12px -2px hsl(38, 92%, 50%, 0.25)',
-  success: '0 0 12px -2px hsl(160, 84%, 39%, 0.25)',
-  error: '0 0 12px -2px hsl(0, 84%, 60%, 0.3)',
+const variantIcon: Record<AlertBoxProps['variant'], LucideIcon> = {
+  info: Info,
+  warning: AlertTriangle,
+  success: CheckCircle2,
+  error: OctagonAlert,
 };
 
-const AlertBox = ({ variant, icon, title, description }: AlertBoxProps) => (
-  <motion.div
-    className={variantClass[variant]}
-    initial={{ opacity: 0, y: 8, boxShadow: glowColor[variant] }}
-    animate={{ opacity: 1, y: 0, boxShadow: '0 0 0 0 transparent' }}
-    transition={{ duration: 0.5, ease: 'easeOut', boxShadow: { duration: 1.5, delay: 0.3 } }}
-  >
-    <span className="text-base flex-shrink-0 mt-0.5">{icon}</span>
-    <div>
-      <div className="text-[13px] font-semibold tracking-tight">{title}</div>
-      <div className="text-[12px] text-muted-foreground mt-0.5 leading-relaxed">{description}</div>
-    </div>
-  </motion.div>
-);
+const iconColor: Record<AlertBoxProps['variant'], string> = {
+  info: 'text-primary',
+  warning: 'text-amber-700 dark:text-amber-400',
+  success: 'text-emerald-700 dark:text-emerald-400',
+  error: 'text-red-700 dark:text-red-400',
+};
+
+const AlertBox = ({ variant, icon, title, description }: AlertBoxProps) => {
+  const Icon = typeof icon === 'function' || (typeof icon === 'object' && icon) ? (icon as LucideIcon) : variantIcon[variant];
+  return (
+    <motion.div
+      className={variantClass[variant]}
+      role={variant === 'error' ? 'alert' : 'note'}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
+    >
+      <Icon size={18} aria-hidden="true" className={`flex-shrink-0 mt-0.5 ${iconColor[variant]}`} />
+      <div className="min-w-0">
+        <div className="text-[13px] font-semibold tracking-tight text-foreground">{title}</div>
+        <div className="text-[13px] text-muted-foreground mt-0.5 leading-relaxed">{description}</div>
+      </div>
+    </motion.div>
+  );
+};
 
 export default AlertBox;
