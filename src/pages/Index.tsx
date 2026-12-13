@@ -1,22 +1,16 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/vax/AppSidebar';
 import LoadingScreen from '@/components/vax/LoadingScreen';
 import VaxHeader from '@/components/vax/VaxHeader';
 import OnboardingTour from '@/components/vax/OnboardingTour';
 import Overview from '@/components/vax/Overview';
-import WetLab from '@/components/vax/WetLab';
-import TissueAnalysis from '@/components/vax/TissueAnalysis';
-import Analysis from '@/components/vax/Analysis';
-import Simulation from '@/components/vax/Simulation';
-import ImmuneTracking from '@/components/vax/ImmuneTracking';
-import SafetyTracking from '@/components/vax/SafetyTracking';
-import Reports from '@/components/vax/Reports';
-import TcellProxy from '@/components/vax/TcellProxy';
-import Validation from '@/components/vax/Validation';
 import SessionManager from '@/components/vax/SessionManager';
 import GuidedTutorial from '@/components/vax/GuidedTutorial';
+import DataBadge, { type DataKind } from '@/components/vax/DataBadge';
+import { ChartSkeleton } from '@/components/vax/ChartSkeleton';
 import { useSessionPersistence } from '@/hooks/useSessionPersistence';
 import {
   GSE62452_GENES, GSE62452_SAMPLES, GSE62452_EXPR, GSE62452_CLIN,
@@ -26,22 +20,44 @@ import {
 import { DEMO_IMMUNE_DATA, type ImmuneMarkerEntry } from '@/data/immuneData';
 import type { TcellProxyState } from '@/lib/tcellProxy';
 
-const TAB_TITLES: Record<number, string> = {
-  0: 'Dashboard',
-  1: 'Lab Records',
-  2: 'Tissue Analysis',
-  3: 'Expression Analysis',
-  4: 'VLP Simulation',
-  5: 'Immune Tracking',
-  6: 'Safety Monitoring',
-  7: 'Export & Reports',
-  8: 'T-Cell Proxy',
-  9: 'Validation',
+// Modules are code-split so the dashboard loads without Recharts-heavy views or jsPDF.
+const WetLab = lazy(() => import('@/components/vax/WetLab'));
+const TissueAnalysis = lazy(() => import('@/components/vax/TissueAnalysis'));
+const Analysis = lazy(() => import('@/components/vax/Analysis'));
+const Simulation = lazy(() => import('@/components/vax/Simulation'));
+const ImmuneTracking = lazy(() => import('@/components/vax/ImmuneTracking'));
+const SafetyTracking = lazy(() => import('@/components/vax/SafetyTracking'));
+const Reports = lazy(() => import('@/components/vax/Reports'));
+const TcellProxy = lazy(() => import('@/components/vax/TcellProxy'));
+const Validation = lazy(() => import('@/components/vax/Validation'));
+const MethodsSources = lazy(() => import('@/components/vax/MethodsSources'));
+
+export const METHODS_TAB = 10;
+
+const TABS: Record<number, { title: string; desc: string; data?: DataKind[] }> = {
+  0: { title: 'Dashboard', desc: 'Qβ–APOC1 VLP vaccine concept: research overview' },
+  1: { title: 'Lab Records', desc: 'VLP batch production logs and quality control', data: ['simulated'] },
+  2: { title: 'Tissue Analysis', desc: 'IHC image colour deconvolution and DAB quantification', data: ['user'] },
+  3: { title: 'Expression Analysis', desc: 'Kaplan-Meier, log-rank and Cox models on expression data', data: ['geo'] },
+  4: { title: 'VLP Simulation', desc: 'Bootstrap what-if model of a hypothetical vaccine effect', data: ['geo', 'hypothetical'] },
+  5: { title: 'Immune Tracking', desc: 'Antibody curves and decay analysis', data: ['simulated'] },
+  6: { title: 'Safety Monitoring', desc: 'Adverse event tracking with CTCAE-style grades', data: ['simulated'] },
+  7: { title: 'Export & Reports', desc: 'PDF report, CSV and JSON exports', data: ['simulated', 'geo'] },
+  8: { title: 'T-Cell Proxy', desc: 'Heuristic T-cell activation score from assay inputs', data: ['user'] },
+  9: { title: 'Validation', desc: 'Discrimination and calibration checks for the proxy score', data: ['simulated', 'geo'] },
+  10: { title: 'Methods & Sources', desc: 'Data provenance, statistical methods, limitations and references' },
 };
+
+const ModuleFallback = () => (
+  <div role="status" aria-live="polite">
+    <span className="sr-only">Loading module…</span>
+    <ChartSkeleton height={320} bars={10} />
+  </div>
+);
 
 const Index = () => {
   const [appReady, setAppReady] = useState(false);
-  const [tab, setTab] = useState(0);
+  const [tab, setTabState] = useState(0);
   const [expr, setExpr] = useState<ExpressionData | null>(null);
   const [clin, setClin] = useState<ClinicalRecord[] | null>(null);
   const [batches, setBatches] = useState<Batch[]>(DEMO_BATCHES);
@@ -49,10 +65,27 @@ const Index = () => {
   const [immuneData, setImmuneData] = useState<ImmuneMarkerEntry[]>(DEMO_IMMUNE_DATA);
   const [tcellProxy, setTcellProxy] = useState<TcellProxyState | undefined>(undefined);
   const { sessions, saveSession, deleteSession, autoSave } = useSessionPersistence();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
+
+  const setTab = useCallback((t: number) => {
+    setTabState(t);
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  // Move focus to the new page heading so keyboard and screen-reader users land on the content.
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    headingRef.current?.focus({ preventScroll: true });
+  }, [tab]);
 
   useEffect(() => {
+    // Deep link: /?tab=3 opens a module directly (takes precedence over the autosaved tab).
+    const linked = parseInt(new URLSearchParams(window.location.search).get('tab') ?? '', 10);
+    const hasLink = Number.isInteger(linked) && linked in TABS;
+    if (hasLink) setTabState(linked);
     if (sessions.current) {
-      setTab(sessions.current.tab);
+      if (!hasLink) setTabState(sessions.current.tab);
       setBatches(sessions.current.batches);
       setLogs(sessions.current.logs);
       if (sessions.current.immuneData) setImmuneData(sessions.current.immuneData);
@@ -63,7 +96,7 @@ const Index = () => {
   useEffect(() => {
     setExpr({ genes: GSE62452_GENES, samples: GSE62452_SAMPLES, values: GSE62452_EXPR, fileName: 'GSE62452_expression.csv' });
     setClin(GSE62452_CLIN);
-    const t = setTimeout(() => setAppReady(true), 1600);
+    const t = setTimeout(() => setAppReady(true), 500);
     return () => clearTimeout(t);
   }, []);
 
@@ -81,7 +114,7 @@ const Index = () => {
   const handleLoad = useCallback((name: string) => {
     const s = sessions.saved.find(s => s.name === name);
     if (!s) return;
-    setTab(s.tab);
+    setTabState(s.tab);
     setBatches(s.batches);
     setLogs(s.logs);
     if (s.immuneData) setImmuneData(s.immuneData);
@@ -92,38 +125,41 @@ const Index = () => {
     setTcellProxy(state);
   }, []);
 
+  const meta = TABS[tab] ?? TABS[0];
+
   return (
     <SidebarProvider>
+      <a href="#main-content" className="sr-only-focusable fixed left-2 top-2 z-[200] rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+        Skip to content
+      </a>
       <div className="min-h-screen flex w-full bg-background">
         <LoadingScreen isLoading={!appReady} />
         <OnboardingTour currentTab={tab} />
         <AppSidebar tab={tab} setTab={setTab} />
         <div className="flex-1 flex flex-col min-w-0">
-          <VaxHeader />
-          <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-[1200px] w-full mx-auto">
-            {/* Breadcrumb-style page title */}
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="vax-section-title text-xl">{TAB_TITLES[tab]}</h2>
-                <p className="text-[12px] text-muted-foreground/60 mt-0.5">
-                  {tab === 0 && 'Qβ–ApoC1 VLP vaccine development overview'}
-                  {tab === 1 && 'VLP batch production logs and quality control'}
-                  {tab === 2 && 'IHC image deconvolution and DAB quantification'}
-                  {tab === 3 && 'Kaplan-Meier survival and gene expression analysis'}
-                  {tab === 4 && 'Bootstrap modeling of hypothetical vaccine response'}
-                  {tab === 5 && 'Antibody production curves and decay analysis'}
-                  {tab === 6 && 'Adverse event tracking and CTCAE grading'}
-                  {tab === 7 && 'Generate PDF reports, CSV and JSON exports'}
-                  {tab === 8 && 'T-cell activation scoring from expression signatures'}
-                  {tab === 9 && 'Statistical validation and data quality metrics'}
-                </p>
+          <VaxHeader onOpenMethods={() => setTab(METHODS_TAB)} />
+          <main id="main-content" className="flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-8 max-w-[1200px] w-full mx-auto min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-6">
+              <div className="min-w-0">
+                <h1 ref={headingRef} tabIndex={-1} className="vax-section-title text-xl sm:text-2xl outline-none">{meta.title}</h1>
+                <p className="text-[13px] text-muted-foreground mt-1">{meta.desc}</p>
+                {meta.data && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {meta.data.map(k => <DataBadge key={k} kind={k} />)}
+                    <button type="button" onClick={() => setTab(METHODS_TAB)} className="text-[12px] text-primary underline underline-offset-2 min-h-[24px] px-1">
+                      About this data
+                    </button>
+                  </div>
+                )}
               </div>
-              <SessionManager
-                sessions={sessions.saved}
-                onSave={handleSave}
-                onLoad={handleLoad}
-                onDelete={deleteSession}
-              />
+              <div className="sm:w-72 shrink-0">
+                <SessionManager
+                  sessions={sessions.saved}
+                  onSave={handleSave}
+                  onLoad={handleLoad}
+                  onDelete={deleteSession}
+                />
+              </div>
             </div>
 
             <AnimatePresence mode="wait">
@@ -133,25 +169,33 @@ const Index = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
+                className="min-w-0"
               >
-                {tab === 0 && <Overview expr={expr} clin={clin} batches={batches} logs={logs} immuneData={immuneData} setTab={setTab} />}
-                {tab === 1 && <WetLab batches={batches} setBatches={setBatches} />}
-                {tab === 2 && <TissueAnalysis />}
-                {tab === 3 && <Analysis expr={expr} setExpr={setExpr} clin={clin} setClin={setClin} />}
-                {tab === 4 && <Simulation expr={expr} clin={clin} />}
-                {tab === 5 && <ImmuneTracking immuneData={immuneData} setImmuneData={setImmuneData} logs={logs} />}
-                {tab === 6 && <SafetyTracking logs={logs} setLogs={setLogs} immuneData={immuneData} />}
-                {tab === 7 && <Reports expr={expr} clin={clin} batches={batches} logs={logs} immuneData={immuneData} tcellProxy={tcellProxy} />}
-                {tab === 8 && <TcellProxy initialState={tcellProxy} onStateChange={handleTcellChange} />}
-                {tab === 9 && <Validation expr={expr} clin={clin} />}
+                <Suspense fallback={<ModuleFallback />}>
+                  {tab === 0 && <Overview expr={expr} clin={clin} batches={batches} logs={logs} immuneData={immuneData} setTab={setTab} />}
+                  {tab === 1 && <WetLab batches={batches} setBatches={setBatches} />}
+                  {tab === 2 && <TissueAnalysis />}
+                  {tab === 3 && <Analysis expr={expr} setExpr={setExpr} clin={clin} setClin={setClin} />}
+                  {tab === 4 && <Simulation expr={expr} clin={clin} />}
+                  {tab === 5 && <ImmuneTracking immuneData={immuneData} setImmuneData={setImmuneData} logs={logs} />}
+                  {tab === 6 && <SafetyTracking logs={logs} setLogs={setLogs} immuneData={immuneData} />}
+                  {tab === 7 && <Reports expr={expr} clin={clin} batches={batches} logs={logs} immuneData={immuneData} tcellProxy={tcellProxy} />}
+                  {tab === 8 && <TcellProxy initialState={tcellProxy} onStateChange={handleTcellChange} />}
+                  {tab === 9 && <Validation expr={expr} clin={clin} />}
+                  {tab === METHODS_TAB && <MethodsSources />}
+                </Suspense>
               </motion.div>
             </AnimatePresence>
             <GuidedTutorial onNavigateTab={setTab} />
           </main>
-          <footer className="py-5">
-            <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
-              <p className="text-[11px] text-muted-foreground/50 font-medium">© 2026 OncoSync — Pancreatic Cancer Vaccine Companion</p>
-              <p className="text-[11px] text-muted-foreground/40">Data: GSE62452 (GEO) · For research use only · Not for clinical decisions</p>
+          <footer className="pt-5 pb-32 border-t border-foreground/5">
+            <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+              <p className="text-[12px] text-muted-foreground font-medium">© 2026 OncoSync · Research prototype, not for clinical use</p>
+              <p className="text-[12px] text-muted-foreground">
+                <button type="button" onClick={() => setTab(METHODS_TAB)} className="underline underline-offset-2 hover:text-foreground min-h-[24px]">Methods &amp; Sources</button>
+                {' · '}
+                <Link to="/about" className="underline underline-offset-2 hover:text-foreground">About the project</Link>
+              </p>
             </div>
           </footer>
         </div>

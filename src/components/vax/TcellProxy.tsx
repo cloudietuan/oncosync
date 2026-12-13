@@ -1,3 +1,4 @@
+import { Plus, Download, AlertTriangle, LineChart as LineChartIcon, Calculator } from 'lucide-react';
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer,
@@ -156,15 +157,15 @@ const TcellProxy = ({ initialState, onStateChange }: TcellProxyProps) => {
     <div>
       <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-3 mb-4">
         <div className="flex flex-wrap gap-1.5">
-          <button onClick={addTP} className="vax-btn-primary text-[12px] py-1.5 px-3">+ Timepoint</button>
-          <button onClick={loadDemo} className="vax-btn-secondary text-[12px] py-1.5 px-3">Demo Data</button>
-          <button onClick={exportJSON} className="vax-btn-secondary text-[12px] py-1.5 px-3">↓ JSON</button>
+          <button type="button" onClick={addTP} className="vax-btn-primary text-[13px] min-h-[44px] px-3"><Plus size={15} aria-hidden="true" /> Timepoint</button>
+          <button type="button" onClick={loadDemo} className="vax-btn-secondary text-[13px] min-h-[44px] px-3">Load demo data</button>
+          <button type="button" onClick={exportJSON} className="vax-btn-secondary text-[13px] min-h-[44px] px-3"><Download size={15} aria-hidden="true" /> JSON</button>
         </div>
       </div>
 
       <div className="vax-alert-warning text-[11px] font-medium flex items-center gap-2 p-2.5 rounded-lg mb-4">
-        <span>⚠️</span>
-        <span>Educational prototype. Not validated. Not for clinical decision-making.</span>
+        <AlertTriangle size={16} aria-hidden="true" className="shrink-0 text-amber-700 dark:text-amber-400" />
+        <span>Educational prototype. Score weights are illustrative heuristics, not validated. Not for clinical decision-making.</span>
       </div>
 
       {/* ─── Score Display Strip ─── */}
@@ -204,7 +205,7 @@ const TcellProxy = ({ initialState, onStateChange }: TcellProxyProps) => {
           <h3 className="font-semibold text-[13px] mb-2">Proxy Score Trend</h3>
           {datedCount < 2 ? (
             <div className="h-[220px] flex items-center justify-center text-muted-foreground text-[12px] flex-col gap-2">
-              <span className="text-2xl">📊</span>
+              <LineChartIcon size={28} aria-hidden="true" className="text-muted-foreground" />
               <span>Add ≥2 dated timepoints to render curve</span>
             </div>
           ) : (
@@ -256,7 +257,7 @@ const TcellProxy = ({ initialState, onStateChange }: TcellProxyProps) => {
             );
           })() : (
             <div className="text-center py-6 text-muted-foreground text-[12px]">
-              <span className="text-2xl block mb-1">🧮</span>
+              <Calculator size={26} aria-hidden="true" className="mx-auto mb-1" />
               Enter data to compute proxy score
             </div>
           )}
@@ -284,8 +285,8 @@ const TcellProxy = ({ initialState, onStateChange }: TcellProxyProps) => {
               <CI label="Adjuvant" value={vaccine.adjuvant} onChange={v => setVaccine(p => ({ ...p, adjuvant: v }))} />
               <CI label="Inj. Site" value={vaccine.injectionSite} onChange={v => setVaccine(p => ({ ...p, injectionSite: v }))} />
               <div>
-                <label className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-0.5">Notes</label>
-                <textarea className="vax-input py-1.5 text-[12px] min-h-[32px]" rows={1} value={vaccine.notes} onChange={e => setVaccine(p => ({ ...p, notes: e.target.value }))} />
+                <label htmlFor="tcellproxy-notes" className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-0.5">Notes</label>
+                <textarea id="tcellproxy-notes" className="vax-input py-1.5 text-[12px] min-h-[32px]" rows={1} value={vaccine.notes} onChange={e => setVaccine(p => ({ ...p, notes: e.target.value }))} />
               </div>
             </div>
           </div>
@@ -343,8 +344,8 @@ const TcellProxy = ({ initialState, onStateChange }: TcellProxyProps) => {
                   <CI label="Date (YYYY-MM-DD)" value={tp.date} onChange={v => updateTP(tp.id, 'date', v)} placeholder="2026-01-15" />
                   <CI label="Dose #" value={tp.doseNumber} onChange={v => updateTP(tp.id, 'doseNumber', v)} placeholder="0 (baseline)" />
                   <div>
-                    <label className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-0.5">RECIST</label>
-                    <select className="vax-input py-1.5 text-[12px]" value={tp.imagingRecist} onChange={e => updateTP(tp.id, 'imagingRecist', e.target.value)}>
+                    <label htmlFor="tcellproxy-recist" className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-0.5">RECIST</label>
+                    <select id="tcellproxy-recist" className="vax-input py-1.5 text-[12px]" value={tp.imagingRecist} onChange={e => updateTP(tp.id, 'imagingRecist', e.target.value)}>
                       <option value="">—</option><option>SD</option><option>PR</option><option>CR</option><option>PD</option>
                     </select>
                   </div>
@@ -400,8 +401,8 @@ const TcellProxy = ({ initialState, onStateChange }: TcellProxyProps) => {
                     <div></div>
                   </div>
                   <div className="mt-2">
-                    <label className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-0.5">Notes</label>
-                    <textarea className="vax-input py-1.5 text-[12px] min-h-[40px]" rows={2} value={tp.clinicianNotes} onChange={e => updateTP(tp.id, 'clinicianNotes', e.target.value)} />
+                    <label htmlFor="tcellproxy-notes-2" className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-0.5">Notes</label>
+                    <textarea id="tcellproxy-notes-2" className="vax-input py-1.5 text-[12px] min-h-[40px]" rows={2} value={tp.clinicianNotes} onChange={e => updateTP(tp.id, 'clinicianNotes', e.target.value)} />
                   </div>
                 </Section>
               </div>
@@ -412,9 +413,9 @@ const TcellProxy = ({ initialState, onStateChange }: TcellProxyProps) => {
 
       {timepoints.length === 0 && (
         <div className="vax-card text-center py-8 text-muted-foreground">
-          <div className="text-3xl mb-2">🧮</div>
+          <Calculator size={30} aria-hidden="true" className="mx-auto mb-2" />
           <p className="text-[13px] font-medium">T-Cell Activation Calculator</p>
-          <p className="text-[11px] mt-1">Click <strong>+ Timepoint</strong> or <strong>Demo Data</strong> to begin computing proxy scores.</p>
+          <p className="text-[11px] mt-1">Click <strong>Timepoint</strong> or <strong>Load demo data</strong> to begin computing proxy scores.</p>
         </div>
       )}
     </div>

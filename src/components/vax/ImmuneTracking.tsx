@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { Lightbulb } from 'lucide-react';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   ReferenceLine, Legend, BarChart, Bar, Area, ComposedChart, ReferenceArea,
@@ -250,16 +251,16 @@ const ImmuneTracking = ({ immuneData, setImmuneData, logs }: ImmuneTrackingProps
 
   // Alerts
   const alerts = useMemo(() => {
-    const result: { variant: 'warning' | 'error'; icon: string; title: string; description: string }[] = [];
+    const result: { variant: 'warning' | 'error'; title: string; description: string }[] = [];
     profiles.forEach(p => {
       const entries = immuneData.filter(e => e.profile_id === p.id).sort((a, b) => a.date.localeCompare(b.date));
       if (entries.length < 2) return;
       const latest = entries[entries.length - 1];
       const prev = entries[entries.length - 2];
-      if (latest.ca19_9 > 37 && prev.ca19_9 <= 37) result.push({ variant: 'error', icon: '⚠', title: `CA 19-9 Alert — ${p.name}`, description: `CA 19-9 has risen above clinical cutoff (${latest.ca19_9} U/mL). Consider additional imaging.` });
-      if (latest.igg < BASELINE_THRESHOLD && prev.igg >= BASELINE_THRESHOLD) result.push({ variant: 'warning', icon: '⚠', title: `IgG Alert — ${p.name}`, description: `IgG levels declining below protective threshold (${latest.igg} AU/mL). Consider booster dose.` });
+      if (latest.ca19_9 > 37 && prev.ca19_9 <= 37) result.push({ variant: 'error', title: `CA 19-9 Alert — ${p.name}`, description: `CA 19-9 has risen above clinical cutoff (${latest.ca19_9} U/mL). Consider additional imaging.` });
+      if (latest.igg < BASELINE_THRESHOLD && prev.igg >= BASELINE_THRESHOLD) result.push({ variant: 'warning', title: `IgG Alert — ${p.name}`, description: `IgG levels declining below protective threshold (${latest.igg} AU/mL). Consider booster dose.` });
       const peakCd8 = Math.max(...entries.map(e => e.cd8));
-      if (latest.cd8 < peakCd8 * 0.7) result.push({ variant: 'warning', icon: '⚠', title: `T-Cell Alert — ${p.name}`, description: `CD8+ T-cell count declining significantly (${latest.cd8} cells/µL, peak was ${peakCd8}).` });
+      if (latest.cd8 < peakCd8 * 0.7) result.push({ variant: 'warning', title: `T-Cell Alert — ${p.name}`, description: `CD8+ T-cell count declining significantly (${latest.cd8} cells/µL, peak was ${peakCd8}).` });
     });
     return result;
   }, [immuneData]);
@@ -290,11 +291,11 @@ const ImmuneTracking = ({ immuneData, setImmuneData, logs }: ImmuneTrackingProps
   return (
     <div className="space-y-6">
       <div className="flex justify-end">
-        <button onClick={() => setShowModal(true)} className="vax-btn-primary shrink-0">+ Log Immune Marker</button>
+        <button onClick={() => setShowModal(true)} className="vax-btn-primary shrink-0 min-h-[44px]">Log immune marker</button>
       </div>
 
-      <AlertBox variant="info" icon="ℹ" title="Simulated Data" description="This module tracks immune response markers across 3 simulated patient profiles." />
-      {alerts.map((a, i) => <AlertBox key={i} variant={a.variant} icon={a.icon} title={a.title} description={a.description} />)}
+      <AlertBox variant="warning" title="Simulated demo data" description="All immune marker values here (SIM-001 to SIM-003) are invented examples written to illustrate strong, weak and delayed responders. They are not measurements from any patient. Thresholds such as the 20 AU/mL IgG line are illustrative." />
+      {alerts.map((a, i) => <AlertBox key={i} variant={a.variant} title={a.title} description={a.description} />)}
 
       <StaggerGrid className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
         <StaggerItem><StatCard label="Immune Entries" value={totalEntries} sub={`Across ${uniquePatients} patients`} tooltip={{ term: "Immune Entries", definition: "Individual data points recording immune marker levels at a specific date for a given patient." }} /></StaggerItem>
@@ -376,8 +377,8 @@ const ImmuneTracking = ({ immuneData, setImmuneData, logs }: ImmuneTrackingProps
       {activeTab === 'all-markers' && (
         <div className="space-y-6">
           <div className="flex items-center gap-3">
-            <label className="vax-label mb-0">Select Patient</label>
-            <select className="vax-input w-auto" value={selectedPatient} onChange={e => setSelectedPatient(e.target.value)}>
+            <label htmlFor="immunetracking-select-patient" className="vax-label mb-0">Select Patient</label>
+            <select id="immunetracking-select-patient" className="vax-input w-auto" value={selectedPatient} onChange={e => setSelectedPatient(e.target.value)}>
               {profiles.map(p => <option key={p.id} value={p.id}>{p.name} ({p.id})</option>)}
             </select>
           </div>
@@ -446,7 +447,7 @@ const ImmuneTracking = ({ immuneData, setImmuneData, logs }: ImmuneTrackingProps
               </div>
               <div className="vax-card-compact">
                 <div className="flex gap-2 items-start">
-                  <span className="text-base mt-0.5">💡</span>
+                  <Lightbulb size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
                   <p className="text-xs text-muted-foreground leading-relaxed">{insight}</p>
                 </div>
               </div>
@@ -550,14 +551,14 @@ const ImmuneTracking = ({ immuneData, setImmuneData, logs }: ImmuneTrackingProps
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="vax-label">Patient</label>
-                  <select className="vax-input" value={form.profile_id} onChange={e => setForm({ ...form, profile_id: e.target.value })}>
+                  <label htmlFor="immunetracking-patient" className="vax-label">Patient</label>
+                  <select id="immunetracking-patient" className="vax-input" value={form.profile_id} onChange={e => setForm({ ...form, profile_id: e.target.value })}>
                     {profiles.map(p => <option key={p.id} value={p.id}>{p.name} ({p.id})</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="vax-label">Linked Vaccine Dose</label>
-                  <select className="vax-input" value={form.dose} onChange={e => setForm({ ...form, dose: e.target.value })}>
+                  <label htmlFor="immunetracking-linked-vaccine-dose" className="vax-label">Linked Vaccine Dose</label>
+                  <select id="immunetracking-linked-vaccine-dose" className="vax-input" value={form.dose} onChange={e => setForm({ ...form, dose: e.target.value })}>
                     <option value="Baseline">Baseline</option>
                     <option value="Dose 1">Dose 1</option>
                     <option value="Dose 2">Dose 2</option>
@@ -569,28 +570,28 @@ const ImmuneTracking = ({ immuneData, setImmuneData, logs }: ImmuneTrackingProps
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="vax-label">Date of Blood Draw</label>
-                  <input className="vax-input" type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} required />
+                  <label htmlFor="immunetracking-date-of-blood-draw" className="vax-label">Date of Blood Draw</label>
+                  <input id="immunetracking-date-of-blood-draw" className="vax-input" type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} required />
                 </div>
                 <div>
-                  <label className="vax-label">Days Since Last Dose</label>
-                  <input className="vax-input" type="number" min="0" value={form.days_since_dose} onChange={e => setForm({ ...form, days_since_dose: parseInt(e.target.value) || 0 })} />
+                  <label htmlFor="immunetracking-days-since-last-dose" className="vax-label">Days Since Last Dose</label>
+                  <input id="immunetracking-days-since-last-dose" className="vax-input" type="number" min="0" value={form.days_since_dose} onChange={e => setForm({ ...form, days_since_dose: parseInt(e.target.value) || 0 })} />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <div><label className="vax-label">IgG (AU/mL) *</label><input className="vax-input" type="number" step="0.1" value={form.igg} onChange={e => setForm({ ...form, igg: e.target.value })} required /></div>
-                <div><label className="vax-label">IgM (AU/mL)</label><input className="vax-input" type="number" step="0.1" value={form.igm} onChange={e => setForm({ ...form, igm: e.target.value })} /></div>
+                <div><label htmlFor="immunetracking-igg-au-ml" className="vax-label">IgG (AU/mL) *</label><input id="immunetracking-igg-au-ml" className="vax-input" type="number" step="0.1" value={form.igg} onChange={e => setForm({ ...form, igg: e.target.value })} required /></div>
+                <div><label htmlFor="immunetracking-igm-au-ml" className="vax-label">IgM (AU/mL)</label><input id="immunetracking-igm-au-ml" className="vax-input" type="number" step="0.1" value={form.igm} onChange={e => setForm({ ...form, igm: e.target.value })} /></div>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <div><label className="vax-label">CD4+ (cells/µL)</label><input className="vax-input" type="number" value={form.cd4} onChange={e => setForm({ ...form, cd4: e.target.value })} /></div>
-                <div><label className="vax-label">CD8+ (cells/µL) *</label><input className="vax-input" type="number" value={form.cd8} onChange={e => setForm({ ...form, cd8: e.target.value })} required /></div>
+                <div><label htmlFor="immunetracking-cd4-cells-l" className="vax-label">CD4+ (cells/µL)</label><input id="immunetracking-cd4-cells-l" className="vax-input" type="number" value={form.cd4} onChange={e => setForm({ ...form, cd4: e.target.value })} /></div>
+                <div><label htmlFor="immunetracking-cd8-cells-l" className="vax-label">CD8+ (cells/µL) *</label><input id="immunetracking-cd8-cells-l" className="vax-input" type="number" value={form.cd8} onChange={e => setForm({ ...form, cd8: e.target.value })} required /></div>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <div><label className="vax-label">IFN-γ (pg/mL) *</label><input className="vax-input" type="number" step="0.1" value={form.ifn_gamma} onChange={e => setForm({ ...form, ifn_gamma: e.target.value })} required /></div>
-                <div><label className="vax-label">IL-2 (pg/mL)</label><input className="vax-input" type="number" step="0.1" value={form.il2} onChange={e => setForm({ ...form, il2: e.target.value })} /></div>
+                <div><label htmlFor="immunetracking-ifn-pg-ml" className="vax-label">IFN-γ (pg/mL) *</label><input id="immunetracking-ifn-pg-ml" className="vax-input" type="number" step="0.1" value={form.ifn_gamma} onChange={e => setForm({ ...form, ifn_gamma: e.target.value })} required /></div>
+                <div><label htmlFor="immunetracking-il-2-pg-ml" className="vax-label">IL-2 (pg/mL)</label><input id="immunetracking-il-2-pg-ml" className="vax-input" type="number" step="0.1" value={form.il2} onChange={e => setForm({ ...form, il2: e.target.value })} /></div>
               </div>
-              <div><label className="vax-label">CA 19-9 (U/mL) *</label><input className="vax-input" type="number" step="0.1" value={form.ca19_9} onChange={e => setForm({ ...form, ca19_9: e.target.value })} required /></div>
-              <div><label className="vax-label">Notes</label><textarea className="vax-input" rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Clinician observations..." /></div>
+              <div><label htmlFor="immunetracking-ca-19-9-u-ml" className="vax-label">CA 19-9 (U/mL) *</label><input id="immunetracking-ca-19-9-u-ml" className="vax-input" type="number" step="0.1" value={form.ca19_9} onChange={e => setForm({ ...form, ca19_9: e.target.value })} required /></div>
+              <div><label htmlFor="immunetracking-notes" className="vax-label">Notes</label><textarea id="immunetracking-notes" className="vax-input" rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Clinician observations..." /></div>
               <div className="flex gap-3 pt-2">
                 <button type="submit" className="vax-btn-primary flex-1">Save Entry</button>
                 <button type="button" onClick={() => setShowModal(false)} className="vax-btn-secondary">Cancel</button>

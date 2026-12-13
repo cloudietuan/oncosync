@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { jsPDF } from 'jspdf';
+import { useMemo, useState } from 'react';
+import { FileText, FileJson, Sheet, Calculator, Loader2 } from 'lucide-react';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, ReferenceLine, ResponsiveContainer,
 } from 'recharts';
@@ -74,29 +74,36 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
       .map(s => ({ date: s.tp.date, proxyScore: s.result.proxyScore, tier: s.result.tier }));
   }, [proxyScored]);
 
-  const generatePDF = () => {
+  const [pdfBusy, setPdfBusy] = useState(false);
+
+  const generatePDF = async () => {
+    setPdfBusy(true);
+    // jsPDF (~350 kB with its dependencies) is only downloaded when a report is requested.
+    const { jsPDF } = await import('jspdf').finally(() => setPdfBusy(false));
     const doc = new jsPDF();
     let y = 20;
-    doc.setFontSize(18); doc.setTextColor(59, 130, 246); doc.text('OncoSync Research Report', 20, y); y += 10;
-    doc.setFontSize(9); doc.setTextColor(245, 158, 11); doc.text('RESEARCH USE ONLY', 20, y); y += 12;
+    doc.setFontSize(18); doc.setTextColor(17, 94, 107); doc.text('OncoSync Research Report', 20, y); y += 10;
+    doc.setFontSize(9); doc.setTextColor(180, 83, 9); doc.text('RESEARCH PROTOTYPE - NOT FOR CLINICAL USE', 20, y); y += 12;
     doc.setTextColor(24, 24, 27); doc.setFontSize(12); doc.text('1. Project Summary', 20, y); y += 8;
-    doc.setFontSize(10); doc.text('Qβ–ApoC1 VLP Vaccine for Pancreatic Cancer', 25, y); y += 6;
-    doc.setFontSize(9); doc.text('Data Source: GSE62452 (NCBI GEO)', 25, y); y += 10;
+    // jsPDF's built-in fonts are Latin-1 only, so avoid Greek letters and typographic dashes.
+    doc.setFontSize(10); doc.text('Qbeta-APOC1 VLP vaccine concept for pancreatic cancer (hypothetical)', 25, y); y += 6;
+    doc.setFontSize(9); doc.text('Expression data: illustrative 30-sample subset labelled GSE62452 (NCBI GEO); provenance unverified.', 25, y); y += 5;
+    doc.text('Batches, safety events and immune markers: SIMULATED demo data, not patient measurements.', 25, y); y += 10;
     doc.setFontSize(12); doc.text('2. Data Summary', 20, y); y += 8;
     doc.setFontSize(10);
-    doc.text(`Expression: ${expr?.genes?.length || 0} genes × ${expr?.samples?.length || 0} samples`, 25, y); y += 6;
-    doc.text(`Clinical: ${clin?.length || 0} patients with survival data`, 25, y); y += 6;
-    doc.text(`VLP Batches: ${batches?.length || 0} (${batches?.filter(b => b.status === 'completed').length || 0} completed)`, 25, y); y += 6;
-    doc.text(`Safety Events: ${logs?.length || 0}`, 25, y); y += 6;
-    doc.text(`Immune Entries: ${immuneData?.length || 0}`, 25, y); y += 12;
+    doc.text(`Expression: ${expr?.genes?.length || 0} genes x ${expr?.samples?.length || 0} samples`, 25, y); y += 6;
+    doc.text(`Clinical: ${clin?.length || 0} records (${clin?.filter(c => c.time_to_event_days != null).length || 0} with survival time)`, 25, y); y += 6;
+    doc.text(`VLP Batches (simulated): ${batches?.length || 0} (${batches?.filter(b => b.status === 'completed').length || 0} completed)`, 25, y); y += 6;
+    doc.text(`Safety Events (simulated): ${logs?.length || 0}`, 25, y); y += 6;
+    doc.text(`Immune Entries (simulated): ${immuneData?.length || 0}`, 25, y); y += 12;
 
-    doc.setFontSize(12); doc.text('3. Immune Response Summary', 20, y); y += 8;
+    doc.setFontSize(12); doc.text('3. Immune Response Summary (simulated profiles)', 20, y); y += 8;
     doc.setFontSize(9);
     immuneSummary.forEach(p => {
       doc.setFontSize(10); doc.text(`${p.name} (${p.id})`, 25, y); y += 6;
       doc.setFontSize(9);
       doc.text(`Peak IgG: ${p.peakIgg.toFixed(1)} AU/mL | Current: ${p.currentIgg.toFixed(1)} AU/mL`, 30, y); y += 5;
-      doc.text(`Half-life: ${p.halfLife} days | CA 19-9: ${p.ca19_9Trend}`, 30, y); y += 5;
+      doc.text(`Half-life: ${p.halfLife === '∞' ? 'not estimable' : p.halfLife + ' days'} | CA 19-9: ${p.ca19_9Trend.replace('↓', 'down').replace('↑', 'up').replace(/→/g, '->')}`, 30, y); y += 5;
       doc.text(`Classification: ${p.classification}`, 30, y); y += 8;
     });
 
@@ -105,9 +112,9 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
       y += 4;
       doc.setFontSize(12); doc.text('4. T-Cell Activation Proxy', 20, y); y += 8;
       doc.setFontSize(9);
-      doc.text(`Patient: ${tcellProxy?.patient?.patientId || '—'} | Antigen: ${tcellProxy?.vaccine?.antigen || '—'}`, 25, y); y += 6;
+      doc.text(`Patient: ${tcellProxy?.patient?.patientId || '-'} | Antigen: ${tcellProxy?.vaccine?.antigen || '-'}`, 25, y); y += 6;
       proxyScored.filter(s => validDate(s.tp.date)).sort((a, b) => a.tp.date.localeCompare(b.tp.date)).forEach(s => {
-        doc.text(`${s.tp.date} (Dose ${s.tp.doseNumber || '—'}): Score ${s.result.proxyScore} — ${s.result.tier} [${s.result.confidence}]`, 30, y); y += 5;
+        doc.text(`${s.tp.date} (Dose ${s.tp.doseNumber || '-'}): Score ${s.result.proxyScore} - ${s.result.tier} [${s.result.confidence}]`, 30, y); y += 5;
       });
       y += 4;
       doc.setFontSize(8); doc.setTextColor(200, 100, 0);
@@ -118,14 +125,32 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
     const methodsSection = proxyScored.length > 0 ? '5' : '4';
     doc.setFontSize(12); doc.text(`${methodsSection}. Methods`, 20, y); y += 8;
     doc.setFontSize(9);
-    ['Kaplan-Meier survival with log-rank test', 'Cox proportional hazards regression', 'Pearson correlation analysis', 'Bootstrap resampling (n=500)', 'Exponential decay modeling for antibody half-life'].forEach(m => { doc.text('• ' + m, 25, y); y += 5; });
+    [
+      'Kaplan-Meier estimator, Greenwood variance, log-log 95% CI',
+      'Log-rank (Mantel-Cox) test, hypergeometric variance, chi-square 1 df',
+      'Cox proportional hazards (Newton-Raphson, Breslow ties, Wald CI)',
+      'Pearson correlation (t-test on r); Welch t-test for group differences',
+      'Non-parametric bootstrap with user-set hypothetical effect (seeded)',
+      'Log-linear decay fit for antibody half-life (simulated data)',
+      'Full methods, assumptions and references: Methods & Sources page in the app',
+    ].forEach(m => { doc.text('- ' + m, 25, y); y += 5; });
     doc.setFontSize(8); doc.setTextColor(128, 128, 128); doc.text(`Generated: ${new Date().toISOString()}`, 20, 280);
     doc.save('oncosync_research_report.pdf');
   };
 
   const exportJSON = () => {
     const data = {
-      metadata: { title: 'OncoSync Research Platform Export', source: 'GSE62452', date: new Date().toISOString(), disclaimer: 'Research use only' },
+      metadata: {
+        title: 'OncoSync Research Platform Export',
+        date: new Date().toISOString(),
+        disclaimer: 'Research prototype. Not for clinical use.',
+        provenance: {
+          expression: 'Illustrative 30-sample subset labelled GSE62452 (NCBI GEO); derivation undocumented, not verified against the GEO series matrix',
+          batches: 'simulated demo data',
+          safetyLogs: 'simulated demo data',
+          immuneData: 'simulated demo data',
+        },
+      },
       expression: expr ? { genes: expr.genes.length, samples: expr.samples.length } : null,
       clinical: clin ? { records: clin.length, stages: [...new Set(clin.map(c => c.stage))] } : null,
       batches,
@@ -179,10 +204,12 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
         <div className="vax-card">
           <h3 className="font-semibold text-sm mb-4">Export Options</h3>
           <div className="space-y-3">
-            <button onClick={generatePDF} className="vax-btn-secondary w-full">📄 PDF Report</button>
-            <button onClick={exportJSON} className="vax-btn-secondary w-full">💾 JSON Export</button>
-            <button onClick={exportImmuneCSV} className="vax-btn-secondary w-full">🧬 Immune Data CSV</button>
-            <button onClick={exportProxyCSV} disabled={!proxyScored.length} className={`vax-btn-secondary w-full ${!proxyScored.length ? 'opacity-50 cursor-not-allowed' : ''}`}>🧮 Proxy Scores CSV</button>
+            <button type="button" onClick={generatePDF} disabled={pdfBusy} className="vax-btn-secondary w-full min-h-[44px]">
+              {pdfBusy ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <FileText size={16} aria-hidden="true" />} PDF Report
+            </button>
+            <button type="button" onClick={exportJSON} className="vax-btn-secondary w-full min-h-[44px]"><FileJson size={16} aria-hidden="true" /> JSON Export</button>
+            <button type="button" onClick={exportImmuneCSV} className="vax-btn-secondary w-full min-h-[44px]"><Sheet size={16} aria-hidden="true" /> Immune Data CSV</button>
+            <button type="button" onClick={exportProxyCSV} disabled={!proxyScored.length} className={`vax-btn-secondary w-full min-h-[44px] ${!proxyScored.length ? 'opacity-50 cursor-not-allowed' : ''}`}><Calculator size={16} aria-hidden="true" /> Proxy Scores CSV</button>
           </div>
         </div>
 
@@ -191,28 +218,28 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
           <div className="space-y-2">
             <div className="flex justify-between items-center p-3 rounded-lg bg-muted">
               <span className="text-sm">Expression</span>
-              <span className={expr ? 'text-emerald-600 font-medium' : 'text-muted-foreground'}>{expr ? `✓ ${expr.genes.length}×${expr.samples.length}` : '—'}</span>
+              <span className={expr ? 'text-emerald-600 font-medium' : 'text-muted-foreground'}>{expr ? `${expr.genes.length}×${expr.samples.length}` : '—'}</span>
             </div>
             <div className="flex justify-between items-center p-3 rounded-lg bg-muted">
               <span className="text-sm">Clinical</span>
-              <span className={clin ? 'text-emerald-600 font-medium' : 'text-muted-foreground'}>{clin ? `✓ ${clin.length} records` : '—'}</span>
+              <span className={clin ? 'text-emerald-600 font-medium' : 'text-muted-foreground'}>{clin ? `${clin.length} records` : '—'}</span>
             </div>
             <div className="flex justify-between items-center p-3 rounded-lg bg-muted">
               <span className="text-sm">Batches</span>
-              <span className="text-emerald-600 font-medium">✓ {batches.length}</span>
+              <span className="text-emerald-600 font-medium">{batches.length}</span>
             </div>
             <div className="flex justify-between items-center p-3 rounded-lg bg-muted">
               <span className="text-sm">Safety Events</span>
-              <span className="text-emerald-600 font-medium">✓ {logs.length}</span>
+              <span className="text-emerald-600 font-medium">{logs.length}</span>
             </div>
             <div className="flex justify-between items-center p-3 rounded-lg bg-muted">
               <span className="text-sm">Immune Entries</span>
-              <span className="text-emerald-600 font-medium">✓ {immuneData.length}</span>
+              <span className="text-emerald-600 font-medium">{immuneData.length}</span>
             </div>
             <div className="flex justify-between items-center p-3 rounded-lg bg-muted">
               <span className="text-sm">T-Cell Proxy</span>
               <span className={proxyScored.length ? 'text-emerald-600 font-medium' : 'text-muted-foreground'}>
-                {proxyScored.length ? `✓ ${proxyScored.length} timepoints` : '—'}
+                {proxyScored.length ? `${proxyScored.length} timepoints` : '—'}
               </span>
             </div>
           </div>
@@ -343,7 +370,7 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
         </table>
       </div>
 
-      <AlertBox variant="warning" icon="⚠" title="Important Disclaimers" description="This platform is for educational and research purposes only. Results are hypothesis-generating and require experimental validation. Not for clinical decision-making." />
+      <AlertBox variant="warning" title="Important Disclaimers" description="This platform is for educational and research purposes only. Results are hypothesis-generating and require experimental validation. Not for clinical decision-making." />
     </div>
   );
 };

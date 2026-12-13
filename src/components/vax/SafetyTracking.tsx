@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { X } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell, ScatterChart, Scatter, ZAxis, LineChart, Line } from 'recharts';
 import StatCard from './StatCard';
 import AlertBox from './AlertBox';
@@ -130,14 +131,14 @@ const SafetyTracking = ({ logs, setLogs, immuneData }: SafetyTrackingProps) => {
   return (
     <div className="space-y-6">
       <div className="flex justify-end gap-2">
-        <button onClick={exportSafetyTable} className="vax-btn-secondary">Export CSV</button>
-        <button onClick={() => setShowModal(true)} className="vax-btn-primary">+ Log Event</button>
+        <button onClick={exportSafetyTable} className="vax-btn-secondary min-h-[44px]">Export CSV</button>
+        <button onClick={() => setShowModal(true)} className="vax-btn-primary min-h-[44px]">Log event</button>
       </div>
 
-      <AlertBox variant="info" icon="ℹ" title="Simulated Data" description="This module demonstrates safety tracking with simulated patient profiles." />
+      <AlertBox variant="warning" title="Simulated demo data" description="The adverse events shown are invented examples for three simulated profiles. No one has received this vaccine. Grades map mild / moderate / severe to CTCAE Grades 1–3 as a simplification of term-specific CTCAE v5.0 criteria." />
 
       {hasSevere && (
-        <AlertBox variant="error" icon="⚠" title="Severe Event Detected" description="One or more Grade 3 adverse events have been logged." />
+        <AlertBox variant="error" title="Severe Event Detected" description="One or more Grade 3 adverse events have been logged." />
       )}
 
       <StaggerGrid className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
@@ -236,7 +237,7 @@ const SafetyTracking = ({ logs, setLogs, immuneData }: SafetyTrackingProps) => {
           <div className="flex gap-6 justify-center mt-4 pt-4 border-t border-border flex-wrap">
             <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-emerald-500" /><span className="text-xs text-muted-foreground">Mild</span></div>
             <div className="flex items-center gap-2"><span className="w-3 h-3 bg-amber-500 rotate-45" /><span className="text-xs text-muted-foreground">Moderate</span></div>
-            <div className="flex items-center gap-2"><span className="text-red-500 font-bold text-sm">✕</span><span className="text-xs text-muted-foreground">Severe</span></div>
+            <div className="flex items-center gap-2"><X size={14} strokeWidth={3} aria-hidden="true" className="text-red-600" /><span className="text-xs text-muted-foreground">Severe</span></div>
           </div>
         </div>
       )}
@@ -368,27 +369,27 @@ const SafetyTracking = ({ logs, setLogs, immuneData }: SafetyTrackingProps) => {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="vax-label">Patient</label>
-                  <select className="vax-input" value={form.profile_id} onChange={e => setForm({ ...form, profile_id: e.target.value })}>
+                  <label htmlFor="safetytracking-patient" className="vax-label">Patient</label>
+                  <select id="safetytracking-patient" className="vax-input" value={form.profile_id} onChange={e => setForm({ ...form, profile_id: e.target.value })}>
                     {profiles.map(p => <option key={p.id} value={p.id}>{p.name} ({p.id})</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="vax-label">Dose Number</label>
-                  <input className="vax-input" type="number" min="1" max="10" value={form.dose} onChange={e => setForm({ ...form, dose: parseInt(e.target.value) || 1 })} required />
+                  <label htmlFor="safetytracking-dose-number" className="vax-label">Dose Number</label>
+                  <input id="safetytracking-dose-number" className="vax-input" type="number" min="1" max="10" value={form.dose} onChange={e => setForm({ ...form, dose: parseInt(e.target.value) || 1 })} required />
                 </div>
               </div>
               <div>
-                <label className="vax-label">Date</label>
-                <input className="vax-input" type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} required />
+                <label htmlFor="safetytracking-date" className="vax-label">Date</label>
+                <input id="safetytracking-date" className="vax-input" type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} required />
               </div>
               <div>
-                <label className="vax-label">Symptom / Adverse Event</label>
-                <input className="vax-input" type="text" value={form.symptom} onChange={e => setForm({ ...form, symptom: e.target.value })} placeholder="e.g., Injection site pain" required />
+                <label htmlFor="safetytracking-symptom-adverse-event" className="vax-label">Symptom / Adverse Event</label>
+                <input id="safetytracking-symptom-adverse-event" className="vax-input" type="text" value={form.symptom} onChange={e => setForm({ ...form, symptom: e.target.value })} placeholder="e.g., Injection site pain" required />
               </div>
               <div>
-                <label className="vax-label">Severity (CTCAE)</label>
-                <select className="vax-input" value={form.severity} onChange={e => setForm({ ...form, severity: e.target.value as 'mild' | 'moderate' | 'severe' })}>
+                <label htmlFor="safetytracking-severity-ctcae" className="vax-label">Severity (CTCAE)</label>
+                <select id="safetytracking-severity-ctcae" className="vax-input" value={form.severity} onChange={e => setForm({ ...form, severity: e.target.value as 'mild' | 'moderate' | 'severe' })}>
                   <option value="mild">Grade 1 — Mild</option>
                   <option value="moderate">Grade 2 — Moderate</option>
                   <option value="severe">Grade 3 — Severe</option>

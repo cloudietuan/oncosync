@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   LayoutDashboard, TestTubes, Microscope, BarChart3, FlaskConical,
-  Syringe, Shield, FileDown, Dna, CheckCircle2, ChevronDown, Download
+  Syringe, Shield, FileDown, Dna, CheckCircle2, ChevronDown, Download, BookOpenText
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import {
@@ -51,6 +51,7 @@ const navGroups = [
     label: 'Reports',
     items: [
       { title: 'Export & Reports', icon: FileDown, tab: 7 },
+      { title: 'Methods & Sources', icon: BookOpenText, tab: 10 },
     ],
   },
 ];
@@ -67,24 +68,32 @@ const iconAnimations: Record<number, { scale?: number[]; rotate?: number[]; x?: 
   7: { y: [0, 2, 0] },
   8: { rotate: [0, 180, 360], scale: [1, 1.08, 1] },
   9: { scale: [1, 1.15, 0.95, 1.05, 1], rotate: [0, 0, 0] },
+  10: { y: [0, -2, 0] },
 };
 
 export function AppSidebar({ tab, setTab }: AppSidebarProps) {
-  const { state } = useSidebar();
-  const collapsed = state === 'collapsed';
+  const { state, isMobile, setOpenMobile } = useSidebar();
+  // The mobile sheet always shows labels, whatever the desktop collapse state.
+  const collapsed = state === 'collapsed' && !isMobile;
+  const select = (t: number) => {
+    setTab(t);
+    if (isMobile) setOpenMobile(false);
+  };
   const navigate = useNavigate();
 
   return (
-    <Sidebar collapsible="icon" className="bg-background">
+    <Sidebar collapsible="icon" className="bg-background" aria-label="Modules">
       <SidebarContent className="pt-2 gap-1">
         {navGroups.map((group) => (
           <Collapsible key={group.label} defaultOpen={true} className="group/collapsible">
             <SidebarGroup>
               {!collapsed && (
                 <CollapsibleTrigger asChild>
-                  <SidebarGroupLabel className="cursor-pointer select-none flex items-center justify-between text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60 hover:text-muted-foreground transition-colors">
+                  <SidebarGroupLabel asChild className="cursor-pointer select-none flex items-center justify-between text-[11px] font-semibold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors min-h-[36px]">
+                    <button type="button">
                     {group.label}
-                    <ChevronDown className="h-3 w-3 transition-transform group-data-[state=closed]/collapsible:rotate-[-90deg]" />
+                    <ChevronDown aria-hidden="true" className="h-3 w-3 transition-transform group-data-[state=closed]/collapsible:rotate-[-90deg]" />
+                    </button>
                   </SidebarGroupLabel>
                 </CollapsibleTrigger>
               )}
@@ -99,8 +108,9 @@ export function AppSidebar({ tab, setTab }: AppSidebarProps) {
                           <SidebarMenuButton
                             isActive={isActive}
                             tooltip={item.title}
-                            onClick={() => setTab(item.tab)}
-                            className={`text-[13px] font-medium transition-all duration-150 rounded-lg ${
+                            onClick={() => select(item.tab)}
+                            aria-current={isActive ? 'page' : undefined}
+                            className={`h-11 md:h-9 text-[13.5px] md:text-[13px] font-medium transition-all duration-150 rounded-lg ${
                               isActive
                                 ? 'bg-sidebar-accent text-sidebar-accent-foreground font-semibold'
                                 : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-foreground'
@@ -111,7 +121,7 @@ export function AppSidebar({ tab, setTab }: AppSidebarProps) {
                               transition={{ duration: 0.5, ease: 'easeInOut' }}
                               className="shrink-0"
                             >
-                              <item.icon className={`h-4 w-4 transition-colors duration-300 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
+                              <item.icon aria-hidden="true" className={`h-4 w-4 transition-colors duration-300 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
                             </motion.div>
                             {!collapsed && <span>{item.title}</span>}
                           </SidebarMenuButton>
@@ -126,22 +136,22 @@ export function AppSidebar({ tab, setTab }: AppSidebarProps) {
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="p-2">
+      <SidebarFooter className="p-2 pb-4">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               tooltip="Install App"
               onClick={() => navigate('/install')}
-              className="text-[12px] font-medium text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/50 rounded-lg"
+              className="h-11 md:h-9 text-[12.5px] font-medium text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/50 rounded-lg"
             >
-              <Download className="h-4 w-4 shrink-0" />
+              <Download aria-hidden="true" className="h-4 w-4 shrink-0" />
               {!collapsed && <span>Install App</span>}
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
         {!collapsed && (
-          <p className="text-[9px] text-muted-foreground/40 px-2 pb-1 font-medium">
-            OncoSync v1.0 · Research Only
+          <p className="text-[11px] text-muted-foreground px-2 pb-1 font-medium">
+            OncoSync · Research prototype · Not for clinical use
           </p>
         )}
       </SidebarFooter>

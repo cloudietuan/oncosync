@@ -5,6 +5,7 @@ import {
   BarChart, Bar, Cell, ReferenceLine, ScatterChart, Scatter, ZAxis,
   AreaChart, Area,
 } from 'recharts';
+import { FolderOpen, Database, Ruler } from 'lucide-react';
 import AlertBox from './AlertBox';
 import { computeScore, emptyTP, type Timepoint } from '@/lib/tcellProxy';
 import {
@@ -126,7 +127,12 @@ const Validation = ({ expr, clin }: ValidationProps) => {
     const pdcd1Idx = expr.genes.indexOf('PDCD1');
     if (cd8Idx < 0) return null;
 
-    return clin.map((c, i) => {
+    // Match by sample ID (not array position) and skip patients without follow-up,
+    // who previously were silently counted as short survivors.
+    return clin
+      .filter(c => c.time_to_event_days != null && expr.samples.includes(c.sample_id))
+      .map((c) => {
+      const i = expr.samples.indexOf(c.sample_id);
       const cd8Expr = expr.values[cd8Idx]?.[i] || 0;
       const prf1Expr = prf1Idx >= 0 ? expr.values[prf1Idx]?.[i] || 0 : 0;
       const gzmaExpr = gzmaIdx >= 0 ? expr.values[gzmaIdx]?.[i] || 0 : 0;
@@ -155,23 +161,23 @@ const Validation = ({ expr, clin }: ValidationProps) => {
   const calROC = useMemo(() => calData ? computeROC(calData) : null, [calData]);
 
   const tabItems = [
-    { key: 'upload' as const, label: 'CSV Upload', icon: '📂' },
-    { key: 'benchmark' as const, label: 'GSE62452 Benchmark', icon: '🧬' },
-    { key: 'calibration' as const, label: 'Calibration', icon: '📐' },
+    { key: 'upload' as const, label: 'CSV Upload', icon: FolderOpen },
+    { key: 'benchmark' as const, label: 'GSE62452 Benchmark', icon: Database },
+    { key: 'calibration' as const, label: 'Calibration', icon: Ruler },
   ];
 
   return (
     <div className="space-y-6">
 
-      <AlertBox variant="warning" icon="⚠" title="Research Validation Only"
+      <AlertBox variant="warning" title="Research Validation Only"
         description="These metrics evaluate model calibration and discrimination, not clinical utility. Results require external prospective validation before any clinical application." />
 
       {/* Tab Nav */}
-      <div className="flex gap-1 border-b border-border pb-0">
+      <div className="flex gap-1 border-b border-border pb-0 overflow-x-auto" role="tablist" aria-label="Validation views">
         {tabItems.map(t => (
-          <button key={t.key} onClick={() => setTab(t.key)}
-            className={`px-4 py-2.5 text-[13px] font-medium rounded-t-lg transition-colors ${tab === t.key ? 'bg-primary/10 text-primary border-b-2 border-primary' : 'text-muted-foreground hover:bg-muted'}`}>
-            {t.icon} {t.label}
+          <button key={t.key} onClick={() => setTab(t.key)} role="tab" aria-selected={tab === t.key}
+            className={`inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap px-4 py-2.5 text-[13px] font-medium rounded-t-lg transition-colors ${tab === t.key ? 'bg-primary/10 text-primary border-b-2 border-primary' : 'text-muted-foreground hover:bg-muted'}`}>
+            <t.icon size={14} aria-hidden="true" /> {t.label}
           </button>
         ))}
       </div>
@@ -187,7 +193,7 @@ const Validation = ({ expr, clin }: ValidationProps) => {
             <div className="flex flex-wrap gap-2 items-center">
               <input ref={inputRef} type="file" accept=".csv" onChange={handleCSV} className="hidden" />
               <button onClick={() => inputRef.current?.click()} className="vax-btn-primary text-[12px] py-1.5 px-4">
-                {csvFileName ? `📄 ${csvFileName}` : '📂 Select CSV File'}
+                <FolderOpen size={14} aria-hidden="true" /> {csvFileName ? csvFileName : 'Select CSV File'}
               </button>
               <button onClick={handleLoadSample} className="vax-btn-secondary text-[12px] py-1.5 px-4">Load Sample Data</button>
               {csvData && <span className="text-[11px] text-muted-foreground">{csvData.length} patients loaded</span>}
@@ -209,14 +215,14 @@ const Validation = ({ expr, clin }: ValidationProps) => {
           <div className="vax-card">
             <h3 className="font-semibold text-sm mb-2">GSE62452 Survival Correlation</h3>
             <p className="text-[11px] text-muted-foreground mb-3">
-              Maps gene expression (CD8A, PRF1, GZMA, PDCD1) to proxy-compatible inputs, then evaluates whether high proxy scores correlate with better survival ({'>'} 500 days).
+              Maps gene expression (CD8A, PRF1, GZMA, PDCD1) to proxy-compatible inputs with fixed heuristic linear transforms, then checks whether high proxy scores discriminate patients surviving {'>'} 500 days. This is an exploratory sanity check on illustrative data, not a validation of the proxy: mRNA levels are not ELISpot or flow-cytometry measurements.
             </p>
             {!benchmarkData ? (
               <div className="text-center text-muted-foreground py-8 text-sm">Expression + clinical data required. Data loads automatically.</div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <MetricCard label="Patients" value={String(benchmarkData.length)} />
-                <MetricCard label="Responders" value={String(benchmarkData.filter(r => r.outcome === 1).length)} sub={`${(benchmarkData.filter(r => r.outcome === 1).length / benchmarkData.length * 100).toFixed(0)}%`} />
+                <MetricCard label="> 500 days" value={String(benchmarkData.filter(r => r.outcome === 1).length)} sub={`${(benchmarkData.filter(r => r.outcome === 1).length / benchmarkData.length * 100).toFixed(0)}%`} />
                 <MetricCard label="AUC-ROC" value={roc?.auc?.toFixed(3) || '—'} sub={roc && roc.auc >= 0.7 ? 'Acceptable' : roc && roc.auc >= 0.6 ? 'Poor' : 'Needs work'} />
                 <MetricCard label="Optimal Threshold" value={benchmarkData ? String(findOptimalThreshold(benchmarkData)) : '—'} />
               </div>
@@ -243,13 +249,13 @@ const Validation = ({ expr, clin }: ValidationProps) => {
                       <div className="bg-card border border-border rounded-lg p-2.5 text-[11px] shadow-lg">
                         <div className="font-semibold">{d.label}</div>
                         <div>Score: {d.proxyScore} | Survival: {d.survival} days</div>
-                        <div>{d.outcome === 1 ? '✅ Responder' : '❌ Non-responder'}</div>
+                        <div>{d.outcome === 1 ? 'Survived > 500 days' : 'Died within 500 days'}</div>
                       </div>
                     );
                   }} />
                   <ReferenceLine x={70} stroke="hsl(160,84%,39%)" strokeDasharray="6 3" />
                   <ReferenceLine x={40} stroke="hsl(38,92%,50%)" strokeDasharray="6 3" />
-                  <Scatter data={benchmarkData.map((r, i) => ({ ...r, survival: clin[i]?.time_to_event_days || 0 }))} fill="hsl(221,83%,53%)" />
+                  <Scatter data={benchmarkData.map(r => ({ ...r, survival: clin.find(c => c.sample_id === r.label)?.time_to_event_days ?? 0 }))} fill="hsl(221,83%,53%)" />
                 </ScatterChart>
               </ResponsiveContainer>
             </div>
@@ -355,7 +361,7 @@ const Validation = ({ expr, clin }: ValidationProps) => {
               <div className="vax-card bg-muted/30">
                 <h3 className="font-semibold text-sm mb-3">Model Summary</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <MetricCard label="AUC-ROC" value={calROC.auc.toFixed(3)} sub={calROC.auc >= 0.7 ? '✓ Acceptable' : '⚠ Needs improvement'} />
+                  <MetricCard label="AUC-ROC" value={calROC.auc.toFixed(3)} sub={calROC.auc >= 0.7 ? 'Acceptable' : 'Needs improvement'} />
                   <MetricCard label="Total Patients" value={String(calData.length)} />
                   <MetricCard label="Response Rate" value={`${(calData.filter(r => r.outcome === 1).length / calData.length * 100).toFixed(0)}%`} />
                   <MetricCard label="Data Source" value={csvData ? 'CSV Upload' : 'GSE62452'} />

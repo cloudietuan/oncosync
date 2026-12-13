@@ -1,9 +1,14 @@
 import { useState, useEffect } from 'react';
-import { Sun, Moon, PanelLeft } from 'lucide-react';
+import { Sun, Moon, BookOpenText } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import logo from '@/assets/logo-icon.png';
+// 96 px rendition of logo-icon.png (the 1024 px original is 521 kB and was on the critical path).
+import logo from '@/assets/logo-icon-96.png';
 
-const VaxHeader = () => {
+interface VaxHeaderProps {
+  onOpenMethods?: () => void;
+}
+
+const VaxHeader = ({ onOpenMethods }: VaxHeaderProps) => {
   const [dark, setDark] = useState(() => {
     if (typeof window !== 'undefined') {
       return document.documentElement.classList.contains('dark');
@@ -28,29 +33,43 @@ const VaxHeader = () => {
   }, []);
 
   return (
-    <header className="h-14 px-4 flex items-center justify-between sticky top-0 z-40 bg-background">
-      <div className="flex items-center gap-2">
-        <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
-        <div className="w-px h-5 bg-muted mx-1 hidden sm:block" />
-        <img src={logo} alt="OncoSync logo" className="w-7 h-7 rounded-lg shrink-0 object-contain" />
+    <header className="h-14 px-2 sm:px-4 flex items-center justify-between gap-2 sticky top-0 z-40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-b border-foreground/5">
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <SidebarTrigger className="h-11 w-11 text-muted-foreground hover:text-foreground" aria-label="Toggle navigation" />
+        <div className="w-px h-5 bg-foreground/10 mx-1 hidden sm:block" aria-hidden="true" />
+        <img src={logo} alt="" width={28} height={28} className="w-7 h-7 rounded-lg shrink-0 object-contain" />
         <div className="min-w-0 flex flex-col justify-center">
-          <h1 className="text-[14px] sm:text-[15px] font-bold text-foreground tracking-tight truncate leading-tight">
+          <p className="text-[15px] font-bold text-foreground tracking-tight truncate leading-tight" style={{ fontFamily: "'IBM Plex Serif', Georgia, serif" }}>
             OncoSync
-          </h1>
-          <p className="text-[10px] text-muted-foreground/60 font-medium tracking-wide hidden md:block leading-tight">
-            Clinical Oncology Workspace · Physicians &amp; Staff
+          </p>
+          <p className="text-[11px] text-muted-foreground font-medium tracking-wide hidden md:block leading-tight">
+            Qβ–APOC1 VLP vaccine research workspace
           </p>
         </div>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        {onOpenMethods && (
+          <button
+            type="button"
+            onClick={onOpenMethods}
+            className="hidden sm:inline-flex items-center gap-1.5 h-10 px-3 rounded-lg text-[13px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted"
+          >
+            <BookOpenText size={16} aria-hidden="true" /> Methods
+          </button>
+        )}
         <button
+          type="button"
           onClick={() => setDark(!dark)}
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-          aria-label="Toggle dark mode"
+          className="w-11 h-11 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
+          aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-pressed={dark}
         >
-          {dark ? <Sun size={16} /> : <Moon size={16} />}
+          {dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
         </button>
-        <span className="vax-badge-amber shrink-0 text-[10px]">Clinician Mode</span>
+        <span className="vax-badge-amber shrink-0 text-[11px]" title="Educational research prototype. Not a medical device. Not for clinical decisions.">
+          <span className="hidden sm:inline">Research prototype</span>
+          <span className="sm:hidden">Research</span>
+        </span>
       </div>
     </header>
   );

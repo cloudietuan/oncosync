@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import AlertBox from './AlertBox';
 import InfoTooltip from './InfoTooltip';
 import type { Batch } from '@/data/gse62452';
 
@@ -22,9 +23,11 @@ const WetLab = ({ batches, setBatches }: WetLabProps) => {
 
   return (
     <div className="space-y-6">
+      <AlertBox variant="warning" title="Simulated demo data" description="The pre-loaded batches (QB-2024-001 to 003) are example records, not results from a real production run. Batches you add are stored only in this browser." />
+
       <div className="flex justify-end">
-        <button onClick={() => setShowForm(!showForm)} className="vax-btn-primary shrink-0">
-          {showForm ? 'Cancel' : '+ New Batch'}
+        <button onClick={() => setShowForm(!showForm)} className="vax-btn-primary shrink-0 min-h-[44px]" aria-expanded={showForm}>
+          {showForm ? 'Cancel' : 'New batch'}
         </button>
       </div>
 
@@ -33,44 +36,44 @@ const WetLab = ({ batches, setBatches }: WetLabProps) => {
           <h3 className="font-semibold text-sm mb-4">Log New Batch</h3>
           <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-              <label className="vax-label">Batch ID</label>
-              <input className="vax-input" value={form.id} onChange={e => setForm({ ...form, id: e.target.value })} placeholder="QB-2024-XXX" required />
+              <label htmlFor="wetlab-batch-id" className="vax-label">Batch ID</label>
+              <input id="wetlab-batch-id" className="vax-input" value={form.id} onChange={e => setForm({ ...form, id: e.target.value })} placeholder="QB-2024-XXX" required />
             </div>
             <div>
-              <label className="vax-label">Date</label>
-              <input className="vax-input" type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} required />
+              <label htmlFor="wetlab-date" className="vax-label">Date</label>
+              <input id="wetlab-date" className="vax-input" type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} required />
             </div>
             <div>
-              <label className="vax-label">Volume (mL)</label>
-              <input className="vax-input" type="number" value={form.volume} onChange={e => setForm({ ...form, volume: +e.target.value })} />
+              <label htmlFor="wetlab-volume-ml" className="vax-label">Volume (mL)</label>
+              <input id="wetlab-volume-ml" className="vax-input" type="number" value={form.volume} onChange={e => setForm({ ...form, volume: +e.target.value })} />
             </div>
             <div>
-              <label className="vax-label">IPTG (mM)</label>
-              <input className="vax-input" type="number" step="0.1" value={form.iptg} onChange={e => setForm({ ...form, iptg: +e.target.value })} />
+              <label htmlFor="wetlab-iptg-mm" className="vax-label">IPTG (mM)</label>
+              <input id="wetlab-iptg-mm" className="vax-input" type="number" step="0.1" value={form.iptg} onChange={e => setForm({ ...form, iptg: +e.target.value })} />
             </div>
             <div>
-              <label className="vax-label">Induction Time (hrs)</label>
-              <input className="vax-input" type="number" value={form.hours} onChange={e => setForm({ ...form, hours: +e.target.value })} />
+              <label htmlFor="wetlab-induction-time-hrs" className="vax-label">Induction Time (hrs)</label>
+              <input id="wetlab-induction-time-hrs" className="vax-input" type="number" value={form.hours} onChange={e => setForm({ ...form, hours: +e.target.value })} />
             </div>
             <div>
-              <label className="vax-label">Linker</label>
-              <select className="vax-input" value={form.linker} onChange={e => setForm({ ...form, linker: e.target.value })}>
+              <label htmlFor="wetlab-linker" className="vax-label">Linker</label>
+              <select id="wetlab-linker" className="vax-input" value={form.linker} onChange={e => setForm({ ...form, linker: e.target.value })}>
                 <option>SMPH</option><option>Sulfo-SMCC</option><option>LC-SMCC</option>
               </select>
             </div>
             <div>
-              <label className="vax-label">Peptide Version</label>
-              <select className="vax-input" value={form.peptide} onChange={e => setForm({ ...form, peptide: e.target.value })}>
+              <label htmlFor="wetlab-peptide-version" className="vax-label">Peptide Version</label>
+              <select id="wetlab-peptide-version" className="vax-input" value={form.peptide} onChange={e => setForm({ ...form, peptide: e.target.value })}>
                 <option>v2</option><option>v3</option>
               </select>
             </div>
             <div>
-              <label className="vax-label">SDS-PAGE (kDa)</label>
-              <input className="vax-input" type="number" step="0.1" value={form.sds} onChange={e => setForm({ ...form, sds: e.target.value })} placeholder="~3.5" />
+              <label htmlFor="wetlab-sds-page-kda" className="vax-label">SDS-PAGE (kDa)</label>
+              <input id="wetlab-sds-page-kda" className="vax-input" type="number" step="0.1" value={form.sds} onChange={e => setForm({ ...form, sds: e.target.value })} placeholder="~3.5" />
             </div>
             <div className="sm:col-span-2 lg:col-span-3">
-              <label className="vax-label">Notes</label>
-              <input className="vax-input" value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Observations..." />
+              <label htmlFor="wetlab-notes" className="vax-label">Notes</label>
+              <input id="wetlab-notes" className="vax-input" value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Observations..." />
             </div>
             <div className="flex items-end">
               <button type="submit" className="vax-btn-primary w-full">Save</button>
