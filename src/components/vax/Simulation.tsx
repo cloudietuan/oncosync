@@ -1,11 +1,15 @@
-import { useMemo, useState, useDeferredValue, useId } from 'react';
+import { useMemo, useState, useDeferredValue, useId, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Label } from 'recharts';
 import { RotateCcw, Shuffle } from 'lucide-react';
 import AlertBox from './AlertBox';
 import DataBadge from './DataBadge';
 import ChartFigure from './ChartFigure';
 import InfoTooltip from './InfoTooltip';
-import { runVaccineBootstrap, DEFAULT_SIM_PARAMS, type SimParams, type SimPatient } from '@/lib/simulation';
+import ReproducePanel from './ReproducePanel';
+import ProvenanceLabel from './ProvenanceLabel';
+import { DEFAULT_SIM_CONFIG, simFromParams, simToParams, syncUrl, buildShareUrl, isDefaultSim } from '@/lib/figureConfig';
+import { DATASETS } from '@/data/provenance';
+import { runVaccineBootstrap, type SimParams, type SimPatient } from '@/lib/simulation';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { ExpressionData, ClinicalRecord } from '@/data/gse62452';
 
@@ -53,7 +57,10 @@ const ParamSlider = ({ id, label, help, value, min, max, step, format, onChange 
 const Simulation = ({ expr, clin }: SimulationProps) => {
   const uid = useId();
   const isMobile = useIsMobile();
-  const [params, setParams] = useState<SimParams>(DEFAULT_SIM_PARAMS);
+  const [params, setParams] = useState<SimParams>(() =>
+    simFromParams(new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '')),
+  );
+  useEffect(() => { syncUrl(4, simToParams(params)); }, [params]);
   const deferred = useDeferredValue(params);
   const set = <K extends keyof SimParams>(k: K, v: SimParams[K]) => setParams(p => ({ ...p, [k]: v }));
 
@@ -122,7 +129,7 @@ const Simulation = ({ expr, clin }: SimulationProps) => {
             </div>
             <p className="mt-1 text-[11px] text-muted-foreground">Same seed and settings always reproduce the same result.</p>
           </div>
-          <button type="button" className="vax-btn-ghost w-full min-h-[44px]" onClick={() => setParams(DEFAULT_SIM_PARAMS)}>
+          <button type="button" className="vax-btn-ghost w-full min-h-[44px]" onClick={() => setParams(DEFAULT_SIM_CONFIG)}>
             <RotateCcw size={14} aria-hidden="true" /> Reset to defaults
           </button>
         </section>
@@ -130,7 +137,7 @@ const Simulation = ({ expr, clin }: SimulationProps) => {
         <div className="lg:col-span-2 space-y-4 min-w-0">
           {results ? (
             <>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" aria-live="polite">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" aria-live="polite" aria-describedby={`${uid}-prov`}>
                 {[
                   { label: 'Mean Δ median OS', value: days(results.mean) },
                   { label: '95% interval', value: `${Math.round(results.ci[0])} to ${Math.round(results.ci[1])} d` },
@@ -143,9 +150,11 @@ const Simulation = ({ expr, clin }: SimulationProps) => {
                   </div>
                 ))}
               </div>
+              <div id={`${uid}-prov`}><ProvenanceLabel dataset={['gse62452', 'hypothetical']} className="-mt-1" /></div>
               <ChartFigure
                 title="Bootstrap distribution of Δ median survival"
                 summary={summary}
+                provenance={['gse62452', 'hypothetical']}
                 actions={<span className={`text-[11px] text-muted-foreground transition-opacity ${stale ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true">Updating…</span>}
               >
                 <ResponsiveContainer width="100%" height={isMobile ? 260 : 340}>
@@ -178,6 +187,13 @@ const Simulation = ({ expr, clin }: SimulationProps) => {
                   {(results.notReachedRate * 100).toFixed(1)}% of replicates were dropped because a median was not reached.
                 </p>
               )}
+              <ReproducePanel
+                figure="bootstrap simulation figure"
+                config={{ figure: 'vlp-bootstrap', ...params, cohort: DATASETS.gse62452.name, release: DATASETS.gse62452.release }}
+                shareUrl={buildShareUrl(4, simToParams(params))}
+                isDefault={isDefaultSim(params)}
+                onReproduce={() => setParams(DEFAULT_SIM_CONFIG)}
+              />
               <details className="vax-card-compact text-[13px] leading-relaxed">
                 <summary className="cursor-pointer font-semibold min-h-[44px] flex items-center">How this model works</summary>
                 <ol className="list-decimal pl-5 space-y-1 text-muted-foreground mt-2">

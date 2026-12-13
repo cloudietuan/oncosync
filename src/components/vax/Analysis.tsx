@@ -1,20 +1,26 @@
-import { useState, useMemo, useDeferredValue, useId } from 'react';
+import { useState, useMemo, useDeferredValue, useId, useEffect } from 'react';
 import {
-  ComposedChart, Line, Area, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, Legend, BarChart, Bar,
+  Scatter, XAxis, YAxis, CartesianGrid, Tooltip, Legend, BarChart, Bar,
   ResponsiveContainer, Cell, ReferenceLine, Label, ScatterChart, ZAxis,
 } from 'recharts';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Download } from 'lucide-react';
 import StatCard from './StatCard';
 import FileUpload from './FileUpload';
 import AlertBox from './AlertBox';
 import InfoTooltip from './InfoTooltip';
 import DataBadge from './DataBadge';
 import ChartFigure from './ChartFigure';
+import KMFigure, { KM_HIGH_COLOR as HIGH_COLOR, KM_LOW_COLOR as LOW_COLOR } from './KMFigure';
+import ReproducePanel from './ReproducePanel';
+import ProvenanceLabel from './ProvenanceLabel';
 import { StaggerGrid, StaggerItem, FadeSection } from './MotionWrappers';
+import { jStat, coxPH, coxMultivariate, welchTTest, type MultiCoxResult } from '@/lib/statistics';
+import { computeKMFigure, kmFigureCsv } from '@/lib/kmAnalysis';
+import { formatP as fmtP } from '@/lib/format';
 import {
-  jStat, quantile, kaplanMeier, kmMedian, survivalAt, censorTimes, numberAtRisk, logRankTest,
-  coxPH, coxMultivariate, welchTTest, type MultiCoxResult, type KMPoint,
-} from '@/lib/statistics';
+  DEFAULT_KM_CONFIG, kmFromParams, kmToParams, buildShareUrl, syncUrl, isDefaultKM, type KMConfig, type CutoffMethod,
+} from '@/lib/figureConfig';
+import { DATASETS, provenanceLine, type DatasetKey } from '@/data/provenance';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { ExpressionData, ClinicalRecord } from '@/data/gse62452';
 
@@ -25,14 +31,11 @@ interface AnalysisProps {
   setClin: (data: ClinicalRecord[]) => void;
 }
 
-type SplitMethod = 'median' | 'mean' | 'percentile';
+type SplitMethod = CutoffMethod;
 
-const HIGH_COLOR = 'hsl(12, 76%, 41%)';
-const LOW_COLOR = 'hsl(200, 75%, 33%)';
 const AXIS = 'hsl(220, 9%, 40%)';
 const GRID = 'hsl(220, 12%, 86%)';
 
-const fmtP = (p: number) => (!Number.isFinite(p) ? '—' : p < 0.001 ? '< 0.001' : p.toFixed(3));
 const fmtDays = (d: number | null) => (d == null ? 'Not reached' : `${Math.round(d)} d`);
 const fmtNum = (v: number | null | undefined, digits = 2) => (v == null || !Number.isFinite(v) ? '—' : v.toFixed(digits));
 
@@ -56,10 +59,12 @@ type TabKey = (typeof TABS)[number]['key'];
 const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
   const isMobile = useIsMobile();
   const uid = useId();
-  const [targetGene, setTargetGene] = useState('APOC1');
-  const [splitMethod, setSplitMethod] = useState<SplitMethod>('median');
-  const [percentile, setPercentile] = useState(50);
-  const [showCI, setShowCI] = useState(true);
+  // Initial figure configuration comes from the URL (shared links) or the documented defaults.
+  const [initial] = useState(() => kmFromParams(new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '')));
+  const [targetGene, setTargetGene] = useState(initial.gene);
+  const [splitMethod, setSplitMethod] = useState<SplitMethod>(initial.cutoff);
+  const [percentile, setPercentile] = useState(initial.percentile);
+  const [showCI, setShowCI] = useState(initial.ci);
   const [covariates, setCovariates] = useState({ age: false, sex: false, stage: true });
   const [analysisTab, setAnalysisTab] = useState<TabKey>('km');
   const [userData, setUserData] = useState(false);
@@ -91,45 +96,18 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
 
   const analysisResults = useMemo(() => {
     if (!expr || !clin) return null;
-    const geneIdx = expr.genes.findIndex(g => g.toUpperCase() === targetGene.toUpperCase());
-    if (geneIdx === -1) return null;
+    const km = computeKMFigure(expr, clin, { gene: targetGene, cutoff: splitMethod, percentile: deferredPercentile });
+    if (!km) return null;
+    const { cohort, geneIdx, threshold } = km;
     const geneExpr = expr.values[geneIdx];
-
-    // Pair expression with clinical records; keep only samples with usable follow-up.
-    const clinById = new Map(clin.map(c => [c.sample_id, c]));
-    const paired = expr.samples
-      .map((s, i) => ({ i, x: geneExpr[i], c: clinById.get(s) }))
-      .filter((d): d is { i: number; x: number; c: ClinicalRecord } => !!d.c);
-    const cohort = paired.filter(d => d.c.time_to_event_days != null);
-    const excluded = paired.length - cohort.length;
-    if (cohort.length < 4) return null;
-
     const xs = cohort.map(d => d.x);
-    const threshold =
-      splitMethod === 'mean' ? jStat.mean(xs)
-      : splitMethod === 'percentile' ? quantile(xs, deferredPercentile / 100)
-      : quantile(xs, 0.5);
-    const high = cohort.filter(d => d.x >= threshold);
-    const low = cohort.filter(d => d.x < threshold);
-    const times = (g: typeof cohort) => g.map(d => d.c.time_to_event_days);
-    const evts = (g: typeof cohort) => g.map(d => d.c.event);
-
-    const kmHigh = kaplanMeier(times(high), evts(high));
-    const kmLow = kaplanMeier(times(low), evts(low));
-    const logRank = logRankTest(times(high), evts(high), times(low), evts(low));
-    const groupCox = coxPH(times(cohort), evts(cohort), cohort.map(d => (d.x >= threshold ? 1 : 0)));
-    // Binary indicator is z-scored inside coxPH; convert back to high-vs-low HR.
-    const sdInd = jStat.stdev(cohort.map(d => (d.x >= threshold ? 1 : 0))) || 1;
-    const hrGroup = Math.exp(groupCox.beta / sdInd);
-    const hrGroupCI: [number, number] = [
-      Math.exp((groupCox.beta - 1.96 * groupCox.se) / sdInd),
-      Math.exp((groupCox.beta + 1.96 * groupCox.se) / sdInd),
-    ];
-    const cox = coxPH(times(cohort), evts(cohort), xs);
+    const times = cohort.map(d => d.c.time_to_event_days);
+    const evts = cohort.map(d => d.c.event);
+    const cox = coxPH(times, evts, xs);
 
     const correlations = expr.genes
       .map((g, idx) => ({ g, idx }))
-      .filter(({ g }) => g.toUpperCase() !== targetGene.toUpperCase())
+      .filter(({ idx }) => idx !== geneIdx)
       .map(({ g, idx }) => {
         const { r, p } = jStat.pearson(geneExpr, expr.values[idx]);
         return { gene: g, r, p };
@@ -138,17 +116,16 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
 
     // Differential expression, high vs low groups. Values are assumed to be on a
     // log2 scale (as RMA-normalised arrays are), so log2FC = difference of means.
-    const highIdx = high.map(d => d.i);
-    const lowIdx = low.map(d => d.i);
-    const volcanoData = expr.genes
-      .map((g, gi) => {
-        const vals = expr.values[gi];
-        const w = welchTTest(highIdx.map(i => vals[i]), lowIdx.map(i => vals[i]));
-        const log2FC = w.meanDiff;
-        const p = Number.isFinite(w.p) ? w.p : 1;
-        const sig = Math.abs(log2FC) > 0.5 && p < 0.05 ? (log2FC > 0 ? 'up' : 'down') : 'ns';
-        return { gene: g, log2FC, negLog10P: -Math.log10(Math.max(p, 1e-12)), p, sig, isTarget: gi === geneIdx };
-      });
+    const highIdx = cohort.filter(d => d.x >= threshold).map(d => d.i);
+    const lowIdx = cohort.filter(d => d.x < threshold).map(d => d.i);
+    const volcanoData = expr.genes.map((g, gi) => {
+      const vals = expr.values[gi];
+      const w = welchTTest(highIdx.map(i => vals[i]), lowIdx.map(i => vals[i]));
+      const log2FC = w.meanDiff;
+      const p = Number.isFinite(w.p) ? w.p : 1;
+      const sig = Math.abs(log2FC) > 0.5 && p < 0.05 ? (log2FC > 0 ? 'up' : 'down') : 'ns';
+      return { gene: g, log2FC, negLog10P: -Math.log10(Math.max(p, 1e-12)), p, sig, isTarget: gi === geneIdx };
+    });
 
     let multiResults: Record<string, MultiCoxResult> | null = null;
     if (Object.values(covariates).some(v => v)) {
@@ -160,69 +137,38 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
         const s = d.c.sex?.toLowerCase();
         return s === 'm' || s === 'male' ? 1 : s ? 0 : null;
       });
-      multiResults = coxMultivariate(times(cohort), evts(cohort), covData, [targetGene]);
+      multiResults = coxMultivariate(times, evts, covData, [targetGene]);
     }
 
-    // Chart data on a common time grid.
-    const grid = Array.from(new Set([0, ...kmHigh.map(p => p.t), ...kmLow.map(p => p.t), ...censorTimes(times(cohort), evts(cohort))])).sort((a, b) => a - b);
-    const at = (curve: KMPoint[], t: number) => {
-      let pt = curve[0];
-      for (const p of curve) { if (p.t <= t) pt = p; else break; }
-      return pt;
-    };
-    const kmData = grid.map(t => {
-      const h = at(kmHigh, t);
-      const l = at(kmLow, t);
-      return { t, high: h.S, low: l.S, highBand: [h.lower, h.upper], lowBand: [l.lower, l.upper] };
-    });
-    const censHigh = censorTimes(times(high), evts(high)).map(t => ({ t, S: survivalAt(kmHigh, t) }));
-    const censLow = censorTimes(times(low), evts(low)).map(t => ({ t, S: survivalAt(kmLow, t) }));
-    const maxT = Math.max(...cohort.map(d => d.c.time_to_event_days as number));
-    const step = maxT > 1200 ? 250 : maxT > 600 ? 100 : 50;
-    const riskTimes = Array.from({ length: Math.floor(maxT / step) + 1 }, (_, i) => i * step);
-    const atRisk = {
-      high: numberAtRisk(times(high), riskTimes),
-      low: numberAtRisk(times(low), riskTimes),
-    };
-
-    return {
-      kmData, censHigh, censLow, kmHigh, kmLow, logRank, cox, hrGroup, hrGroupCI, hrGroupP: groupCox.p, groupConverged: groupCox.converged, correlations, volcanoData,
-      highN: high.length, lowN: low.length, threshold, n: cohort.length, excluded,
-      events: cohort.filter(d => d.c.event === 1).length,
-      medianHigh: kmMedian(kmHigh), medianLow: kmMedian(kmLow),
-      multiResults, riskTimes, atRisk, maxT, step,
-      range: [Math.min(...xs), Math.max(...xs)] as [number, number],
-    };
+    return { ...km, km, cox, correlations, volcanoData, multiResults };
   }, [expr, clin, targetGene, splitMethod, deferredPercentile, covariates]);
 
   const hasAnyCovariates = Object.values(covariates).some(v => v);
   const visibleTabs = TABS.filter(t => t.key !== 'multivariate' || hasAnyCovariates);
   const r = analysisResults;
-  const kmSummary = r
-    ? `Kaplan-Meier overall survival for ${r.n} patients split at ${targetGene} = ${r.threshold.toFixed(2)}. ` +
-      `High group (n=${r.highN}) median ${fmtDays(r.medianHigh)}; low group (n=${r.lowN}) median ${fmtDays(r.medianLow)}. ` +
-      `Log-rank chi-square ${r.logRank.chi2.toFixed(2)}, p ${fmtP(r.logRank.p)}.`
-    : '';
+  const kmConfig: KMConfig = { gene: targetGene, cutoff: splitMethod, percentile, ci: showCI };
+  const provenance: DatasetKey = userData ? 'user' : 'gse62452';
 
-  const KMTooltip = ({ active, label }: { active?: boolean; label?: number }) => {
-    if (!active || label == null || !r) return null;
-    const row = (name: string, curve: KMPoint[], color: string) => {
-      let p = curve[0];
-      for (const c of curve) { if (c.t <= label) p = c; else break; }
-      return (
-        <p className="tabular-nums" style={{ color }}>
-          {name}: <span className="font-semibold">{(p.S * 100).toFixed(1)}%</span>
-          <span className="text-muted-foreground"> (95% CI {(p.lower * 100).toFixed(0)}–{(p.upper * 100).toFixed(0)}%)</span>
-        </p>
-      );
-    };
-    return (
-      <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-lg space-y-0.5">
-        <p className="font-semibold text-foreground">Day {Math.round(label)}</p>
-        {row(`High ${targetGene}`, r.kmHigh, HIGH_COLOR)}
-        {row(`Low ${targetGene}`, r.kmLow, LOW_COLOR)}
-      </div>
-    );
+  // Keep the URL in sync so the current view can be shared or reproduced.
+  useEffect(() => {
+    syncUrl(3, kmToParams({ gene: targetGene, cutoff: splitMethod, percentile, ci: showCI }));
+  }, [targetGene, splitMethod, percentile, showCI]);
+
+  const applyKMDefaults = () => {
+    setTargetGene(DEFAULT_KM_CONFIG.gene);
+    setSplitMethod(DEFAULT_KM_CONFIG.cutoff);
+    setPercentile(DEFAULT_KM_CONFIG.percentile);
+    setShowCI(DEFAULT_KM_CONFIG.ci);
+  };
+
+  const downloadKM = () => {
+    if (!r) return;
+    const csv = kmFigureCsv(r.km, provenanceLine(provenance), JSON.stringify(kmConfig));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = `oncosync_km_${targetGene}_${kmConfig.cutoff}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
   };
 
   return (
@@ -327,8 +273,9 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
         <>
           <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
             <DataBadge kind={userData ? 'user' : 'geo'} />
-            <span>n = {r.n} with follow-up · {r.events} deaths{r.excluded > 0 ? ` · ${r.excluded} excluded (missing survival time)` : ''}</span>
+            <span>n = {r.n} with follow-up · {r.events} deaths · {r.censored} censored{r.excluded > 0 ? ` · ${r.excluded} excluded (missing survival time)` : ''}</span>
           </div>
+          <ProvenanceLabel dataset={provenance} className="-mt-3" />
 
           <StaggerGrid className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <StaggerItem><StatCard label="High expression" value={r.highN} sub={`${targetGene} ≥ ${r.threshold.toFixed(2)}`} /></StaggerItem>
@@ -356,75 +303,37 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
           <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${analysisTab}`}>
           {analysisTab === 'km' && (
             <FadeSection>
-              <ChartFigure
-                title={<>Kaplan-Meier overall survival by {targetGene} <InfoTooltip term="Kaplan-Meier curve" definition="Non-parametric estimate of the probability of surviving past each time. Steps occur at deaths; tick marks show censored patients. Shaded bands are pointwise 95% confidence intervals." /></>}
-                summary={kmSummary}
+              <KMFigure
+                data={r.km}
+                showCI={showCI}
+                provenance={provenance}
+                height={isMobile ? 300 : 400}
+                title={<>Kaplan-Meier overall survival by {targetGene} <InfoTooltip term="Kaplan-Meier curve" definition="Non-parametric estimate of the probability of surviving past each time. Steps occur at deaths; + marks show censored patients. Shaded bands are pointwise 95% confidence intervals." /></>}
                 actions={
                   <label className="flex min-h-[44px] items-center gap-2 text-[13px] text-muted-foreground cursor-pointer">
                     <input type="checkbox" checked={showCI} onChange={e => setShowCI(e.target.checked)} className="w-4 h-4 accent-[hsl(var(--primary))]" />
                     95% CI bands
                   </label>
                 }
-              >
-                <div className="flex flex-wrap gap-2 mb-3 text-xs tabular-nums">
-                  <span className={`px-2 py-1 rounded font-medium ${r.logRank.p < 0.05 ? 'vax-badge-green' : 'bg-background text-foreground'}`}>
-                    Log-rank χ² = {r.logRank.chi2.toFixed(2)}, p = {fmtP(r.logRank.p)}
-                  </span>
-                  <span className="px-2 py-1 rounded bg-background font-medium text-foreground">
-                    {r.groupConverged
-                      ? <>HR high vs low = {fmtNum(r.hrGroup)} <span className="text-muted-foreground">(95% CI {fmtNum(r.hrGroupCI[0])}–{fmtNum(r.hrGroupCI[1])})</span></>
-                      : <>HR high vs low: not estimable (groups fully separated)</>}
-                  </span>
+              />
+              <p className="mt-3 text-[12px] text-muted-foreground leading-relaxed">
+                With {r.n} patients and {r.events} deaths, confidence bands are wide and late portions of the curves rest on very few patients. Treat any difference as hypothesis-generating.
+              </p>
+              <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_auto]">
+                <ReproducePanel
+                  figure="Kaplan-Meier figure"
+                  config={{ figure: 'kaplan-meier', ...kmConfig, dataset: DATASETS[provenance].name, release: DATASETS[provenance].release }}
+                  shareUrl={buildShareUrl(3, kmToParams(kmConfig))}
+                  isDefault={isDefaultKM(kmConfig)}
+                  onReproduce={applyKMDefaults}
+                />
+                <div className="vax-card-compact flex flex-col justify-center gap-2 lg:w-56">
+                  <p className="text-[13px] font-semibold">Figure data</p>
+                  <button type="button" onClick={downloadKM} className="vax-btn-secondary min-h-[44px] text-[13px]">
+                    <Download size={14} aria-hidden="true" /> Download CSV
+                  </button>
+                  <p className="text-[11.5px] text-muted-foreground">Curve values with 95% CI, at-risk counts and a provenance header.</p>
                 </div>
-                <ResponsiveContainer width="100%" height={isMobile ? 300 : 400}>
-                  <ComposedChart data={r.kmData} margin={{ top: 5, right: 12, bottom: 30, left: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
-                    <XAxis dataKey="t" type="number" domain={[0, Math.ceil(r.maxT / r.step) * r.step]} ticks={r.riskTimes} tick={{ fontSize: 11, fill: AXIS }} stroke={AXIS}
-                      label={{ value: 'Time (days)', position: 'insideBottom', offset: -15, style: { fontSize: 11, fill: AXIS } }} />
-                    <YAxis domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormatter={v => `${Math.round(v * 100)}%`} width={44} tick={{ fontSize: 11, fill: AXIS }} stroke={AXIS} />
-                    <Tooltip content={<KMTooltip />} />
-                    <Legend verticalAlign="top" height={30} wrapperStyle={{ fontSize: 12 }} />
-                    <ReferenceLine y={0.5} stroke={AXIS} strokeDasharray="4 4" strokeWidth={1}>
-                      <Label value="50%" position="insideTopRight" style={{ fontSize: 10, fill: AXIS }} />
-                    </ReferenceLine>
-                    {showCI && <Area type="stepAfter" dataKey="highBand" stroke="none" fill={HIGH_COLOR} fillOpacity={0.12} isAnimationActive={false} legendType="none" activeDot={false} />}
-                    {showCI && <Area type="stepAfter" dataKey="lowBand" stroke="none" fill={LOW_COLOR} fillOpacity={0.12} isAnimationActive={false} legendType="none" activeDot={false} />}
-                    <Line type="stepAfter" dataKey="high" name={`High ${targetGene} (n=${r.highN})`} stroke={HIGH_COLOR} strokeWidth={2.25} dot={false} isAnimationActive={false} />
-                    <Line type="stepAfter" dataKey="low" name={`Low ${targetGene} (n=${r.lowN})`} stroke={LOW_COLOR} strokeWidth={2.25} strokeDasharray="6 3" dot={false} isAnimationActive={false} />
-                    <Scatter data={r.censHigh} dataKey="S" fill={HIGH_COLOR} legendType="none" isAnimationActive={false}
-                      shape={(p: { cx?: number; cy?: number }) => <path d={`M${(p.cx ?? 0) - 4},${p.cy} h8 M${p.cx},${(p.cy ?? 0) - 4} v8`} stroke={HIGH_COLOR} strokeWidth={1.5} />} />
-                    <Scatter data={r.censLow} dataKey="S" fill={LOW_COLOR} legendType="none" isAnimationActive={false}
-                      shape={(p: { cx?: number; cy?: number }) => <path d={`M${(p.cx ?? 0) - 4},${p.cy} h8 M${p.cx},${(p.cy ?? 0) - 4} v8`} stroke={LOW_COLOR} strokeWidth={1.5} />} />
-                  </ComposedChart>
-                </ResponsiveContainer>
-              </ChartFigure>
-
-              <div className="vax-card mt-4">
-                <h3 className="font-semibold text-sm mb-3">Number at risk</h3>
-                <div className="overflow-x-auto -mx-1 px-1" tabIndex={0} role="region" aria-label="Number at risk table, scrollable">
-                  <table className="tabular-nums">
-                    <caption className="sr-only">Patients still at risk at each time point, by {targetGene} group</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Group</th>
-                        {r.riskTimes.map(t => <th key={t} scope="col" className="text-right whitespace-nowrap">Day {t}</th>)}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <th scope="row" className="!bg-transparent !normal-case !text-[13px] !tracking-normal font-medium whitespace-nowrap" style={{ color: HIGH_COLOR, borderBottom: '1px solid hsl(var(--foreground) / 0.08)' }}>High</th>
-                        {r.atRisk.high.map((v, i) => <td key={i} className="text-right">{v}</td>)}
-                      </tr>
-                      <tr>
-                        <th scope="row" className="!bg-transparent !normal-case !text-[13px] !tracking-normal font-medium whitespace-nowrap" style={{ color: LOW_COLOR }}>Low</th>
-                        {r.atRisk.low.map((v, i) => <td key={i} className="text-right">{v}</td>)}
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <p className="mt-3 text-[12px] text-muted-foreground leading-relaxed">
-                  With {r.n} patients and {r.events} deaths, confidence bands are wide and late portions of the curves rest on very few patients. Treat any difference as hypothesis-generating.
-                </p>
               </div>
             </FadeSection>
           )}
@@ -467,6 +376,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
                     />
                   </div>
                 )}
+                <ProvenanceLabel dataset={provenance} className="mt-3" />
                 <ForestPlot
                   rows={[
                     ...(r.cox.converged ? [{ name: `${targetGene} (per SD)`, hr: r.cox.hr, lo: r.cox.ci[0], hi: r.cox.ci[1], p: r.cox.p }] : []),
@@ -480,6 +390,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
           {analysisTab === 'volcano' && (
             <FadeSection>
               <ChartFigure
+                provenance={provenance}
                 title={<>Differential expression, high vs low {targetGene} <InfoTooltip term="Volcano plot" definition="Each point is a gene: x is the difference in mean log2 expression (high minus low group), y is −log10 of a Welch t-test p-value. With only 10 genes this is illustrative, and the target gene differs by construction." /></>}
                 summary={(() => {
                   const sig = r.volcanoData.filter(d => d.sig !== 'ns' && !d.isTarget);
@@ -539,6 +450,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
             <FadeSection>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <ChartFigure
+                provenance={provenance}
                   title={`Pearson correlation with ${targetGene}`}
                   summary={`Top correlates of ${targetGene} across ${expr?.samples.length} samples: ${r.correlations.slice(0, 3).map(c => `${c.gene} r = ${c.r.toFixed(2)}`).join('; ')}.`}
                 >
@@ -574,6 +486,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
                     </table>
                   </div>
                   <p className="mt-3 text-[12px] text-muted-foreground">Two-sided t-test on r, df = n − 2. Not adjusted for multiple comparisons.</p>
+                  <ProvenanceLabel dataset={provenance} className="mt-2" />
                 </div>
               </div>
             </FadeSection>
@@ -606,6 +519,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
                 {Object.values(r.multiResults).some(m => m.converged === false) && (
                   <p className="mt-3 text-[12px] text-amber-800 dark:text-amber-300">The model did not converge (monotone likelihood / separation), so estimates are not shown. See the Cox Regression tab for an explanation.</p>
                 )}
+                <ProvenanceLabel dataset={provenance} className="mt-3" />
                 <ForestPlot
                   rows={Object.entries(r.multiResults)
                     .filter(([, m]) => m.converged !== false && m.hr != null && m.ci[0] != null)
