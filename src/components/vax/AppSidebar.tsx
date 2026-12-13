@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   LayoutDashboard, TestTubes, Microscope, BarChart3, FlaskConical,
-  Syringe, Shield, FileDown, Dna, CheckCircle2, ChevronDown, Download, BookOpenText
+  Syringe, Shield, FileDown, Dna, CheckCircle2, ChevronDown, Download, BookOpenText, Compass, GraduationCap, Lightbulb
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import {
@@ -12,46 +12,37 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useNavigate } from 'react-router-dom';
 
+export type HelpAction = 'tour' | 'tutorial' | 'tips';
+
 interface AppSidebarProps {
   tab: number;
   setTab: (tab: number) => void;
+  onHelp?: (action: HelpAction) => void;
 }
 
+// Primary study views first; demonstration tools on simulated data sit behind "More tools".
 const navGroups = [
   {
-    label: 'Overview',
+    label: 'Study',
+    defaultOpen: true,
     items: [
       { title: 'Dashboard', icon: LayoutDashboard, tab: 0 },
+      { title: 'Expression Analysis', icon: BarChart3, tab: 3 },
+      { title: 'VLP Simulation', icon: FlaskConical, tab: 4 },
+      { title: 'Methods & Sources', icon: BookOpenText, tab: 10 },
+      { title: 'Export & Reports', icon: FileDown, tab: 7 },
     ],
   },
   {
-    label: 'Laboratory',
+    label: 'More tools (demo data)',
+    defaultOpen: false,
     items: [
       { title: 'Lab Records', icon: TestTubes, tab: 1 },
       { title: 'Tissue Analysis', icon: Microscope, tab: 2 },
-      { title: 'Validation', icon: CheckCircle2, tab: 9 },
-    ],
-  },
-  {
-    label: 'Analysis',
-    items: [
-      { title: 'Expression Analysis', icon: BarChart3, tab: 3 },
-      { title: 'VLP Simulation', icon: FlaskConical, tab: 4 },
-      { title: 'T-Cell Proxy', icon: Dna, tab: 8 },
-    ],
-  },
-  {
-    label: 'Monitoring',
-    items: [
       { title: 'Immune Tracking', icon: Syringe, tab: 5 },
       { title: 'Safety Monitoring', icon: Shield, tab: 6 },
-    ],
-  },
-  {
-    label: 'Reports',
-    items: [
-      { title: 'Export & Reports', icon: FileDown, tab: 7 },
-      { title: 'Methods & Sources', icon: BookOpenText, tab: 10 },
+      { title: 'T-Cell Proxy', icon: Dna, tab: 8 },
+      { title: 'Validation', icon: CheckCircle2, tab: 9 },
     ],
   },
 ];
@@ -71,7 +62,7 @@ const iconAnimations: Record<number, { scale?: number[]; rotate?: number[]; x?: 
   10: { y: [0, -2, 0] },
 };
 
-export function AppSidebar({ tab, setTab }: AppSidebarProps) {
+export function AppSidebar({ tab, setTab, onHelp }: AppSidebarProps) {
   const { state, isMobile, setOpenMobile } = useSidebar();
   // The mobile sheet always shows labels, whatever the desktop collapse state.
   const collapsed = state === 'collapsed' && !isMobile;
@@ -85,7 +76,7 @@ export function AppSidebar({ tab, setTab }: AppSidebarProps) {
     <Sidebar collapsible="icon" className="bg-background" aria-label="Modules">
       <SidebarContent className="pt-2 gap-1">
         {navGroups.map((group) => (
-          <Collapsible key={group.label} defaultOpen={true} className="group/collapsible">
+          <Collapsible key={group.label} defaultOpen={group.defaultOpen || group.items.some(i => i.tab === tab)} className="group/collapsible">
             <SidebarGroup>
               {!collapsed && (
                 <CollapsibleTrigger asChild>
@@ -137,7 +128,26 @@ export function AppSidebar({ tab, setTab }: AppSidebarProps) {
       </SidebarContent>
 
       <SidebarFooter className="p-2 pb-4">
+        {!collapsed && onHelp && (
+          <p className="px-2 pt-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Help</p>
+        )}
         <SidebarMenu>
+          {onHelp && ([
+            { action: 'tour' as const, label: 'Take the tour', icon: Compass },
+            { action: 'tutorial' as const, label: 'Guided tutorial', icon: GraduationCap },
+            { action: 'tips' as const, label: 'Tips for this page', icon: Lightbulb },
+          ]).map(h => (
+            <SidebarMenuItem key={h.action}>
+              <SidebarMenuButton
+                tooltip={h.label}
+                onClick={() => { onHelp(h.action); if (isMobile) setOpenMobile(false); }}
+                className="h-11 md:h-9 text-[12.5px] font-medium text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/50 rounded-lg"
+              >
+                <h.icon aria-hidden="true" className="h-4 w-4 shrink-0" />
+                {!collapsed && <span>{h.label}</span>}
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
           <SidebarMenuItem>
             <SidebarMenuButton
               tooltip="Install App"

@@ -2,14 +2,15 @@ import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react'
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { SidebarProvider } from '@/components/ui/sidebar';
-import { AppSidebar } from '@/components/vax/AppSidebar';
+import { AppSidebar, type HelpAction } from '@/components/vax/AppSidebar';
 import LoadingScreen from '@/components/vax/LoadingScreen';
 import VaxHeader from '@/components/vax/VaxHeader';
 import OnboardingTour from '@/components/vax/OnboardingTour';
 import Overview from '@/components/vax/Overview';
 import SessionManager from '@/components/vax/SessionManager';
 import GuidedTutorial from '@/components/vax/GuidedTutorial';
-import DataBadge, { type DataKind } from '@/components/vax/DataBadge';
+import DataBadge, { KIND_TO_DATASET, type DataKind } from '@/components/vax/DataBadge';
+import ProvenanceLabel from '@/components/vax/ProvenanceLabel';
 import { ChartSkeleton } from '@/components/vax/ChartSkeleton';
 import { useSessionPersistence } from '@/hooks/useSessionPersistence';
 import {
@@ -68,8 +69,13 @@ const Index = () => {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
 
+  const [helpRequests, setHelpRequests] = useState({ tour: 0, tutorial: 0, tips: 0 });
+  const onHelp = useCallback((a: HelpAction) => setHelpRequests(h => ({ ...h, [a]: h[a] + 1 })), []);
+
   const setTab = useCallback((t: number) => {
     setTabState(t);
+    // Reset the query to just the tab; modules add their own figure params.
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}?tab=${t}`);
     window.scrollTo({ top: 0 });
   }, []);
 
@@ -134,8 +140,8 @@ const Index = () => {
       </a>
       <div className="min-h-screen flex w-full bg-background">
         <LoadingScreen isLoading={!appReady} />
-        <OnboardingTour currentTab={tab} />
-        <AppSidebar tab={tab} setTab={setTab} />
+        <OnboardingTour currentTab={tab} tourRequest={helpRequests.tour} tipsRequest={helpRequests.tips} />
+        <AppSidebar tab={tab} setTab={setTab} onHelp={onHelp} />
         <div className="flex-1 flex flex-col min-w-0">
           <VaxHeader onOpenMethods={() => setTab(METHODS_TAB)} />
           <main id="main-content" className="flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-8 max-w-[1200px] w-full mx-auto min-w-0">
@@ -151,6 +157,7 @@ const Index = () => {
                     </button>
                   </div>
                 )}
+                {meta.data && <ProvenanceLabel dataset={meta.data.map(k => KIND_TO_DATASET[k])} className="mt-1.5" />}
               </div>
               <div className="sm:w-72 shrink-0">
                 <SessionManager
@@ -186,9 +193,9 @@ const Index = () => {
                 </Suspense>
               </motion.div>
             </AnimatePresence>
-            <GuidedTutorial onNavigateTab={setTab} />
+            <GuidedTutorial onNavigateTab={setTab} startRequest={helpRequests.tutorial} />
           </main>
-          <footer className="pt-5 pb-32 border-t border-foreground/5">
+          <footer className="py-5 border-t border-foreground/5">
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
               <p className="text-[12px] text-muted-foreground font-medium">© 2026 OncoSync · Research prototype, not for clinical use</p>
               <p className="text-[12px] text-muted-foreground">

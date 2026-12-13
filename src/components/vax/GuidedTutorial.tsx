@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { X, ChevronRight, ChevronLeft, SkipForward, BookOpen, CheckCircle2 } from 'lucide-react';
+import { X, ChevronRight, ChevronLeft, SkipForward, CheckCircle2 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 
 /* ── Tutorial steps: each tied to a tab with detailed explanations ── */
@@ -69,7 +69,7 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     title: 'Cox Regression — Hazard Ratio',
     description: 'Quantify the survival risk associated with gene expression.',
     detail:
-      'Click the "Cox Regression" sub-tab to see the Hazard Ratio (HR) table. HR > 1 means higher gene expression is linked to worse survival (higher risk of death). HR < 1 means higher expression is protective. The 95% CI (Confidence Interval) tells you the range of uncertainty, and the p-value confirms statistical significance. This is the core statistical test for evaluating whether a gene is a valid vaccine target.',
+      'Click the "Cox Regression" sub-tab to see the Hazard Ratio (HR) table. HR > 1 means higher gene expression is linked to worse survival (higher risk of death). HR < 1 means higher expression is protective. The 95% CI (Confidence Interval) tells you the range of uncertainty, and the p-value confirms statistical significance. On its own this cannot establish that a gene is a valid vaccine target.',
   },
   {
     tab: 3,
@@ -89,9 +89,9 @@ const TUTORIAL_STEPS: TutorialStep[] = [
   {
     tab: 4,
     title: 'VLP Simulation',
-    description: 'Run bootstrap models to estimate vaccine response scenarios.',
+    description: 'Explore what-if scenarios for an assumed vaccine effect.',
     detail:
-      'This module uses your expression data to simulate how a VLP-based vaccine might perform. Adjust three parameters: Assumed Efficacy (how effective the vaccine is), Bootstrap Iterations (number of random resamples), and High-APOC1 Response Bias (likelihood that high-expression patients respond). Click "Run Simulation" to generate a histogram of predicted survival benefit with 95% confidence intervals.',
+      'This module resamples the cohort to show how an effect size you assume would vary across cohorts of this size. Set the responder hazard ratio, response rates for APOC1-high and APOC1-low groups, the APOC1 cutoff, the number of bootstrap replicates and a seed. The histogram updates live. Nothing here estimates a real vaccine effect; "Use documented defaults" restores the reference configuration.',
   },
   // Tab 5 — Immune Tracking
   {
@@ -135,7 +135,7 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     title: 'Safety Table & CSV Export',
     description: 'CTCAE-graded summary table with concurrent IgG levels.',
     detail:
-      'The Safety Table follows CTCAE grading and shows how many events of each grade occurred for each symptom, along with the average IgG level at the time of each event. This helps determine if side effects are immune-mediated. Click "Export CSV" to download the table for regulatory reporting.',
+      'The Safety Table follows CTCAE grading and shows how many events of each grade occurred for each symptom, along with the average IgG level at the time of each event. This helps determine if side effects are immune-mediated. Click "Export CSV" to download the table for your notes.',
   },
   // Tab 7 — Export / Reports
   {
@@ -143,7 +143,7 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     title: 'Export & Reports',
     description: 'Generate comprehensive PDF reports of your research data.',
     detail:
-      'This module compiles expression analysis results, immune tracking summaries, safety data, and T-cell proxy scores into a downloadable PDF. Use it to share findings with collaborators, include in grant applications, or archive for regulatory documentation. All charts and tables from other modules are included.',
+      'This module compiles expression analysis results, immune tracking summaries, safety data, and T-cell proxy scores into a downloadable PDF. Use it to share findings with collaborators, or archive alongside your notes. All charts and tables from other modules are included.',
   },
   // Tab 8 — T-Cell Proxy
   {
@@ -173,17 +173,26 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     title: 'Calibration & Benchmarking',
     description: 'Check if predicted probabilities match observed outcomes.',
     detail:
-      'The Calibration tab compares predicted proxy tiers (Low, Moderate, High) against actual response rates. A well-calibrated model shows increasing response rates across tiers. The Reliability Diagram should follow the diagonal — deviations indicate the model is over- or under-confident. Use these metrics to decide if your survival model is reliable for clinical decisions.',
+      'The Calibration tab compares predicted proxy tiers (Low, Moderate, High) against actual response rates. A well-calibrated model shows increasing response rates across tiers. The Reliability Diagram should follow the diagonal — deviations indicate the model is over- or under-confident. Use these metrics to judge whether the proxy score is internally consistent; they do not establish clinical validity.',
   },
 ];
 
 interface GuidedTutorialProps {
   onNavigateTab: (tab: number) => void;
+  /** Increment to start the tutorial (explicit user action only). */
+  startRequest?: number;
 }
 
-const GuidedTutorial = ({ onNavigateTab }: GuidedTutorialProps) => {
+const GuidedTutorial = ({ onNavigateTab, startRequest = 0 }: GuidedTutorialProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    if (startRequest > 0) {
+      setStep(0);
+      setIsOpen(true);
+    }
+  }, [startRequest]);
 
   const totalSteps = TUTORIAL_STEPS.length;
   const current = TUTORIAL_STEPS[step];
@@ -205,29 +214,11 @@ const GuidedTutorial = ({ onNavigateTab }: GuidedTutorialProps) => {
     if (step > 0) setStep(s => s - 1);
   }, [step]);
 
-  const handleStart = useCallback(() => {
-    setStep(0);
-    setIsOpen(true);
-  }, []);
-
   const handleClose = useCallback(() => {
     setIsOpen(false);
   }, []);
 
-  // Launch button
-  if (!isOpen) {
-    return (
-      <button
-        onClick={handleStart}
-        className="fixed bottom-[4.75rem] right-5 z-50 flex items-center gap-2 px-4 min-h-[44px] rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105 text-[13px] font-medium"
-        aria-label="Start guided tutorial"
-        title="Start guided tutorial"
-      >
-        <BookOpen size={16} />
-        <span className="hidden sm:inline">Tutorial</span>
-      </button>
-    );
-  }
+  if (!isOpen) return null;
 
   // Tutorial panel (bottom of screen, full width)
   return (

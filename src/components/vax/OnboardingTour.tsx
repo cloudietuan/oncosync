@@ -63,7 +63,7 @@ const TAB_TIPS: Record<number, { title: string; tips: string[] }> = {
       'Use the Timeline view to see when adverse events occurred relative to dose number.',
       'The "By Patient" view shows per-patient breakdowns with IgG sparklines to correlate immune response with side effects.',
       'The Safety Table follows CTCAE grading (Grade 1-3) and shows concurrent IgG at the time of each event.',
-      'Click "Export CSV" to download a summary table for regulatory reporting.',
+      'Click "Export CSV" to download a summary table for your notes.',
     ],
   },
   7: {
@@ -107,7 +107,7 @@ const WELCOME_STEPS: { title: string; description: string; Icon: typeof Microsco
   },
   {
     title: 'Contextual Help',
-    description: 'Each tab has its own set of tips. Click the lightbulb button in the bottom-right corner to see tips specific to whichever tab you are currently viewing.',
+    description: 'Each tab has its own set of tips. Use “Tips for this page” under Help in the sidebar to see tips for whichever tab you are viewing.',
     Icon: Lightbulb,
   },
   {
@@ -117,7 +117,7 @@ const WELCOME_STEPS: { title: string; description: string; Icon: typeof Microsco
   },
   {
     title: 'Ready to Go',
-    description: 'Start exploring the Overview dashboard. You can always click the lightbulb button for tab-specific guidance.',
+    description: 'Start exploring the Overview dashboard. Tab-specific tips are under Help in the sidebar.',
     Icon: Rocket,
   },
 ];
@@ -126,21 +126,34 @@ const STORAGE_KEY = 'oncosync_tour_completed';
 
 interface OnboardingTourProps {
   currentTab?: number;
+  /** Increment to open the welcome tour (opened only by an explicit user action). */
+  tourRequest?: number;
+  /** Increment to open the tips panel for the current tab. */
+  tipsRequest?: number;
 }
 
-const OnboardingTour = ({ currentTab = 0 }: OnboardingTourProps) => {
+const OnboardingTour = ({ currentTab = 0, tourRequest = 0, tipsRequest = 0 }: OnboardingTourProps) => {
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const [welcomeStep, setWelcomeStep] = useState(0);
   const [tipsOpen, setTipsOpen] = useState(false);
   const [tipIndex, setTipIndex] = useState(0);
 
+  // The tour never opens on its own; it is started from the Help links.
   useEffect(() => {
-    const completed = localStorage.getItem(STORAGE_KEY);
-    if (!completed) {
-      const timer = setTimeout(() => setWelcomeOpen(true), 800);
-      return () => clearTimeout(timer);
+    if (tourRequest > 0) {
+      setWelcomeStep(0);
+      setTipsOpen(false);
+      setWelcomeOpen(true);
     }
-  }, []);
+  }, [tourRequest]);
+
+  useEffect(() => {
+    if (tipsRequest > 0) {
+      setTipIndex(0);
+      setWelcomeOpen(false);
+      setTipsOpen(true);
+    }
+  }, [tipsRequest]);
 
   // Reset tip index when tab changes
   useEffect(() => {
@@ -248,17 +261,7 @@ const OnboardingTour = ({ currentTab = 0 }: OnboardingTourProps) => {
     );
   }
 
-  // Floating button
-  return (
-    <button
-      onClick={() => { setTipIndex(0); setTipsOpen(true); }}
-      className="fixed bottom-5 right-5 z-50 w-11 h-11 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center hover:scale-105"
-      aria-label="Show tab tips"
-      title={`${tabTips?.title || 'App'} Tips`}
-    >
-      <Lightbulb size={18} />
-    </button>
-  );
+  return null;
 };
 
 export default OnboardingTour;
