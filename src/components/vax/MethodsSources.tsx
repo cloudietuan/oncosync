@@ -1,6 +1,8 @@
 import { useId, type ReactNode } from 'react';
 import { ExternalLink, ShieldAlert } from 'lucide-react';
 import DataBadge, { type DataKind } from './DataBadge';
+import { DATASETS, GSE62452_CHANGELOG } from '@/data/provenance';
+import { DEFAULT_KM_CONFIG, DEFAULT_SIM_CONFIG, buildShareUrl, kmToParams, simToParams } from '@/lib/figureConfig';
 
 interface SectionProps {
   id: string;
@@ -144,6 +146,8 @@ const MethodsSources = () => {
     stats: `${uid}-stats`,
     clinical: `${uid}-clinical`,
     verify: `${uid}-verify`,
+    releases: `${uid}-releases`,
+    defaults: `${uid}-defaults`,
     refs: `${uid}-refs`,
   };
   return (
@@ -164,8 +168,10 @@ const MethodsSources = () => {
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
           {[
             [ids.data, 'Data provenance'],
+            [ids.releases, 'Releases & change log'],
             [ids.geo, 'About GSE62452'],
             [ids.stats, 'Statistical methods'],
+            [ids.defaults, 'Figure defaults'],
             [ids.clinical, 'Clinical scales'],
             [ids.verify, 'How the code is checked'],
             [ids.refs, 'References'],
@@ -199,6 +205,36 @@ const MethodsSources = () => {
         </div>
       </Section>
 
+      <Section id={ids.releases} title="Data releases and change log">
+        <p className="text-[13px] text-muted-foreground">
+          Every figure, metric group and export carries a release label (in the style of DepMap releases such as “DepMap Public 24Q2”) so results can be traced to the exact data version.
+        </p>
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Data releases table, scrollable">
+          <table className="text-[13px]">
+            <thead><tr><th scope="col">Dataset</th><th scope="col">Release</th><th scope="col">Date</th><th scope="col" className="min-w-[220px]">Source</th></tr></thead>
+            <tbody>
+              {Object.values(DATASETS).map(d => (
+                <tr key={d.key}>
+                  <td className="font-medium align-top">{d.name}</td>
+                  <td className="align-top whitespace-nowrap">{d.release}</td>
+                  <td className="align-top whitespace-nowrap">{d.date}</td>
+                  <td className="align-top">{d.source}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <h3 className="text-[14px] font-semibold pt-2">Change log: GSE62452-labelled table</h3>
+        <ol className="space-y-2 text-[13px]">
+          {GSE62452_CHANGELOG.map(c => (
+            <li key={c.release} className="rounded-lg bg-background/60 p-3">
+              <p className="font-medium">{c.release} · {c.date} <span className="font-normal text-muted-foreground">(commit {c.commit})</span></p>
+              <p className="mt-1 text-muted-foreground">{c.summary}</p>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
       <Section id={ids.geo} title="About GSE62452 and the bundled subset">
         <p>
           <strong>The public dataset.</strong> GSE62452 is a public NCBI GEO series of Affymetrix Human Gene 1.0 ST arrays (platform GPL6244) from pancreatic ductal adenocarcinoma patients:
@@ -213,6 +249,7 @@ const MethodsSources = () => {
           <li>CD8A and PRF1 are nearly identical (25 of 30 values within 0.02; r = 0.95), which is unusual for two distinct probesets.</li>
           <li>APOC1 orders the survival times almost perfectly: in 372 of 376 comparable patient pairs, the patient with higher APOC1 died sooner (concordance ≈ 0.99). Single-gene prognostic markers in real tumour cohorts rarely come close to this. As a result, Cox models for APOC1 have no finite maximum-likelihood estimate.</li>
           <li>All 28 patients with a survival time have an observed death (no censoring), and 2 have no follow-up time at all.</li>
+          <li>The APOC1 values were replaced on 2026-03-24 (see the change log above). The earlier values showed no association with survival; the near-perfect ordering appeared only after the change, and no source is recorded for either version.</li>
         </ul>
         <p className="text-[13px] text-muted-foreground">
           The previous version of the app hid the third point by capping the Cox coefficient, which produced plausible-looking but meaningless hazard ratios. The analyses are correct for whatever data are loaded; the conclusions are only as good as the data.
@@ -242,6 +279,24 @@ const MethodsSources = () => {
         <p className="text-[13px]">
           <strong>Sample size.</strong> With fewer than 30 patients, every estimate in this app has wide uncertainty. A non-significant result is not evidence of no effect, and a significant one in a cohort this small is fragile.
         </p>
+      </Section>
+
+      <Section id={ids.defaults} title="Documented figure defaults">
+        <p className="text-[13px] text-muted-foreground">
+          These are the reference configurations. “Use documented defaults” in each module restores them, and the links below open them directly.
+        </p>
+        <div className="grid gap-3 md:grid-cols-2">
+          <div className="rounded-lg bg-background/60 p-3 min-w-0">
+            <p className="font-semibold text-[13px]">Kaplan-Meier figure</p>
+            <pre className="mt-2 overflow-auto text-[12px] font-mono">{JSON.stringify(DEFAULT_KM_CONFIG, null, 2)}</pre>
+            <a className="mt-2 inline-flex min-h-[44px] items-center text-[13px] text-primary underline underline-offset-2" href={buildShareUrl(3, kmToParams(DEFAULT_KM_CONFIG), '')}>Open with these settings</a>
+          </div>
+          <div className="rounded-lg bg-background/60 p-3 min-w-0">
+            <p className="font-semibold text-[13px]">VLP bootstrap figure</p>
+            <pre className="mt-2 overflow-auto text-[12px] font-mono">{JSON.stringify(DEFAULT_SIM_CONFIG, null, 2)}</pre>
+            <a className="mt-2 inline-flex min-h-[44px] items-center text-[13px] text-primary underline underline-offset-2" href={buildShareUrl(4, simToParams(DEFAULT_SIM_CONFIG), '')}>Open with these settings</a>
+          </div>
+        </div>
       </Section>
 
       <Section id={ids.clinical} title="Clinical scales and thresholds">
