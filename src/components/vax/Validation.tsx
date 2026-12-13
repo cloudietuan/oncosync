@@ -7,6 +7,8 @@ import {
 } from 'recharts';
 import { FolderOpen, Database, Ruler } from 'lucide-react';
 import AlertBox from './AlertBox';
+import ProvenanceLabel from './ProvenanceLabel';
+import type { DatasetKey } from '@/data/provenance';
 import { computeScore, emptyTP, type Timepoint } from '@/lib/tcellProxy';
 import {
   computeROC, computeConfusionAtThreshold, findOptimalThreshold, computeCalibration,
@@ -152,6 +154,9 @@ const Validation = ({ expr, clin }: ValidationProps) => {
   }, [expr, clin]);
 
   const activeData = tab === 'upload' ? csvData : benchmarkData;
+  // Provenance of whatever is plotted: the bundled sample set is simulated, uploads are the user's.
+  const csvDataset: DatasetKey = csvFileName === 'sample_validation.csv' ? 'simulated' : 'user';
+  const validationDataset: DatasetKey = tab === 'benchmark' || (tab === 'calibration' && !csvData) ? 'gse62452' : csvDataset;
   const roc = useMemo(() => activeData ? computeROC(activeData) : null, [activeData]);
   const confusion = useMemo<ConfusionMetrics | null>(() => activeData ? computeConfusionAtThreshold(activeData, threshold) : null, [activeData, threshold]);
 
@@ -204,7 +209,7 @@ const Validation = ({ expr, clin }: ValidationProps) => {
             </div>
           </div>
           {csvData && csvData.length > 0 && roc && confusion && (
-            <ROCPanel data={csvData} roc={roc} confusion={confusion} threshold={threshold} setThreshold={setThreshold} />
+            <ROCPanel validationDataset={csvDataset} data={csvData} roc={roc} confusion={confusion} threshold={threshold} setThreshold={setThreshold} />
           )}
         </div>
       )}
@@ -230,7 +235,7 @@ const Validation = ({ expr, clin }: ValidationProps) => {
           </div>
 
           {benchmarkData && benchmarkData.length > 0 && roc && confusion && (
-            <ROCPanel data={benchmarkData} roc={roc} confusion={confusion} threshold={threshold} setThreshold={setThreshold} />
+            <ROCPanel validationDataset="gse62452" data={benchmarkData} roc={roc} confusion={confusion} threshold={threshold} setThreshold={setThreshold} />
           )}
 
           {benchmarkData && clin && (
@@ -258,6 +263,7 @@ const Validation = ({ expr, clin }: ValidationProps) => {
                   <Scatter data={benchmarkData.map(r => ({ ...r, survival: clin.find(c => c.sample_id === r.label)?.time_to_event_days ?? 0 }))} fill="hsl(221,83%,53%)" />
                 </ScatterChart>
               </ResponsiveContainer>
+              <ProvenanceLabel dataset={validationDataset} className="mt-2" />
             </div>
           )}
         </div>
@@ -305,6 +311,7 @@ const Validation = ({ expr, clin }: ValidationProps) => {
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
+                  <ProvenanceLabel dataset={validationDataset} className="mt-2" />
                 </div>
 
                 <div className="vax-card">
@@ -356,6 +363,7 @@ const Validation = ({ expr, clin }: ValidationProps) => {
                     <Area type="monotone" dataKey="actual" stroke="hsl(221,83%,53%)" fill="hsl(221,83%,53%)" fillOpacity={0.15} dot={{ r: 4, fill: 'hsl(221,83%,53%)' }} />
                   </AreaChart>
                 </ResponsiveContainer>
+                <ProvenanceLabel dataset={validationDataset} className="mt-2" />
               </div>
 
               <div className="vax-card bg-muted/30">
@@ -376,8 +384,9 @@ const Validation = ({ expr, clin }: ValidationProps) => {
 };
 
 /* ═══ ROC Panel ═══ */
-const ROCPanel = ({ data, roc, confusion, threshold, setThreshold }: {
+const ROCPanel = ({ data, roc, confusion, threshold, setThreshold, validationDataset }: {
   data: ValidationRow[];
+  validationDataset: DatasetKey;
   roc: ReturnType<typeof computeROC>;
   confusion: ConfusionMetrics;
   threshold: number;
@@ -413,6 +422,7 @@ const ROCPanel = ({ data, roc, confusion, threshold, setThreshold }: {
             <Area type="monotone" dataKey="tpr" stroke="hsl(221,83%,53%)" fill="hsl(221,83%,53%)" fillOpacity={0.15} dot={false} strokeWidth={2} />
           </AreaChart>
         </ResponsiveContainer>
+        <ProvenanceLabel dataset={validationDataset} className="mt-2" />
       </div>
 
       <div className="vax-card">
@@ -461,6 +471,7 @@ const ROCPanel = ({ data, roc, confusion, threshold, setThreshold }: {
           <ReferenceLine x={`${threshold}`} stroke="hsl(221,83%,53%)" strokeDasharray="6 3" label={{ value: `T=${threshold}`, position: 'top', fontSize: 10 }} />
         </BarChart>
       </ResponsiveContainer>
+      <ProvenanceLabel dataset={validationDataset} className="mt-2" />
     </div>
   </div>
 );

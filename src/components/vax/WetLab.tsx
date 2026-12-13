@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import AlertBox from './AlertBox';
+import ProvenanceLabel from './ProvenanceLabel';
 import InfoTooltip from './InfoTooltip';
 import type { Batch } from '@/data/gse62452';
 
@@ -83,6 +84,7 @@ const WetLab = ({ batches, setBatches }: WetLabProps) => {
       )}
 
       <div className="vax-card overflow-x-auto">
+        <ProvenanceLabel dataset="simulated" className="mb-2" />
         <table>
           <thead>
             <tr>

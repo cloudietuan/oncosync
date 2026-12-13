@@ -3,6 +3,7 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import StatCard from './StatCard';
 import InfoTooltip from './InfoTooltip';
 import { FadeSection } from './MotionWrappers';
+import ProvenanceLabel from './ProvenanceLabel';
 import { Microscope, Upload, RotateCcw, FlaskConical, Download, Loader2, Camera, SwitchCamera, X, Crop } from 'lucide-react';
 
 // H-DAB stain vectors (Ruifrok & Johnston 2001)
@@ -1057,6 +1058,7 @@ const TissueAnalysis = () => {
                         <Tooltip formatter={(value: number) => [`${value.toFixed(1)}%`]} />
                       </PieChart>
                     </ResponsiveContainer>
+                    <ProvenanceLabel dataset={fileName === 'demo_synthetic_ihc.png' ? 'simulated' : 'user'} className="mt-2" />
                     {/* Center label */}
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                       <span className="text-2xl font-bold text-foreground">{result.positiveArea.toFixed(1)}%</span>
@@ -1107,6 +1109,7 @@ const TissueAnalysis = () => {
                       />
                     </AreaChart>
                   </ResponsiveContainer>
+                  <ProvenanceLabel dataset={fileName === 'demo_synthetic_ihc.png' ? 'simulated' : 'user'} className="mt-2" />
                   <div className="mt-2">
                     <div className="h-2.5 rounded-full overflow-hidden" style={{
                       background: `linear-gradient(to right, rgb(8,40,120), rgb(10,100,160), rgb(0,168,140), rgb(80,210,50), rgb(255,150,0), rgb(210,20,20))`,

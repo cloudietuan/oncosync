@@ -4,6 +4,8 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer,
 } from 'recharts';
 import InfoTooltip from './InfoTooltip';
+import ProvenanceLabel from './ProvenanceLabel';
+import { provenanceLine } from '@/data/provenance';
 import {
   type PatientBaseline, type VaccineDetails, type Timepoint, type TcellProxyState,
   emptyTP, emptyPatient, emptyVaccine, validDate, computeScore,
@@ -136,6 +138,7 @@ const TcellProxy = ({ initialState, onStateChange }: TcellProxyProps) => {
   const exportJSON = () => {
     const payload = {
       disclaimer: 'Educational prototype. Not validated. Not for clinical decision-making.',
+      provenance: provenanceLine('user'),
       patient, vaccine,
       timepoints: scored.map(s => ({
         date: s.tp.date, doseNumber: s.tp.doseNumber,
@@ -209,6 +212,7 @@ const TcellProxy = ({ initialState, onStateChange }: TcellProxyProps) => {
               <span>Add ≥2 dated timepoints to render curve</span>
             </div>
           ) : (
+            <>
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={chartData} margin={{ top: 5, right: 20, bottom: 30, left: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(220,12%,86%)" />
@@ -232,6 +236,8 @@ const TcellProxy = ({ initialState, onStateChange }: TcellProxyProps) => {
                 <Line type="monotone" dataKey="proxyScore" stroke="hsl(221,83%,53%)" strokeWidth={2.5} dot={{ r: 4, fill: 'hsl(221,83%,53%)' }} activeDot={{ r: 6 }} />
               </LineChart>
             </ResponsiveContainer>
+            <ProvenanceLabel dataset="user" className="mt-2" />
+            </>
           )}
         </div>
 

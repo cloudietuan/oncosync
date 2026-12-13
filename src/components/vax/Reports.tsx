@@ -4,8 +4,10 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, ReferenceLine, ResponsiveContainer,
 } from 'recharts';
 import AlertBox from './AlertBox';
+import ProvenanceLabel from './ProvenanceLabel';
 import type { ExpressionData, ClinicalRecord, Batch, SafetyLog } from '@/data/gse62452';
 import type { ImmuneMarkerEntry } from '@/data/immuneData';
+import { DATASETS, provenanceLine } from '@/data/provenance';
 import { type TcellProxyState, computeAllScores, validDate } from '@/lib/tcellProxy';
 
 interface ReportsProps {
@@ -18,9 +20,9 @@ interface ReportsProps {
 }
 
 const profiles = [
-  { id: 'SIM-001', name: 'Patient A' },
-  { id: 'SIM-002', name: 'Patient B' },
-  { id: 'SIM-003', name: 'Patient C' },
+  { id: 'SIM-001', name: 'Sim. profile A' },
+  { id: 'SIM-002', name: 'Sim. profile B' },
+  { id: 'SIM-003', name: 'Sim. profile C' },
 ];
 
 const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsProps) => {
@@ -53,9 +55,9 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
 
       let classification = 'N/A';
       const hl = parseFloat(halfLife);
-      if (halfLife === '∞' || hl > 40) classification = 'Strong Responder';
+      if (halfLife === '∞' || hl > 40) classification = 'Strong response (sim.)';
       else if (hl >= 20) classification = 'Moderate';
-      else classification = 'Weak Responder';
+      else classification = 'Weak response (sim.)';
 
       return { ...p, peakIgg, currentIgg, halfLife, ca19_9Trend, classification };
     });
@@ -87,8 +89,8 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
     doc.setTextColor(24, 24, 27); doc.setFontSize(12); doc.text('1. Project Summary', 20, y); y += 8;
     // jsPDF's built-in fonts are Latin-1 only, so avoid Greek letters and typographic dashes.
     doc.setFontSize(10); doc.text('Qbeta-APOC1 VLP vaccine concept for pancreatic cancer (hypothetical)', 25, y); y += 6;
-    doc.setFontSize(9); doc.text('Expression data: illustrative 30-sample subset labelled GSE62452 (NCBI GEO); provenance unverified.', 25, y); y += 5;
-    doc.text('Batches, safety events and immune markers: SIMULATED demo data, not patient measurements.', 25, y); y += 10;
+    doc.setFontSize(9); doc.text(`Expression data: ${provenanceLine('gse62452')} (provenance unverified).`, 25, y); y += 5;
+    doc.text(`Batches, safety events, immune markers: ${provenanceLine('simulated')} - SIMULATED, not measurements.`, 25, y); y += 10;
     doc.setFontSize(12); doc.text('2. Data Summary', 20, y); y += 8;
     doc.setFontSize(10);
     doc.text(`Expression: ${expr?.genes?.length || 0} genes x ${expr?.samples?.length || 0} samples`, 25, y); y += 6;
@@ -145,10 +147,11 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
         date: new Date().toISOString(),
         disclaimer: 'Research prototype. Not for clinical use.',
         provenance: {
-          expression: 'Illustrative 30-sample subset labelled GSE62452 (NCBI GEO); derivation undocumented, not verified against the GEO series matrix',
-          batches: 'simulated demo data',
-          safetyLogs: 'simulated demo data',
-          immuneData: 'simulated demo data',
+          expression: DATASETS.gse62452,
+          batches: DATASETS.simulated,
+          safetyLogs: DATASETS.simulated,
+          immuneData: DATASETS.simulated,
+          tcellProxy: DATASETS.user,
         },
       },
       expression: expr ? { genes: expr.genes.length, samples: expr.samples.length } : null,
@@ -170,7 +173,7 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
   };
 
   const exportImmuneCSV = () => {
-    const header = 'patient_id,date,dose,igg,igm,cd4,cd8,ifn_gamma,il2,ca19_9,notes\n';
+    const header = `# Provenance: ${provenanceLine('simulated')} (SIMULATED demo data)\n# Research prototype - not for clinical use\npatient_id,date,dose,igg,igm,cd4,cd8,ifn_gamma,il2,ca19_9,notes\n`;
     const rows = immuneData.map(e =>
       `${e.profile_id},${e.date},${e.dose},${e.igg},${e.igm ?? ''},${e.cd4 ?? ''},${e.cd8},${e.ifn_gamma},${e.il2 ?? ''},${e.ca19_9},"${(e.notes || '').replace(/"/g, '""')}"`
     ).join('\n');
@@ -183,7 +186,7 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
 
   const exportProxyCSV = () => {
     if (!proxyScored.length) return;
-    const header = 'date,dose,elispot,cd8_pct,alc,crp,temp_f,fatigue,proxy_score,tier,confidence,drivers\n';
+    const header = `# Provenance: ${provenanceLine('user')}\n# Research prototype - not for clinical use\ndate,dose,elispot,cd8_pct,alc,crp,temp_f,fatigue,proxy_score,tier,confidence,drivers\n`;
     const rows = proxyScored
       .filter(s => validDate(s.tp.date))
       .sort((a, b) => a.tp.date.localeCompare(b.tp.date))
@@ -281,7 +284,7 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
                 <td className="text-center">{p.halfLife} days</td>
                 <td className="text-center font-mono text-xs">{p.ca19_9Trend}</td>
                 <td className="text-center">
-                  <span className={p.classification === 'Strong Responder' ? 'vax-badge-green' : p.classification === 'Moderate' ? 'vax-badge-amber' : p.classification === 'Weak Responder' ? 'vax-badge-red' : 'vax-badge-gray'}>
+                  <span className={p.classification === 'Strong response (sim.)' ? 'vax-badge-green' : p.classification === 'Moderate' ? 'vax-badge-amber' : p.classification === 'Weak response (sim.)' ? 'vax-badge-red' : 'vax-badge-gray'}>
                     {p.classification}
                   </span>
                 </td>
@@ -312,6 +315,7 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
                   <Line type="monotone" dataKey="proxyScore" stroke="hsl(258,65%,60%)" strokeWidth={2} dot={{ r: 3, fill: 'hsl(258,65%,60%)' }} />
                 </LineChart>
               </ResponsiveContainer>
+              <ProvenanceLabel dataset="user" className="mt-2" />
             </div>
 
             {/* Table */}

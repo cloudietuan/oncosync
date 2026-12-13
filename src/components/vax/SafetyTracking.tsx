@@ -3,9 +3,11 @@ import { X } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell, ScatterChart, Scatter, ZAxis, LineChart, Line } from 'recharts';
 import StatCard from './StatCard';
 import AlertBox from './AlertBox';
+import ProvenanceLabel from './ProvenanceLabel';
 import InfoTooltip from './InfoTooltip';
 import { StaggerGrid, StaggerItem } from './MotionWrappers';
 import type { SafetyLog } from '@/data/gse62452';
+import { provenanceLine } from '@/data/provenance';
 import type { ImmuneMarkerEntry } from '@/data/immuneData';
 
 interface SafetyTrackingProps {
@@ -15,9 +17,9 @@ interface SafetyTrackingProps {
 }
 
 const profiles = [
-  { id: 'SIM-001', name: 'Patient A', color: '#10b981' },
-  { id: 'SIM-002', name: 'Patient B', color: '#f43f5e' },
-  { id: 'SIM-003', name: 'Patient C', color: '#3b82f6' },
+  { id: 'SIM-001', name: 'Sim. profile A', color: '#10b981' },
+  { id: 'SIM-002', name: 'Sim. profile B', color: '#f43f5e' },
+  { id: 'SIM-003', name: 'Sim. profile C', color: '#3b82f6' },
 ];
 
 const COLORS = { mild: '#10b981', moderate: '#f59e0b', severe: '#ef4444' };
@@ -112,7 +114,7 @@ const SafetyTracking = ({ logs, setLogs, immuneData }: SafetyTrackingProps) => {
 
   const exportSafetyTable = () => {
     const { severityCounts, topSymptoms } = analytics;
-    let csv = 'Adverse Event,Grade 1 (Mild),Grade 2 (Moderate),Grade 3 (Severe),Total\n';
+    let csv = `# Provenance: ${provenanceLine('simulated')} (SIMULATED demo data)\n# Research prototype - not for clinical use\nAdverse Event,Grade 1 (Mild),Grade 2 (Moderate),Grade 3 (Severe),Total\n`;
     topSymptoms.forEach(s => {
       const symptomLogs = logs.filter(l => l.symptom.toLowerCase() === s.symptom.toLowerCase());
       const g1 = symptomLogs.filter(l => l.severity === 'mild').length;
@@ -142,8 +144,8 @@ const SafetyTracking = ({ logs, setLogs, immuneData }: SafetyTrackingProps) => {
       )}
 
       <StaggerGrid className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-        <StaggerItem><StatCard label="Total Events" value={analytics.totalLogs} tooltip={{ term: "Total Events", definition: "The total number of adverse events reported across all patients and doses." }} /></StaggerItem>
-        <StaggerItem><StatCard label="Patients" value={analytics.uniquePatients} /></StaggerItem>
+        <StaggerItem><StatCard label="Total Events" value={analytics.totalLogs} tooltip={{ term: "Total Events", definition: "The total number of adverse events logged across all simulated profiles and doses." }} /></StaggerItem>
+        <StaggerItem><StatCard label="Sim. profiles" value={analytics.uniquePatients} /></StaggerItem>
         <StaggerItem><StatCard label="Max Dose" value={analytics.maxDose || '—'} /></StaggerItem>
         <StaggerItem><StatCard label="Mild (G1)" value={analytics.severityCounts.mild} sub={`${((analytics.severityCounts.mild / analytics.totalLogs) * 100 || 0).toFixed(0)}%`} tooltip={{ term: "CTCAE Grade 1", definition: "Mild adverse events — generally asymptomatic or mild symptoms requiring no intervention (e.g., low-grade fever, mild fatigue)." }} /></StaggerItem>
         <StaggerItem><StatCard label="Moderate+ (G2-3)" value={analytics.severityCounts.moderate + analytics.severityCounts.severe} tooltip={{ term: "CTCAE Grade 2-3", definition: "Grade 2: Moderate symptoms requiring minimal intervention. Grade 3: Severe or medically significant but not life-threatening, may require hospitalization." }} /></StaggerItem>
@@ -171,6 +173,7 @@ const SafetyTracking = ({ logs, setLogs, immuneData }: SafetyTrackingProps) => {
                 <Bar dataKey="count" fill="#3b82f6" name="Event Count" />
               </BarChart>
             </ResponsiveContainer>
+            <ProvenanceLabel dataset="simulated" className="mt-2" />
           </div>
           <div className="vax-card">
             <h3 className="font-semibold text-sm mb-4">Severity Distribution</h3>
@@ -211,6 +214,7 @@ const SafetyTracking = ({ logs, setLogs, immuneData }: SafetyTrackingProps) => {
                 <Tooltip />
               </PieChart>
             </ResponsiveContainer>
+            <ProvenanceLabel dataset="simulated" className="mt-2" />
           </div>
         </div>
       )}
@@ -234,6 +238,7 @@ const SafetyTracking = ({ logs, setLogs, immuneData }: SafetyTrackingProps) => {
               <Scatter data={scatterData.filter(d => d.severity === 'severe')} fill={COLORS.severe} name="Severe" shape="cross" />
             </ScatterChart>
           </ResponsiveContainer>
+          <ProvenanceLabel dataset="simulated" className="mt-2" />
           <div className="flex gap-6 justify-center mt-4 pt-4 border-t border-border flex-wrap">
             <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-emerald-500" /><span className="text-xs text-muted-foreground">Mild</span></div>
             <div className="flex items-center gap-2"><span className="w-3 h-3 bg-amber-500 rotate-45" /><span className="text-xs text-muted-foreground">Moderate</span></div>
@@ -268,6 +273,7 @@ const SafetyTracking = ({ logs, setLogs, immuneData }: SafetyTrackingProps) => {
                           <Line type="monotone" dataKey="igg" stroke={p.color} strokeWidth={2} dot={false} />
                         </LineChart>
                       </ResponsiveContainer>
+                      <ProvenanceLabel dataset="simulated" className="mt-2" />
                     </div>
                   </div>
                 )}
@@ -316,7 +322,7 @@ const SafetyTracking = ({ logs, setLogs, immuneData }: SafetyTrackingProps) => {
                 <th className="text-center">Grade 2 (Moderate)</th>
                 <th className="text-center">Grade 3 (Severe)</th>
                 <th className="text-center">Total</th>
-                <th className="text-center">% Patients</th>
+                <th className="text-center">% of profiles</th>
                 <th className="text-center">Concurrent IgG <InfoTooltip term="Concurrent IgG" definition="The average IgG antibody level measured at or near the time each adverse event was reported, to assess whether side effects correlate with immune response." /></th>
               </tr>
             </thead>

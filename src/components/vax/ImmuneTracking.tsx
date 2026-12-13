@@ -7,6 +7,7 @@ import {
 } from 'recharts';
 import StatCard from './StatCard';
 import AlertBox from './AlertBox';
+import ProvenanceLabel from './ProvenanceLabel';
 import InfoTooltip from './InfoTooltip';
 import { StaggerGrid, StaggerItem } from './MotionWrappers';
 import type { ImmuneMarkerEntry } from '@/data/immuneData';
@@ -19,9 +20,9 @@ interface ImmuneTrackingProps {
 }
 
 const profiles = [
-  { id: 'SIM-001', name: 'Patient A', color: '#10b981', label: 'Strong Responder' },
-  { id: 'SIM-002', name: 'Patient B', color: '#f43f5e', label: 'Weak Responder' },
-  { id: 'SIM-003', name: 'Patient C', color: '#3b82f6', label: 'Delayed Responder' },
+  { id: 'SIM-001', name: 'Sim. profile A', color: '#10b981', label: 'Strong response (sim.)' },
+  { id: 'SIM-002', name: 'Sim. profile B', color: '#f43f5e', label: 'Weak response (sim.)' },
+  { id: 'SIM-003', name: 'Sim. profile C', color: '#3b82f6', label: 'Delayed response (sim.)' },
 ];
 
 const BASELINE_THRESHOLD = 20;
@@ -257,8 +258,8 @@ const ImmuneTracking = ({ immuneData, setImmuneData, logs }: ImmuneTrackingProps
       if (entries.length < 2) return;
       const latest = entries[entries.length - 1];
       const prev = entries[entries.length - 2];
-      if (latest.ca19_9 > 37 && prev.ca19_9 <= 37) result.push({ variant: 'error', title: `CA 19-9 Alert — ${p.name}`, description: `CA 19-9 has risen above clinical cutoff (${latest.ca19_9} U/mL). Consider additional imaging.` });
-      if (latest.igg < BASELINE_THRESHOLD && prev.igg >= BASELINE_THRESHOLD) result.push({ variant: 'warning', title: `IgG Alert — ${p.name}`, description: `IgG levels declining below protective threshold (${latest.igg} AU/mL). Consider booster dose.` });
+      if (latest.ca19_9 > 37 && prev.ca19_9 <= 37) result.push({ variant: 'error', title: `CA 19-9 Alert — ${p.name}`, description: `Simulated CA 19-9 rose above the 37 U/mL reference limit (${latest.ca19_9} U/mL).` });
+      if (latest.igg < BASELINE_THRESHOLD && prev.igg >= BASELINE_THRESHOLD) result.push({ variant: 'warning', title: `IgG Alert — ${p.name}`, description: `Simulated IgG fell below the illustrative ${BASELINE_THRESHOLD} AU/mL line (${latest.igg} AU/mL).` });
       const peakCd8 = Math.max(...entries.map(e => e.cd8));
       if (latest.cd8 < peakCd8 * 0.7) result.push({ variant: 'warning', title: `T-Cell Alert — ${p.name}`, description: `CD8+ T-cell count declining significantly (${latest.cd8} cells/µL, peak was ${peakCd8}).` });
     });
@@ -298,7 +299,7 @@ const ImmuneTracking = ({ immuneData, setImmuneData, logs }: ImmuneTrackingProps
       {alerts.map((a, i) => <AlertBox key={i} variant={a.variant} title={a.title} description={a.description} />)}
 
       <StaggerGrid className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-        <StaggerItem><StatCard label="Immune Entries" value={totalEntries} sub={`Across ${uniquePatients} patients`} tooltip={{ term: "Immune Entries", definition: "Individual data points recording immune marker levels at a specific date for a given patient." }} /></StaggerItem>
+        <StaggerItem><StatCard label="Immune Entries" value={totalEntries} sub={`Across ${uniquePatients} simulated profiles`} tooltip={{ term: "Immune Entries", definition: "Individual data points recording immune marker levels at a specific date for a given patient." }} /></StaggerItem>
         <StaggerItem><StatCard label="Avg IgG Response" value={`${latestIgg}`} sub="AU/mL (latest avg)" tooltip={{ term: "IgG Response", definition: "Immunoglobulin G — the most abundant antibody class. Rising IgG levels indicate the immune system is mounting a humoral response to the vaccine antigen." }} /></StaggerItem>
         <StaggerItem><StatCard label="Markers Tracked" value={7} sub="IgG, IgM, CD4, CD8, IFN-γ, IL-2, CA 19-9" tooltip={{ term: "Immune Markers", definition: "Blood-based biomarkers: IgG/IgM (antibodies), CD4/CD8 (T-cells), IFN-γ/IL-2 (cytokines), CA 19-9 (tumor marker)." }} /></StaggerItem>
       </StaggerGrid>
@@ -347,6 +348,7 @@ const ImmuneTracking = ({ immuneData, setImmuneData, logs }: ImmuneTrackingProps
                 {profiles.map(p => <Line key={p.id} dataKey={p.id} stroke={p.color} strokeWidth={2} dot={{ r: 3, fill: p.color }} activeDot={{ r: 5 }} connectNulls />)}
               </LineChart>
             </ResponsiveContainer>
+            <ProvenanceLabel dataset="simulated" className="mt-2" />
           </div>
           <div className="vax-card overflow-x-auto">
             <h3 className="font-semibold text-sm mb-4 flex items-center gap-2">
@@ -398,6 +400,7 @@ const ImmuneTracking = ({ immuneData, setImmuneData, logs }: ImmuneTrackingProps
                 <Line yAxisId="right" type="monotone" dataKey="cd8" name="CD8+ (cells/µL)" stroke="#3b82f6" strokeWidth={2} dot={{ r: 3 }} />
               </ComposedChart>
             </ResponsiveContainer>
+            <ProvenanceLabel dataset="simulated" className="mt-2" />
           </div>
 
           <div className="vax-card">
@@ -414,6 +417,7 @@ const ImmuneTracking = ({ immuneData, setImmuneData, logs }: ImmuneTrackingProps
                 <Line type="monotone" dataKey="ca19_9" name="CA 19-9 (U/mL)" stroke="#ef4444" strokeWidth={2} dot={{ r: 3, fill: '#ef4444' }} />
               </ComposedChart>
             </ResponsiveContainer>
+            <ProvenanceLabel dataset="simulated" className="mt-2" />
             <p className="text-xs text-muted-foreground mt-2">Values above 37 U/mL (red zone) indicate elevated tumor marker levels. Declining values suggest positive treatment response.</p>
           </div>
         </div>
@@ -438,6 +442,7 @@ const ImmuneTracking = ({ immuneData, setImmuneData, logs }: ImmuneTrackingProps
                     <Line yAxisId="left" type="monotone" dataKey="avgIgg" name="Avg IgG (AU/mL)" stroke={profile.color} strokeWidth={2} dot={{ r: 3 }} connectNulls />
                   </ComposedChart>
                 </ResponsiveContainer>
+                <ProvenanceLabel dataset="simulated" className="mt-2" />
                 <div className="flex items-center gap-3 mt-4 pt-4 border-t border-border">
                   <span className="text-xs font-semibold text-muted-foreground">Pearson r =</span>
                   <span className={`text-sm font-bold ${Math.abs(correlation) > 0.6 ? 'text-emerald-600' : Math.abs(correlation) > 0.3 ? 'text-amber-600' : 'text-muted-foreground'}`}>
@@ -493,6 +498,7 @@ const ImmuneTracking = ({ immuneData, setImmuneData, logs }: ImmuneTrackingProps
                 }} />
               </RadarChart>
             </ResponsiveContainer>
+            <ProvenanceLabel dataset="simulated" className="mt-2" />
             <p className="text-[11px] text-muted-foreground text-center mt-2">
               Values normalized to 0–100 scale. CA 19-9 and symptom counts are inverted (higher = better).
             </p>
@@ -517,6 +523,7 @@ const ImmuneTracking = ({ immuneData, setImmuneData, logs }: ImmuneTrackingProps
                       <Line type="monotone" dataKey="igg" stroke={p.color} strokeWidth={2} dot={false} />
                     </LineChart>
                   </ResponsiveContainer>
+                  <ProvenanceLabel dataset="simulated" className="mt-2" />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -591,7 +598,7 @@ const ImmuneTracking = ({ immuneData, setImmuneData, logs }: ImmuneTrackingProps
                 <div><label htmlFor="immunetracking-il-2-pg-ml" className="vax-label">IL-2 (pg/mL)</label><input id="immunetracking-il-2-pg-ml" className="vax-input" type="number" step="0.1" value={form.il2} onChange={e => setForm({ ...form, il2: e.target.value })} /></div>
               </div>
               <div><label htmlFor="immunetracking-ca-19-9-u-ml" className="vax-label">CA 19-9 (U/mL) *</label><input id="immunetracking-ca-19-9-u-ml" className="vax-input" type="number" step="0.1" value={form.ca19_9} onChange={e => setForm({ ...form, ca19_9: e.target.value })} required /></div>
-              <div><label htmlFor="immunetracking-notes" className="vax-label">Notes</label><textarea id="immunetracking-notes" className="vax-input" rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Clinician observations..." /></div>
+              <div><label htmlFor="immunetracking-notes" className="vax-label">Notes</label><textarea id="immunetracking-notes" className="vax-input" rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Notes..." /></div>
               <div className="flex gap-3 pt-2">
                 <button type="submit" className="vax-btn-primary flex-1">Save Entry</button>
                 <button type="button" onClick={() => setShowModal(false)} className="vax-btn-secondary">Cancel</button>
