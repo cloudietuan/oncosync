@@ -1,13 +1,18 @@
+import { lazy, Suspense } from "react";
+import { MotionConfig } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Landing from "./pages/Landing";
 import Index from "./pages/Index";
-import Install from "./pages/Install";
-import NotFound from "./pages/NotFound";
 import { useAutoInstallPrompt } from "./hooks/useAutoInstallPrompt";
+
+// Secondary routes are code-split; the workspace (/) stays in the main bundle.
+const Landing = lazy(() => import("./pages/Landing"));
+const Install = lazy(() => import("./pages/Install"));
+const Methods = lazy(() => import("./pages/Methods"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
 
@@ -16,23 +21,35 @@ const AppInner = () => {
   return null;
 };
 
+const RouteFallback = () => (
+  <div className="min-h-screen bg-background" role="status" aria-live="polite">
+    <span className="sr-only">Loading…</span>
+  </div>
+);
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <AppInner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/about" element={<Landing />} />
-          <Route path="/app" element={<Index />} />
-          <Route path="/install" element={<Install />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+    {/* reducedMotion="user" makes every framer-motion animation honour prefers-reduced-motion */}
+    <MotionConfig reducedMotion="user">
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <AppInner />
+        <BrowserRouter>
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/about" element={<Landing />} />
+              <Route path="/app" element={<Index />} />
+              <Route path="/methods" element={<Methods />} />
+              <Route path="/install" element={<Install />} />
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </TooltipProvider>
+    </MotionConfig>
   </QueryClientProvider>
 );
 
