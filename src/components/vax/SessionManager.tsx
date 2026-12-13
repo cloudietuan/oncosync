@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
+import { Save, ChevronDown, X } from 'lucide-react';
 import type { VaxSession } from '@/hooks/useSessionPersistence';
 
 interface SessionManagerProps {
@@ -11,6 +12,7 @@ interface SessionManagerProps {
 const SessionManager = ({ sessions, onSave, onLoad, onDelete }: SessionManagerProps) => {
   const [name, setName] = useState('');
   const [expanded, setExpanded] = useState(false);
+  const uid = useId();
 
   const handleSave = () => {
     if (!name.trim()) return;
@@ -21,30 +23,35 @@ const SessionManager = ({ sessions, onSave, onLoad, onDelete }: SessionManagerPr
   return (
     <div className="vax-card-compact">
       <button
+        type="button"
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center justify-between w-full text-left"
+        aria-expanded={expanded}
+        aria-controls={`${uid}-panel`}
+        className="flex items-center justify-between w-full text-left min-h-[28px]"
       >
         <div className="flex items-center gap-2">
-          <span className="text-sm">💾</span>
+          <Save size={15} aria-hidden="true" className="text-primary" />
           <span className="text-[13px] font-semibold text-foreground">Sessions</span>
           {sessions.length > 0 && (
             <span className="vax-badge-blue">{sessions.length}</span>
           )}
         </div>
-        <span className="text-muted-foreground text-xs ml-2">{expanded ? '▲' : '▼'}</span>
+        <ChevronDown size={15} aria-hidden="true" className={`text-muted-foreground ml-2 transition-transform ${expanded ? 'rotate-180' : ''}`} />
       </button>
 
       {expanded && (
-        <div className="mt-4 space-y-3">
+        <div id={`${uid}-panel`} className="mt-4 space-y-3">
           <div className="flex gap-2">
+            <label htmlFor={`${uid}-name`} className="sr-only">Session name</label>
             <input
-              className="vax-input flex-1"
+              id={`${uid}-name`}
+              className="vax-input flex-1 min-h-[44px]"
               placeholder="Session name..."
               value={name}
               onChange={e => setName(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleSave()}
             />
-            <button onClick={handleSave} className="vax-btn-primary text-xs px-3" disabled={!name.trim()}>
+            <button type="button" onClick={handleSave} className="vax-btn-primary text-xs px-3 min-h-[44px] disabled:opacity-50" disabled={!name.trim()}>
               Save
             </button>
           </div>
@@ -62,8 +69,8 @@ const SessionManager = ({ sessions, onSave, onLoad, onDelete }: SessionManagerPr
                     </div>
                   </div>
                   <div className="flex gap-1 ml-2 shrink-0">
-                    <button onClick={() => onLoad(s.name)} className="vax-btn-ghost text-xs px-2 py-1">Load</button>
-                    <button onClick={() => onDelete(s.name)} className="vax-btn-ghost text-xs px-2 py-1 text-destructive hover:text-destructive">✕</button>
+                    <button type="button" onClick={() => onLoad(s.name)} className="vax-btn-ghost text-xs px-3 min-h-[44px]">Load</button>
+                    <button type="button" onClick={() => onDelete(s.name)} aria-label={`Delete session ${s.name}`} className="vax-btn-ghost min-h-[44px] min-w-[44px] px-2 text-destructive hover:text-destructive"><X size={15} aria-hidden="true" /></button>
                   </div>
                 </div>
               ))}

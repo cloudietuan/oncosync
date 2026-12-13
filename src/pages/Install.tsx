@@ -264,7 +264,7 @@ const Install = () => {
 
         {/* Footer */}
         <motion.p
-          className="text-center text-[10px] text-muted-foreground/40 font-medium"
+          className="text-center text-[10px] text-muted-foreground font-medium"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, delay: 0.7 }}

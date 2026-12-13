@@ -15,16 +15,16 @@
     --popover: 0 0% 100%;
     --popover-foreground: 220 20% 14%;
 
-    --primary: 188 72% 32%;
+    --primary: 188 74% 27%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 190 18% 92%;
     --secondary-foreground: 220 20% 14%;
 
     --muted: 190 18% 92%;
-    --muted-foreground: 220 8% 52%;
+    --muted-foreground: 220 10% 36%;
 
-    --accent: 188 72% 32%;
+    --accent: 188 74% 27%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 51%;
@@ -41,7 +41,7 @@
 
     --border: 0 0% 0% / 0;
     --input: 240 12% 85% / 0.2;
-    --ring: 188 72% 32%;
+    --ring: 188 74% 27%;
 
     --radius: 0.75rem;
 
@@ -51,11 +51,11 @@
     --glass-shadow: none;
 
     --sidebar-background: 192 30% 94%;
-    --sidebar-foreground: 220 8% 40%;
-    --sidebar-primary: 188 72% 32%;
+    --sidebar-foreground: 220 10% 30%;
+    --sidebar-primary: 188 74% 27%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 188 50% 96% / 0.5;
-    --sidebar-accent-foreground: 188 65% 40%;
+    --sidebar-accent-foreground: 188 72% 26%;
     --sidebar-border: 240 12% 85% / 0.4;
     --sidebar-ring: 188 65% 60%;
   }
@@ -68,11 +68,11 @@
     --popover: 220 16% 16%;
     --popover-foreground: 40 10% 92%;
     --primary: 188 65% 63%;
-    --primary-foreground: 0 0% 100%;
+    --primary-foreground: 220 18% 10%;
     --secondary: 220 14% 20%;
     --secondary-foreground: 40 10% 92%;
     --muted: 220 14% 20%;
-    --muted-foreground: 220 8% 62%;
+    --muted-foreground: 220 9% 70%;
     --accent: 220 14% 20%;
     --accent-foreground: 40 10% 92%;
     --destructive: 0 63% 31%;
@@ -134,7 +134,12 @@
   }
 
   *:focus-visible {
-    @apply outline-2 outline-primary outline-offset-2 rounded;
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    @apply sr-only;
   }
 }
 
@@ -182,7 +187,7 @@
 
   .vax-btn-primary {
     @apply vax-btn text-white;
-    background: linear-gradient(135deg, hsl(188, 72%, 34%), hsl(196, 70%, 26%));
+    background: linear-gradient(135deg, hsl(188, 74%, 29%), hsl(196, 70%, 23%));
     box-shadow: 0 2px 8px 0 hsla(188, 65%, 60%, 0.3);
   }
 
@@ -210,7 +215,7 @@
   .vax-badge-blue {
     @apply vax-badge;
     background: hsl(188, 65%, 95%);
-    color: hsl(188, 65%, 35%);
+    color: hsl(188, 70%, 27%);
   }
   .dark .vax-badge-blue {
     background: hsl(188, 50%, 18%);
@@ -250,7 +255,7 @@
   .vax-badge-violet {
     @apply vax-badge;
     background: hsl(188, 60%, 95%);
-    color: hsl(188, 60%, 40%);
+    color: hsl(188, 65%, 27%);
   }
   .dark .vax-badge-violet {
     background: hsl(188, 40%, 16%);
@@ -270,8 +275,8 @@
     background: hsl(var(--muted));
   }
 
-  .vax-input:focus {
-    @apply outline-none ring-2 ring-primary/20;
+  .vax-input:focus-visible {
+    @apply outline-none ring-2 ring-primary;
   }
 
   .vax-input::placeholder {
@@ -279,7 +284,18 @@
   }
 
   .vax-label {
-    @apply block text-[12px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5;
+    @apply block text-[11.5px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5;
+  }
+
+  /* Scientific prose (Methods page) */
+  .vax-prose {
+    @apply text-[14px] leading-[1.7] text-foreground;
+  }
+  .vax-prose p + p {
+    @apply mt-3;
+  }
+  .vax-prose a {
+    @apply text-primary underline underline-offset-2 hover:no-underline;
   }
 
   .vax-nav-tab {
@@ -294,8 +310,8 @@
   }
 
   .vax-nav-tab.active {
-    color: hsl(188, 65%, 60%);
-    border-bottom-color: hsl(188, 65%, 60%);
+    color: hsl(var(--primary));
+    border-bottom-color: hsl(var(--primary));
   }
 
   .vax-section-title {
@@ -349,7 +365,7 @@
   }
 
   .vax-tab-btn {
-    @apply py-2.5 px-4 text-[13px] font-medium text-muted-foreground bg-transparent border-none cursor-pointer border-b-2 border-transparent -mb-px transition-all duration-150;
+    @apply min-h-[44px] py-2.5 px-4 text-[13px] font-medium text-muted-foreground bg-transparent border-none cursor-pointer border-b-2 border-transparent -mb-px transition-all duration-150;
   }
 
   .vax-tab-btn:hover {
@@ -357,8 +373,53 @@
   }
 
   .vax-tab-btn.active {
-    color: hsl(188, 65%, 60%);
-    border-bottom-color: hsl(188, 65%, 60%);
+    @apply font-semibold;
+    color: hsl(var(--primary));
+    border-bottom-color: hsl(var(--primary));
+  }
+
+  /* Range slider: large hit area, visible thumb and focus ring */
+  .vax-range {
+    @apply w-full cursor-pointer appearance-none bg-transparent;
+    height: 44px;
+  }
+  .vax-range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: hsl(var(--primary) / 0.22);
+  }
+  .vax-range::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: hsl(var(--primary) / 0.22);
+  }
+  .vax-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    margin-top: -8px;
+    border-radius: 999px;
+    background: hsl(var(--primary));
+    border: 3px solid hsl(var(--card));
+    box-shadow: 0 1px 4px hsl(220 20% 14% / 0.3);
+  }
+  .vax-range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: hsl(var(--primary));
+    border: 3px solid hsl(var(--card));
+    box-shadow: 0 1px 4px hsl(220 20% 14% / 0.3);
+  }
+  .vax-range:focus-visible {
+    outline: none;
+  }
+  .vax-range:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px hsl(var(--background)), 0 0 0 5px hsl(var(--ring));
+  }
+  .vax-range:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 3px hsl(var(--background)), 0 0 0 5px hsl(var(--ring));
   }
 
   .vax-file-upload {
@@ -412,7 +473,9 @@ th:last-child {
 }
 
 td {
-  @apply px-4 py-2.5 border-b border-border/40 text-[13px];
+  @apply px-4 py-2.5 text-[13px];
+  /* --border is fully transparent in this theme, so use a subtle foreground tint */
+  border-bottom: 1px solid hsl(var(--foreground) / 0.08);
 }
 
 tr:last-child td {
@@ -435,4 +498,30 @@ tr:hover td {
   font-family: 'IBM Plex Sans', sans-serif !important;
   font-size: 12px !important;
   box-shadow: 0 4px 12px hsl(220 20% 14% / 0.08) !important;
+}
+
+/* Respect the user's motion preference everywhere (CSS side; framer-motion is
+   handled by <MotionConfig reducedMotion="user"> in App.tsx). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Never let wide content push the whole page sideways on small screens. */
+html,
+body {
+  overflow-x: hidden;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

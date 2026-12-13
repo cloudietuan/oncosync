@@ -21,7 +21,7 @@ const VaxNav = ({ tab, setTab }: VaxNavProps) => {
               key={t}
               onClick={() => setTab(i)}
               className={`relative py-2.5 px-4 text-[12.5px] font-medium cursor-pointer transition-colors duration-150 bg-transparent border-none ${
-                tab === i ? 'text-primary' : 'text-muted-foreground/70 hover:text-foreground'
+                tab === i ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
               }`}
               aria-current={tab === i ? 'page' : undefined}
             >

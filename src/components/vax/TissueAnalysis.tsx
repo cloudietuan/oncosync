@@ -1130,7 +1130,7 @@ const TissueAnalysis = () => {
           {/* Debug Panel */}
           <details className="mt-3 border border-border rounded-md">
             <summary className="text-[11px] font-mono text-muted-foreground cursor-pointer px-2 py-1 bg-muted/50 rounded-t-md select-none">
-              ⚙ Debug: Active Processing Parameters
+              Debug: active processing parameters
             </summary>
             <div className="px-3 py-2 space-y-2 text-[10px] font-mono text-muted-foreground bg-muted/20 rounded-b-md">
               <div>

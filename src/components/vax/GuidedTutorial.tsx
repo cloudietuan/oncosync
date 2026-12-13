@@ -219,7 +219,7 @@ const GuidedTutorial = ({ onNavigateTab }: GuidedTutorialProps) => {
     return (
       <button
         onClick={handleStart}
-        className="fixed bottom-5 left-5 z-50 flex items-center gap-2 px-4 py-2.5 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105 text-[13px] font-medium"
+        className="fixed bottom-[4.75rem] right-5 z-50 flex items-center gap-2 px-4 min-h-[44px] rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105 text-[13px] font-medium"
         aria-label="Start guided tutorial"
         title="Start guided tutorial"
       >
@@ -256,7 +256,7 @@ const GuidedTutorial = ({ onNavigateTab }: GuidedTutorialProps) => {
             </div>
             <button
               onClick={handleClose}
-              className="text-muted-foreground hover:text-foreground transition-colors p-1 shrink-0"
+              className="text-muted-foreground hover:text-foreground transition-colors w-11 h-11 flex items-center justify-center rounded-lg shrink-0"
               aria-label="Close tutorial"
             >
               <X size={18} />
@@ -284,11 +284,14 @@ const GuidedTutorial = ({ onNavigateTab }: GuidedTutorialProps) => {
                 <button
                   key={i}
                   onClick={() => setStep(i)}
-                  className={`w-1.5 h-1.5 rounded-full transition-all duration-200 ${
-                    i === step ? 'bg-primary w-4' : i < step ? 'bg-primary/40' : 'bg-border'
-                  }`}
+                  className="h-11 min-w-[20px] flex items-center justify-center"
                   aria-label={`Go to step ${i + 1}`}
-                />
+                  aria-current={i === step ? 'step' : undefined}
+                >
+                  <span aria-hidden="true" className={`block h-1.5 rounded-full transition-all duration-200 ${
+                    i === step ? 'bg-primary w-4' : i < step ? 'bg-primary/40 w-1.5' : 'bg-foreground/20 w-1.5'
+                  }`} />
+                </button>
               ))}
             </div>
 

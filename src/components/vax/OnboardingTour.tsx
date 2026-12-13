@@ -17,7 +17,7 @@ const TAB_TIPS: Record<number, { title: string; tips: string[] }> = {
     tips: [
       'Click "+ New Batch" to log a new VLP production run with IPTG concentration, induction time, and linker type.',
       'The Protocol Overview at the bottom shows the 4-step VLP production workflow from expression to quality control.',
-      'Hover the ⓘ icons on table headers (IPTG, Linker, SDS-PAGE) to understand what each lab parameter means.',
+      'Hover or focus the info icons on table headers (IPTG, Linker, SDS-PAGE) to understand what each lab parameter means.',
     ],
   },
   2: {
@@ -81,7 +81,7 @@ const TAB_TIPS: Record<number, { title: string; tips: string[] }> = {
       'Click "+ Timepoint" to add data points, or "Demo Data" to load a sample 3-timepoint dataset.',
       'The circular gauge shows the current score, tier (Low/Moderate/High), and confidence level.',
       'Review the "Scoring Breakdown" panel for a line-by-line explanation of what\'s driving the score.',
-      '⚠️ This is a proxy, not a direct measurement — see the disclaimer for limitations.',
+      'Note: this is a proxy, not a direct measurement — see the disclaimer for limitations.',
     ],
   },
   9: {
@@ -187,14 +187,14 @@ const OnboardingTour = ({ currentTab = 0 }: OnboardingTourProps) => {
               </div>
               <h3 className="font-bold text-base text-foreground">{current.title}</h3>
             </div>
-            <button onClick={handleCloseWelcome} className="text-muted-foreground hover:text-foreground transition-colors p-1 -mr-1 -mt-1" aria-label="Close tour">
+            <button onClick={handleCloseWelcome} className="text-muted-foreground hover:text-foreground transition-colors w-11 h-11 -mr-3 -mt-3 flex items-center justify-center rounded-lg" aria-label="Close tour">
               <X size={18} />
             </button>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed mb-6">{current.description}</p>
           <div className="flex items-center justify-center gap-1.5 mb-5">
             {WELCOME_STEPS.map((_, i) => (
-              <button key={i} onClick={() => setWelcomeStep(i)} className={`w-2 h-2 rounded-full transition-all duration-200 ${i === welcomeStep ? 'bg-primary w-5' : i < welcomeStep ? 'bg-primary/40' : 'bg-border'}`} aria-label={`Step ${i + 1}`} />
+              <button key={i} onClick={() => setWelcomeStep(i)} className="h-11 min-w-[24px] flex items-center justify-center" aria-label={`Step ${i + 1}`} aria-current={i === welcomeStep ? 'step' : undefined}><span aria-hidden="true" className={`block h-2 rounded-full transition-all duration-200 ${i === welcomeStep ? 'bg-primary w-5' : i < welcomeStep ? 'bg-primary/40 w-2' : 'bg-foreground/20 w-2'}`} /></button>
             ))}
           </div>
           <div className="flex items-center justify-between">
@@ -222,7 +222,7 @@ const OnboardingTour = ({ currentTab = 0 }: OnboardingTourProps) => {
                 <MapPin size={14} className="text-primary" />
                 <h4 className="font-bold text-sm text-foreground">{tabTips.title} Tips</h4>
               </div>
-              <button onClick={() => setTipsOpen(false)} className="text-muted-foreground hover:text-foreground transition-colors p-0.5" aria-label="Close tips">
+              <button onClick={() => setTipsOpen(false)} className="text-muted-foreground hover:text-foreground transition-colors w-11 h-11 -m-2 flex items-center justify-center rounded-lg" aria-label="Close tips">
                 <X size={16} />
               </button>
             </div>
@@ -252,7 +252,7 @@ const OnboardingTour = ({ currentTab = 0 }: OnboardingTourProps) => {
   return (
     <button
       onClick={() => { setTipIndex(0); setTipsOpen(true); }}
-      className="fixed bottom-5 right-5 z-50 w-10 h-10 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center hover:scale-105"
+      className="fixed bottom-5 right-5 z-50 w-11 h-11 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center hover:scale-105"
       aria-label="Show tab tips"
       title={`${tabTips?.title || 'App'} Tips`}
     >

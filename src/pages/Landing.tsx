@@ -1,415 +1,252 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import heroIllustration from '@/assets/hero-illustration.jpg';
 import {
-  FlaskConical, BarChart3, ShieldCheck, Microscope,
-  Dna, ArrowRight, Sparkles, Activity, FileText,
-  Zap, Lock, Globe
+  FlaskConical, BarChart3, ShieldCheck, Microscope, Dna, ArrowRight, Activity, FileText,
+  BookOpenText, ShieldAlert, Lock, Database, Lightbulb, Sigma,
 } from 'lucide-react';
+import DataBadge, { type DataKind } from '@/components/vax/DataBadge';
 
-const features = [
+const features: { icon: typeof Dna; title: string; desc: string; data: DataKind }[] = [
   {
     icon: BarChart3,
-    title: 'Expression Analysis',
-    desc: 'Kaplan-Meier survival curves, Cox regression, volcano plots, and gene correlations from GEO datasets.',
+    title: 'Expression & survival',
+    desc: 'Kaplan-Meier curves with confidence bands, an adjustable expression cutoff, live log-rank tests, number-at-risk tables and Cox models.',
+    data: 'geo',
   },
   {
     icon: FlaskConical,
-    title: 'VLP Simulation',
-    desc: 'Bootstrap modeling of hypothetical Qβ-ApoC1 vaccine response with configurable efficacy parameters.',
+    title: 'Vaccine what-if model',
+    desc: 'Non-parametric bootstrap of the cohort with a user-set hazard ratio and response rates, so assumptions stay explicit.',
+    data: 'hypothetical',
   },
   {
     icon: Activity,
-    title: 'Immune Tracking',
-    desc: 'Antibody production curves, decay analysis, and multi-marker correlation across simulated patients.',
+    title: 'Immune tracking',
+    desc: 'Antibody kinetics, decay half-life and marker correlations, demonstrated on three invented profiles.',
+    data: 'simulated',
   },
   {
     icon: ShieldCheck,
-    title: 'Safety Monitoring',
-    desc: 'CTCAE-graded adverse event logging with severity dashboards and concurrent IgG correlation.',
+    title: 'Safety monitoring',
+    desc: 'Adverse-event logging with CTCAE-style grades and severity summaries, demonstrated on simulated events.',
+    data: 'simulated',
   },
   {
     icon: Microscope,
-    title: 'Tissue Analysis',
-    desc: 'H-DAB immunohistochemistry deconvolution with heatmap visualization and composition metrics.',
+    title: 'Tissue analysis',
+    desc: 'Haematoxylin-DAB colour deconvolution (Ruifrok & Johnston) of your own IHC images, entirely in the browser.',
+    data: 'user',
   },
   {
     icon: FileText,
-    title: 'Export & Reports',
-    desc: 'Generate PDF reports, CSV exports, and JSON data packages with full methodology documentation.',
+    title: 'Reports & exports',
+    desc: 'PDF summary, CSV and JSON exports that carry provenance labels and the research-only disclaimer.',
+    data: 'user',
   },
 ];
 
-const highlights = [
-  { icon: Zap, text: 'Real-time analysis' },
-  { icon: Lock, text: 'Privacy-first design' },
-  { icon: Globe, text: 'Browser-based, no install' },
+const evidence: { icon: typeof Dna; kind: DataKind; title: string; body: string }[] = [
+  {
+    icon: Database,
+    kind: 'geo',
+    title: 'Public expression data',
+    body: 'A 30-sample table labelled with GEO accession GSE62452 (Yang et al., Cancer Res 2016). Its derivation is undocumented, so results are illustrative until regenerated from the public series.',
+  },
+  {
+    icon: FlaskConical,
+    kind: 'simulated',
+    title: 'Simulated demo records',
+    body: 'VLP batches, adverse events and immune markers are invented examples that show how the tools work. They are not measurements.',
+  },
+  {
+    icon: Lightbulb,
+    kind: 'hypothetical',
+    title: 'Hypothetical effects',
+    body: 'Any vaccine benefit shown comes from assumptions you set. No efficacy or safety data exist for a Qβ–APOC1 vaccine.',
+  },
 ];
 
-const smoothEase: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const methods = [
+  ['Kaplan-Meier', 'Greenwood variance, log-log 95% CI, KM median'],
+  ['Log-rank test', 'Mantel-Cox, hypergeometric variance, χ² on 1 df'],
+  ['Cox regression', 'Newton-Raphson, Breslow ties, Wald CI; reports non-estimable fits honestly'],
+  ['Bootstrap', 'Seeded resampling, percentile intervals, reproducible runs'],
+];
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      delay: i * 0.07,
-      duration: 0.7,
-      ease: smoothEase,
-    },
-  }),
+const reveal = {
+  hidden: { opacity: 0, y: 12 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] } },
 };
 
-const smoothReveal = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.8, ease: smoothEase },
-  },
-};
+const Landing = () => (
+  <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
+    <a href="#main-content" className="sr-only-focusable fixed left-2 top-2 z-[200] rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+      Skip to content
+    </a>
 
-const stagger = {
-  visible: {
-    transition: { staggerChildren: 0.06 },
-  },
-};
-
-const Landing = () => {
-  const navigate = useNavigate();
-
-  return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden scroll-smooth">
-      {/* Ambient glow orbs */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <motion.div
-          className="absolute w-[600px] h-[600px] rounded-full opacity-[0.06] blur-[100px]"
-          style={{ background: 'hsl(var(--primary))', top: '5%', left: '15%' }}
-          animate={{ x: [0, 30, 0], y: [0, -20, 0], scale: [1, 1.08, 1] }}
-          transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        <motion.div
-          className="absolute w-[400px] h-[400px] rounded-full opacity-[0.04] blur-[80px]"
-          style={{ background: 'hsl(258, 65%, 75%)', bottom: '10%', right: '10%' }}
-          animate={{ x: [0, -20, 0], y: [0, 25, 0], scale: [1, 1.1, 1] }}
-          transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut', delay: 3 }}
-        />
+    <header className="sticky top-0 z-50 border-b border-foreground/5 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
+      <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 h-16 px-4 sm:px-6">
+        <Link to="/about" className="flex items-center gap-2.5 min-h-[44px]" aria-label="OncoSync home">
+          <span className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center" aria-hidden="true">
+            <Dna size={18} className="text-primary-foreground" />
+          </span>
+          <span className="font-bold text-base tracking-tight" style={{ fontFamily: "'IBM Plex Serif', Georgia, serif" }}>OncoSync</span>
+        </Link>
+        <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-2">
+          <Link to="/methods" className="hidden sm:inline-flex items-center min-h-[44px] px-3 rounded-lg text-[14px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted">
+            Methods &amp; sources
+          </Link>
+          <Link to="/install" className="hidden md:inline-flex items-center min-h-[44px] px-3 rounded-lg text-[14px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted">
+            Install
+          </Link>
+          <Link to="/" className="vax-btn-primary min-h-[44px] px-4 text-[14px]">
+            Open workspace
+          </Link>
+        </nav>
       </div>
+    </header>
 
-      {/* Nav — glassmorphic */}
-      <motion.header
-        className="fixed top-0 inset-x-0 z-50 border-b px-6"
-        style={{
-          background: 'var(--glass-bg)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          borderColor: `hsla(0, 0%, 100%, ${0.15})`,
-        }}
-      >
-        <div className="max-w-6xl mx-auto flex items-center justify-between h-16">
-          <motion.div
-            className="flex items-center gap-2.5"
-            initial={{ opacity: 0, x: -12 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/25">
-              <Dna size={18} className="text-primary-foreground" />
-            </div>
-            <span className="font-bold text-base tracking-tight" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-              OncoSync
-            </span>
-          </motion.div>
-          <motion.div
-            className="flex items-center gap-3"
-            initial={{ opacity: 0, x: 12 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-          >
-            <button
-              onClick={() => navigate('/app')}
-              className="vax-btn-secondary text-xs py-2 px-4 rounded-lg hidden sm:inline-flex"
-            >
-              Preview App
-            </button>
-            <div className="px-3 py-1.5 rounded-full bg-primary/10 text-primary text-[11px] font-bold tracking-wider">
-              COMING SOON
-            </div>
-          </motion.div>
-        </div>
-      </motion.header>
-
+    <main id="main-content">
       {/* Hero */}
-      <section className="relative pt-28 sm:pt-36 pb-16 sm:pb-24 px-6">
-        <div
-          className="absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[500px] rounded-full opacity-[0.12] blur-[120px] pointer-events-none"
-          style={{ background: 'hsl(var(--primary))' }}
-        />
-
-        <div className="relative max-w-4xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 12, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-8"
-          >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-[11px] font-semibold tracking-wider" style={{ background: 'var(--glass-bg)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderColor: 'var(--glass-border)', color: 'hsl(var(--primary))' }}>
-              <Sparkles size={13} />
-              COMING SOON — EARLY ACCESS 2026
+      <section aria-labelledby="hero-title" className="px-4 sm:px-6 pt-12 sm:pt-20 pb-14 sm:pb-20">
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.15fr_1fr] gap-10 lg:gap-14 items-center">
+          <motion.div initial="hidden" animate="visible" variants={reveal}>
+            <p className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-[12px] font-semibold uppercase tracking-wider text-primary">
+              <Sigma size={13} aria-hidden="true" /> Research prototype · computational exploration
+            </p>
+            <h1
+              id="hero-title"
+              className="mt-5 text-[2rem] leading-[1.15] sm:text-5xl sm:leading-[1.1] font-semibold tracking-tight"
+              style={{ fontFamily: "'IBM Plex Serif', Georgia, serif" }}
+            >
+              A research workspace for an APOC1-targeted VLP vaccine concept in pancreatic cancer
+            </h1>
+            <p className="mt-5 text-[16px] sm:text-[17px] leading-relaxed text-muted-foreground max-w-xl">
+              OncoSync brings survival analysis of tumour expression data, a transparent what-if model of vaccine effect,
+              and demonstration tools for lab, immune and safety records into one browser-based workspace. Every number is labelled by where it comes from.
+            </p>
+            <div className="mt-8 flex flex-col sm:flex-row gap-3">
+              <Link to="/" className="vax-btn-primary min-h-[48px] px-6 text-[15px]">
+                Open the workspace <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <Link to="/methods" className="vax-btn-secondary min-h-[48px] px-6 text-[15px]">
+                <BookOpenText size={16} aria-hidden="true" /> Read methods &amp; sources
+              </Link>
+            </div>
+            <div role="note" className="mt-8 flex gap-3 rounded-xl border border-amber-600/30 bg-amber-50 p-4 max-w-xl dark:bg-amber-950/40">
+              <ShieldAlert size={20} aria-hidden="true" className="shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" />
+              <p className="text-[14px] leading-relaxed">
+                <strong>Not for clinical use.</strong>{' '}
+                <span className="text-muted-foreground">An educational, hypothesis-generating tool. It is not a medical device and must not inform decisions about any patient.</span>
+              </p>
             </div>
           </motion.div>
 
-          <motion.h1
-            className="text-4xl sm:text-5xl md:text-[3.5rem] lg:text-[4rem] font-extrabold tracking-tight leading-[1.08] mb-6"
-            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.12, ease: smoothEase }}
+          <motion.figure
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="relative rounded-2xl overflow-hidden bg-muted shadow-[0_20px_60px_-25px_hsl(188_60%_20%/0.35)] max-w-md mx-auto lg:max-w-none w-full"
           >
-            The Future of{' '}
-            <span className="text-primary">Pancreatic Cancer</span>{' '}
-            Vaccine Research
-          </motion.h1>
+            <img
+              src={heroIllustration}
+              alt="Stylised illustration of a DNA double helix and molecular structures"
+              width={1024}
+              height={1024}
+              className="w-full h-auto"
+            />
+          </motion.figure>
+        </div>
+      </section>
 
-          <motion.p
-            className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed mb-10"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.25, ease: smoothEase }}
-          >
-            OncoSync brings together gene expression survival analysis, immune response modeling,
-            and VLP simulation tools into one powerful, integrated research environment.
-          </motion.p>
-
-          {/* Highlights */}
-          <motion.div
-            className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mb-10"
-            initial="hidden"
-            animate="visible"
-            variants={stagger}
-          >
-            {highlights.map((h, i) => (
-              <motion.div
-                key={h.text}
-                className="flex items-center gap-1.5 text-xs text-muted-foreground"
-                variants={{
-                  hidden: { opacity: 0, y: 10 },
-                  visible: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.35 + i * 0.08, ease: [0.22, 1, 0.36, 1] } },
-                }}
-              >
-                <h.icon size={14} className="text-primary/70" />
-                <span>{h.text}</span>
-              </motion.div>
+      {/* Evidence labelling */}
+      <section aria-labelledby="evidence-title" className="border-y border-foreground/5 bg-muted/50 px-4 sm:px-6 py-14 sm:py-20">
+        <div className="max-w-6xl mx-auto">
+          <h2 id="evidence-title" className="text-2xl sm:text-3xl font-semibold tracking-tight" style={{ fontFamily: "'IBM Plex Serif', Georgia, serif" }}>
+            What the numbers are, and are not
+          </h2>
+          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+            Research credibility starts with provenance. Each module carries one of these labels.
+          </p>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {evidence.map(e => (
+              <motion.article key={e.title} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-60px' }} variants={reveal} className="vax-card bg-card">
+                <div className="flex items-center justify-between gap-2">
+                  <e.icon size={20} aria-hidden="true" className="text-primary" />
+                  <DataBadge kind={e.kind} />
+                </div>
+                <h3 className="mt-4 text-[16px] font-semibold">{e.title}</h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">{e.body}</p>
+              </motion.article>
             ))}
-          </motion.div>
-
-          {/* CTA */}
-          <motion.div
-            className="mb-12"
-            initial={{ opacity: 0, y: 20, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.9, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <motion.button
-              onClick={() => navigate('/app')}
-              className="vax-btn-primary text-sm py-3 px-8 rounded-xl shadow-lg shadow-primary/20 inline-flex items-center gap-2"
-              whileHover={{ scale: 1.04, boxShadow: '0 8px 30px hsla(258, 65%, 60%, 0.35)' }}
-              whileTap={{ scale: 0.97 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 17 }}
-            >
-              Preview the App <ArrowRight size={16} />
-            </motion.button>
-          </motion.div>
-
-          {/* Hero illustration */}
-          <motion.div
-            className="max-w-2xl mx-auto"
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.2, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div
-              className="relative rounded-2xl overflow-hidden border border-border/30 group cursor-pointer"
-              style={{ boxShadow: '0 25px 80px -20px hsla(258, 65%, 50%, 0.15), 0 10px 30px -10px hsla(0, 0%, 0%, 0.08)' }}
-              onClick={() => navigate('/app')}
-              role="button"
-              aria-label="Preview the App"
-            >
-              <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-background/15 to-transparent z-10 pointer-events-none" />
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent z-10 pointer-events-none" />
-              <img
-                src={heroIllustration}
-                alt="DNA helix and molecular structures illustration"
-                width={1024}
-                height={1024}
-                className="w-full h-auto"
-              />
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
-                <motion.div
-                  className="vax-btn-primary text-xs py-2 px-5 rounded-full shadow-xl backdrop-blur-sm inline-flex items-center gap-1.5"
-                  whileHover={{ scale: 1.06, y: -2 }}
-                  whileTap={{ scale: 0.96 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 17 }}
-                >
-                  Preview the App <ArrowRight size={14} />
-                </motion.div>
-              </div>
-            </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* Features */}
-      <section className="max-w-6xl mx-auto px-6 py-20 sm:py-28">
-        <motion.div
-          className="text-center mb-14"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-80px' }}
-          variants={smoothReveal}
-        >
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-semibold tracking-wider mb-4" style={{ background: 'var(--glass-bg)', backdropFilter: 'blur(8px)', color: 'hsl(var(--muted-foreground))' }}>
-            PLATFORM FEATURES
-          </div>
-          <h2
-            className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight mb-4"
-            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-          >
-            Everything you need for{' '}
-            <span className="text-primary">preclinical research</span>
+      <section aria-labelledby="features-title" className="px-4 sm:px-6 py-14 sm:py-20">
+        <div className="max-w-6xl mx-auto">
+          <h2 id="features-title" className="text-2xl sm:text-3xl font-semibold tracking-tight" style={{ fontFamily: "'IBM Plex Serif', Georgia, serif" }}>
+            Modules
           </h2>
-          <p className="text-muted-foreground text-sm sm:text-base max-w-lg mx-auto leading-relaxed">
-            A comprehensive suite of analysis tools, built by researchers for researchers.
+          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+            Everything runs locally in your browser. Uploaded files and saved sessions never leave your device.
           </p>
-        </motion.div>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {features.map((f, i) => (
-            <motion.div
-              key={f.title}
-              className="vax-card group cursor-default relative overflow-hidden"
-              custom={i}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-60px' }}
-              variants={fadeUp}
-              whileHover={{ y: -6, transition: { type: 'spring', stiffness: 300, damping: 20 } }}
-            >
-              <div className="absolute top-0 right-0 w-24 h-24 bg-primary/[0.03] rounded-bl-[48px] transition-all duration-500 group-hover:w-32 group-hover:h-32 group-hover:bg-primary/[0.06]" />
-              <div className="relative">
-                <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 group-hover:shadow-lg group-hover:shadow-primary/10 transition-all duration-500">
-                  <f.icon size={20} className="text-primary" />
+          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {features.map(f => (
+              <motion.article key={f.title} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-60px' }} variants={reveal} className="vax-card">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <f.icon size={19} aria-hidden="true" className="text-primary" />
                 </div>
-                <h3 className="text-[15px] font-bold mb-2 tracking-tight">{f.title}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* Stats */}
-      <section className="border-y border-border/30" style={{ background: 'var(--glass-bg)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}>
-        <div className="max-w-5xl mx-auto px-6 py-16">
-          <motion.div
-            className="grid grid-cols-2 sm:grid-cols-4 gap-8 text-center"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-60px' }}
-            variants={stagger}
-          >
-            {[
-              { value: '10+', label: 'Gene markers' },
-              { value: '6', label: 'Analysis modules' },
-              { value: '3', label: 'Patient profiles' },
-              { value: '∞', label: 'Simulations' },
-            ].map((s, i) => (
-              <motion.div
-                key={s.label}
-                variants={{
-                  hidden: { opacity: 0, y: 20, scale: 0.95 },
-                  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.8, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] } },
-                }}
-              >
-                <div className="text-3xl sm:text-4xl font-extrabold text-primary tracking-tight" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                  {s.value}
-                </div>
-                <div className="text-xs text-muted-foreground mt-1 font-medium">{s.label}</div>
-              </motion.div>
+                <h3 className="mt-4 text-[16px] font-semibold tracking-tight">{f.title}</h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">{f.desc}</p>
+                <DataBadge kind={f.data} className="mt-3" />
+              </motion.article>
             ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="relative overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-[0.03] pointer-events-none"
-          style={{
-            backgroundImage: 'radial-gradient(circle at 1px 1px, hsl(var(--primary)) 1px, transparent 0)',
-            backgroundSize: '32px 32px',
-          }}
-        />
-        <div className="max-w-3xl mx-auto text-center px-6 py-24 relative">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-60px' }}
-            variants={smoothReveal}
-          >
-            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6">
-              <Dna size={28} className="text-primary" />
-            </div>
-            <h2
-              className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight mb-4"
-              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-            >
-              Ready to explore?
-            </h2>
-            <p className="text-muted-foreground text-sm sm:text-base mb-8 max-w-md mx-auto leading-relaxed">
-              OncoSync is launching soon. Preview the full research platform now.
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-              <motion.button
-                onClick={() => navigate('/app')}
-                className="vax-btn-primary text-sm py-3 px-8 rounded-xl shadow-lg shadow-primary/20"
-                whileHover={{ scale: 1.04, boxShadow: '0 8px 30px hsla(258, 65%, 60%, 0.35)' }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 17 }}
-              >
-                Preview the App <ArrowRight size={16} />
-              </motion.button>
-              <motion.button
-                onClick={() => navigate('/app')}
-                className="vax-btn-secondary text-sm py-3 px-8 rounded-xl"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 17 }}
-              >
-                Preview App
-              </motion.button>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t border-border/30 py-8 px-6" style={{ background: 'var(--glass-bg)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}>
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center">
-              <Dna size={12} className="text-primary" />
-            </div>
-            <span className="text-xs font-semibold text-muted-foreground">OncoSync</span>
           </div>
-          <span className="text-[11px] text-muted-foreground/50">
-            © 2026 OncoSync · For educational and research purposes only. Not for clinical use.
-          </span>
         </div>
-      </footer>
-    </div>
-  );
-};
+      </section>
+
+      {/* Methods summary */}
+      <section aria-labelledby="methods-title" className="px-4 sm:px-6 pb-16 sm:pb-24">
+        <div className="max-w-6xl mx-auto vax-card grid gap-8 lg:grid-cols-[1fr_1.4fr] p-6 sm:p-8">
+          <div>
+            <h2 id="methods-title" className="text-2xl font-semibold tracking-tight" style={{ fontFamily: "'IBM Plex Serif', Georgia, serif" }}>
+              Methods you can check
+            </h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
+              Statistics are implemented from textbook definitions and unit-tested against reference results, including R’s survival package on the classic AML dataset.
+              Assumptions and limitations are documented next to each method.
+            </p>
+            <Link to="/methods" className="mt-5 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-primary hover:underline underline-offset-2">
+              Methods &amp; sources <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <dl className="grid sm:grid-cols-2 gap-4">
+            {methods.map(([name, detail]) => (
+              <div key={name} className="rounded-lg bg-background/70 p-4">
+                <dt className="font-semibold text-[15px]">{name}</dt>
+                <dd className="mt-1 text-[14px] leading-relaxed text-muted-foreground">{detail}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    </main>
+
+    <footer className="border-t border-foreground/5 px-4 sm:px-6 py-8">
+      <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-start md:justify-between gap-4 text-[13px] text-muted-foreground">
+        <div className="flex items-center gap-2">
+          <Lock size={14} aria-hidden="true" />
+          <span>© 2026 OncoSync · Research prototype · Not for clinical use</span>
+        </div>
+        <p className="max-w-xl md:text-right leading-relaxed">
+          Expression data reference: NCBI GEO GSE62452; Yang S, et al. Cancer Res. 2016;76(13):3838–50.
+        </p>
+      </div>
+    </footer>
+  </div>
+);
 
 export default Landing;

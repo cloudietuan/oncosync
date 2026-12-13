@@ -18,7 +18,7 @@ const InfoTooltip = ({ term, definition, className = '' }: InfoTooltipProps) => 
       <TooltipTrigger asChild>
         <button
           type="button"
-          className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors ${className}`}
+          className={`inline-flex items-center justify-center w-4 h-4 rounded-full relative after:absolute after:-inset-[14px] after:content-[''] text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors ${className}`}
           aria-label={`Info about ${term}`}
         >
           <Info size={13} strokeWidth={2.5} />
