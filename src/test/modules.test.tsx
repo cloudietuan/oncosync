@@ -46,9 +46,24 @@ describe('Methods & Sources', () => {
 });
 
 describe('Landing', () => {
-  it('has a single h1 and links to methods', () => {
+  it('is a research-project page: one h1, two CTAs, flow sections and a contribution placeholder', async () => {
     render(<MemoryRouter><Landing /></MemoryRouter>);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/APOC1/);
+    expect(screen.getByText(/research prototype, exploratory analysis on illustrative data/)).toBeInTheDocument();
+    const brief = screen.getAllByRole('link', { name: /Study brief/ });
+    expect(brief.some(a => a.getAttribute('href') === '#study-brief')).toBe(true);
+    const explore = screen.getByRole('link', { name: /Explore example/ });
+    expect(explore.getAttribute('href')).toMatch(/tab=3/);
+    expect(explore.getAttribute('href')).toMatch(/gene=APOC1/);
+    for (const name of ['Question', 'One result', 'Limitations', 'Methods and downloads']) {
+      expect(screen.getByRole('heading', { level: 3, name })).toBeInTheDocument();
+    }
+    expect(screen.getByTestId('contribution-placeholder').textContent).toMatch(/to be written by John/i);
+    expect(screen.getByText(/log-rank χ²/)).toBeInTheDocument();
+    // Hero KM figure (lazy) renders its legend and risk table
+    expect(await screen.findByTestId('km-legend')).toBeInTheDocument();
+    expect(screen.getByText(/Number at risk/)).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /methods/i }).length).toBeGreaterThan(0);
   });
 });
