@@ -1,3 +1,4 @@
+import { isGeo } from '@/data/gse62452';
 import { useMemo, useState, useDeferredValue, useId, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Label } from 'recharts';
 import { RotateCcw, Shuffle } from 'lucide-react';
@@ -150,11 +151,11 @@ const Simulation = ({ expr, clin }: SimulationProps) => {
                   </div>
                 ))}
               </div>
-              <div id={`${uid}-prov`}><ProvenanceLabel dataset={['gse62452', 'hypothetical']} className="-mt-1" /></div>
+              <div id={`${uid}-prov`}><ProvenanceLabel dataset={[isGeo(expr,clin) ? 'gse62452' : 'user', 'hypothetical']} className="-mt-1" /></div>
               <ChartFigure
                 title="Bootstrap distribution of Δ median survival"
                 summary={summary}
-                provenance={['gse62452', 'hypothetical']}
+                provenance={[isGeo(expr,clin) ? 'gse62452' : 'user', 'hypothetical']}
                 actions={<span className={`text-[11px] text-muted-foreground transition-opacity ${stale ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true">Updating…</span>}
               >
                 <ResponsiveContainer width="100%" height={isMobile ? 260 : 340}>
@@ -189,7 +190,7 @@ const Simulation = ({ expr, clin }: SimulationProps) => {
               )}
               <ReproducePanel
                 figure="bootstrap simulation figure"
-                config={{ figure: 'vlp-bootstrap', ...params, cohort: DATASETS.gse62452.name, release: DATASETS.gse62452.release }}
+                config={{ figure: 'vlp-bootstrap', ...params, cohort: DATASETS[isGeo(expr,clin) ? 'gse62452' : 'user'].name, release: DATASETS[isGeo(expr,clin) ? 'gse62452' : 'user'].release }}
                 shareUrl={buildShareUrl(4, simToParams(params))}
                 isDefault={isDefaultSim(params)}
                 onReproduce={() => setParams(DEFAULT_SIM_CONFIG)}

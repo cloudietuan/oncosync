@@ -16,7 +16,7 @@ export interface DatasetRelease {
   release: string;
   /** ISO date of the data values in this release. */
   date: string;
-  status: 'unverified' | 'simulated' | 'assumption' | 'user-supplied';
+  status: 'public' | 'simulated' | 'assumption' | 'user-supplied';
   source: string;
 }
 
@@ -30,11 +30,11 @@ export interface DataChange {
 export const DATASETS: Record<DatasetKey, DatasetRelease> = {
   gse62452: {
     key: 'gse62452',
-    name: 'GSE62452 illustrative subset',
-    release: 'OncoSync Bundled 26Q1 r2',
-    date: '2026-03-24',
-    status: 'unverified',
-    source: 'Labelled as NCBI GEO GSE62452 (public 2016-07-01; Yang et al., Cancer Res 2016). Derivation undocumented.',
+    name: 'NCBI GEO GSE62452',
+    release: 'GPL6244 r1',
+    date: '2026-12-15',
+    status: 'public',
+    source: 'https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE62452',
   },
   simulated: {
     key: 'simulated',
@@ -63,22 +63,11 @@ export const DATASETS: Record<DatasetKey, DatasetRelease> = {
 };
 
 /** Change history of the bundled GSE62452-labelled table (from git history). */
-export const GSE62452_CHANGELOG: DataChange[] = [
-  {
-    release: 'OncoSync Bundled 26Q1 r1',
-    date: '2026-02-10',
-    commit: '8aa7243',
-    summary: 'Table added: 30 samples × 10 genes with survival time, event and stage; age and sex empty.',
-  },
-  {
-    release: 'OncoSync Bundled 26Q1 r2',
-    date: '2026-03-24',
-    commit: '30ac9b1, 5cb769e',
-    summary:
-      'APOC1 expression row replaced (commit titled "Adjust KM curve interpretation") and age/sex values filled in. No source is recorded for either change. ' +
-      'Before the change APOC1 showed no association with survival order (higher APOC1 died sooner in 175 of 376 comparable pairs, concordance ≈ 0.47); after it, 372 of 376 (≈ 0.99).',
-  },
-];
+export const GSE62452_CHANGELOG: DataChange[] = [{
+  release: DATASETS.gse62452.release, date: DATASETS.gse62452.date,
+  commit: 'scripts/geo.py',
+  summary: 'Replaced the undocumented P-series table with the GEO matrix and GPL6244 annotation. Retired the unsourced demographics.',
+}];
 
 /** One-line provenance string, e.g. for figure footers and CSV headers. */
 export const provenanceLine = (key: DatasetKey, extra?: string) => {

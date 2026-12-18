@@ -1,3 +1,4 @@
+import { geoSummary as geo, isGeo } from '@/data/gse62452';
 import {
   BarChart3, FlaskConical, Shield, Syringe, ArrowRight, TestTubes, Microscope, Dna,
   CheckCircle2, BookOpenText, Target, ChevronDown, type LucideIcon,
@@ -50,11 +51,10 @@ const Overview = ({ expr, clin, batches, logs, immuneData, setTab }: OverviewPro
               Is APOC1 expression in pancreatic ductal adenocarcinoma associated with survival, and is it worth exploring as a target for a Qβ virus-like particle vaccine?
             </h2>
             <p className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 px-3 py-1.5 text-[13px] text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-              <strong>Current stage:</strong> research prototype, exploratory analysis on illustrative data.
+              <strong>Current stage:</strong> research prototype, exploratory analysis of expression and survival.
             </p>
             <p className="mt-3 text-[14px] text-muted-foreground leading-relaxed max-w-prose">
-              The vaccine is a concept. Nothing in this workspace measures a vaccine effect, and no one has received it. Survival analyses use an illustrative table whose
-              origin is not yet verified, so results are for learning and hypothesis generation only.
+              This observational analysis cannot establish a vaccine effect. Simulation results are hypothetical.
             </p>
           </div>
         </section>
@@ -71,14 +71,14 @@ const Overview = ({ expr, clin, batches, logs, immuneData, setTab }: OverviewPro
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <article className="vax-card-compact space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[14px] font-semibold">Illustrative dataset</h3>
-              <DataBadge kind="geo" />
+              <h3 className="text-[14px] font-semibold">Expression dataset</h3>
+              <DataBadge kind={isGeo(expr,clin) ? 'geo' : 'user'} />
             </div>
             <p className="text-[13px] text-muted-foreground leading-relaxed">
-              A small table labelled GSE62452: {expr?.genes?.length ?? 0} genes across {expr?.samples?.length ?? 0} tumour samples, {withSurvival} with a survival time.
-              Its derivation from the public GEO series is undocumented and its APOC1 values were changed on 2026-03-24.
+              {expr?.genes.length} genes across {expr?.samples.length} arrays. {withSurvival} survival records.
+              {isGeo(expr,clin) && <> {geo.tumors} tumours and {geo.adjacent} adjacent tissues. <a className="underline" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE62452">NCBI GEO GSE62452</a></>}
             </p>
-            <ProvenanceLabel dataset="gse62452" />
+            <ProvenanceLabel dataset={isGeo(expr,clin) ? 'gse62452' : 'user'} />
           </article>
           <article className="vax-card-compact space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">

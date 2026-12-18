@@ -1,3 +1,4 @@
+import { geoSummary as geo } from '@/data/gse62452';
 import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -16,9 +17,8 @@ const serif = { fontFamily: "'IBM Plex Serif', Georgia, serif" };
 const exampleHref = `/?${new URLSearchParams({ tab: '3', ...kmToParams(DEFAULT_KM_CONFIG) }).toString()}`;
 
 const limitations = [
-  `The survival table (${DATASETS.gse62452.release}) is illustrative. It is labelled GSE62452 but its derivation from the public GEO series is not documented.`,
-  'Its APOC1 values were replaced on 2026-03-24 without a recorded source. The earlier values showed no survival association, so this result cannot be treated as a finding until the table is regenerated from GEO.',
-  'Only 28 patients have a survival time and every one of them is an observed death, so there is no censoring and very little statistical power.',
+  `Source: ${DATASETS.gse62452.name}. Of ${geo.tumors} tumours, ${geo.eligible} have complete follow-up (${geo.events} events and ${geo.censored} censored).`,
+  'Adjacent tissue does not contribute to survival estimates. This observational cohort cannot measure vaccine efficacy.',
   'The median split is one exploratory cutpoint. Other cutpoints change the result and p-values are not adjusted for cutpoint selection.',
   'The Qβ VLP vaccine is a concept. Nothing here measures a vaccine effect; the simulation only shows the consequences of assumptions you set.',
 ];
@@ -93,7 +93,7 @@ const Landing = () => (
               Is APOC1 expression in pancreatic cancer associated with survival, and is it worth exploring as a target for a Qβ virus-like particle vaccine?
             </h1>
             <p className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-[14px] text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-              <strong>Current stage:</strong> research prototype, exploratory analysis on illustrative data.
+              <strong>Current stage:</strong> research prototype, exploratory analysis of public tumour data.
             </p>
             <div className="mt-7 flex flex-col sm:flex-row gap-3">
               <a href="#study-brief" className="vax-btn-primary min-h-[48px] px-6 text-[15px]">
@@ -127,7 +127,7 @@ const Landing = () => (
           <div className="mt-10 space-y-12">
             <Step n={1} id="brief-question" title="Question" icon={ClipboardList}>
               <p>
-                This project asks whether, in a pancreatic ductal adenocarcinoma expression table, higher APOC1 goes with shorter overall survival, as a first screen before considering it as a vaccine target. The vaccine itself
+                This project asks whether, in a public pancreatic ductal adenocarcinoma cohort (NCBI GEO GSE62452), higher APOC1 goes with shorter overall survival, as a first screen before considering it as a vaccine target. The vaccine itself
                 (APOC1 epitopes displayed on Qβ virus-like particles) has not been made or tested.
               </p>
             </Step>
@@ -135,8 +135,8 @@ const Landing = () => (
             <Step n={2} id="brief-result" title="One result" icon={BarChart3}>
               <LandingKMResult />
               <p className="text-[14px]">
-                This is the figure above, produced with the documented default settings. Because of the limitations below, treat it as a demonstration of the
-                analysis, not as evidence about APOC1.{' '}
+                This is the figure above, produced with the documented default settings from the public GEO data. It is a single exploratory analysis,
+                not evidence for or against APOC1 as a vaccine target.{' '}
                 <Link to={exampleHref} className="font-medium text-primary underline underline-offset-2">Open it in the workspace</Link> to change the cutoff and see the Cox model.
               </p>
             </Step>

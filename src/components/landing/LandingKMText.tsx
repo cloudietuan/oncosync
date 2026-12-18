@@ -28,8 +28,14 @@ export const LandingKMResult = () => {
   if (!r) return null;
   return (
     <p className="text-[15px] leading-relaxed">
-      In this {r.n}-patient table, patients with high {r.gene} had a median overall survival of {fmtDays(r.medianHigh)} versus {fmtDays(r.medianLow)} for
-      low {r.gene} (log-rank χ² = {r.logRank.chi2.toFixed(1)}, {formatPInline(r.logRank.p)}).
+      In {r.n} GEO tumours with complete follow-up, patients with high {r.gene} had a median overall survival of {fmtDays(r.medianHigh)} versus {fmtDays(r.medianLow)} for
+      low {r.gene} (log-rank χ² = {r.logRank.chi2.toFixed(1)}, {formatPInline(r.logRank.p)}; hazard ratio high vs low {r.hrGroup.toFixed(2)}, 95% CI{' '}
+      {r.hrGroupCI[0].toFixed(2)} to {r.hrGroupCI[1].toFixed(2)}).{' '}
+      {r.logRank.p >= 0.05
+        ? `This difference is not statistically significant, so this cohort does not show that ${r.gene} expression is associated with survival.`
+        : 'The difference is nominally significant at this one exploratory cutpoint.'}
+      {(r.hrGroup > 1) !== ((r.medianHigh ?? Infinity) < (r.medianLow ?? Infinity)) &&
+        ' The hazard ratio and the medians point in opposite directions because the curves cross.'}
     </p>
   );
 };

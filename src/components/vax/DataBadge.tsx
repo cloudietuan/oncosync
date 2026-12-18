@@ -7,10 +7,10 @@ export const KIND_TO_DATASET: Record<DataKind, DatasetKey> = { geo: 'gse62452', 
 
 const config: Record<DataKind, { label: string; className: string; Icon: typeof Database; title: string }> = {
   geo: {
-    label: 'GSE62452 subset (unverified)',
+    label: 'NCBI GEO GSE62452',
     className: 'vax-badge-blue',
     Icon: Database,
-    title: 'Bundled 30-sample table labelled GSE62452 (NCBI GEO). Its derivation from the public series is undocumented; see Methods & Sources.',
+    title: 'Public expression and follow-up from NCBI GEO GSE62452. See Methods & Sources.',
   },
   simulated: {
     label: 'Simulated demo data',

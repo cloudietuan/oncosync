@@ -1,3 +1,4 @@
+import { isGeo } from '@/data/gse62452';
 import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -151,13 +152,13 @@ const Index = () => {
                 <p className="text-[13px] text-muted-foreground mt-1">{meta.desc}</p>
                 {meta.data && (
                   <div className="mt-2 flex flex-wrap gap-1.5">
-                    {meta.data.map(k => <DataBadge key={k} kind={k} />)}
+                    {meta.data.map(k => <DataBadge key={k} kind={k==='geo' && !isGeo(expr,clin) ? 'user' : k} />)}
                     <button type="button" onClick={() => setTab(METHODS_TAB)} className="text-[12px] text-primary underline underline-offset-2 min-h-[24px] px-1">
                       About this data
                     </button>
                   </div>
                 )}
-                {meta.data && <ProvenanceLabel dataset={meta.data.map(k => KIND_TO_DATASET[k])} className="mt-1.5" />}
+                {meta.data && <ProvenanceLabel dataset={meta.data.map(k => k==='geo' && !isGeo(expr,clin) ? 'user' : KIND_TO_DATASET[k])} className="mt-1.5" />}
               </div>
               <div className="sm:w-72 shrink-0">
                 <SessionManager

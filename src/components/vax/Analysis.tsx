@@ -1,3 +1,4 @@
+import { geoSummary as geo, isGeo } from '@/data/gse62452';
 import { useState, useMemo, useDeferredValue, useId, useEffect } from 'react';
 import {
   Scatter, XAxis, YAxis, CartesianGrid, Tooltip, Legend, BarChart, Bar,
@@ -40,7 +41,7 @@ const fmtDays = (d: number | null) => (d == null ? 'Not reached' : `${Math.round
 const fmtNum = (v: number | null | undefined, digits = 2) => (v == null || !Number.isFinite(v) ? '—' : v.toFixed(digits));
 
 const stageToOrdinal = (s: string | null) => {
-  if (!s) return null;
+  if (!s || s.startsWith('>')) return null;
   if (s.includes('IV')) return 4;
   if (s.includes('III')) return 3;
   if (s.includes('II')) return 2;
@@ -67,7 +68,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
   const [showCI, setShowCI] = useState(initial.ci);
   const [covariates, setCovariates] = useState({ age: false, sex: false, stage: true });
   const [analysisTab, setAnalysisTab] = useState<TabKey>('km');
-  const [userData, setUserData] = useState(false);
+  const userData = !isGeo(expr,clin);
   // Keep the slider responsive: heavy recomputation uses the deferred value.
   const deferredPercentile = useDeferredValue(percentile);
 
@@ -78,7 +79,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
     const geneNames = data.map(r => r[geneCol]);
     const values = data.map(r => samples.map(g => parseFloat(r[g]) || 0));
     setExpr({ genes: geneNames, samples, values });
-    setUserData(true);
+
   };
 
   const handleClinUpload = (data: Record<string, string>[]) => {
@@ -91,7 +92,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
       stage: r.stage || r.Stage || r.tumor_stage || null,
     }));
     setClin(parsed);
-    setUserData(true);
+
   };
 
   const analysisResults = useMemo(() => {
@@ -175,11 +176,11 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
     <div className="space-y-6">
       <AlertBox
         variant={userData ? 'success' : 'info'}
-        title={userData ? 'Using your uploaded data' : 'Bundled GSE62452-derived subset loaded'}
+        title={userData ? 'Using your uploaded data' : 'NCBI GEO GSE62452 · GPL6244'}
         description={
           userData
             ? 'Analyses below use the files you uploaded in this browser session.'
-            : `${expr?.genes?.length || 0} genes × ${expr?.samples?.length || 0} samples bundled with the app as an illustrative subset associated with GEO GSE62452 (full series: 130 arrays). Provenance of this subset is not documented in the repository; see Methods & Sources before citing any number.`
+            : `${geo.genes} genes × ${geo.samples} arrays from NCBI GEO GSE62452. Correlations include all tissues. Survival and group comparisons use ${geo.eligible} of ${geo.tumors} tumours. ${geo.missing} lack follow-up. Age and sex are unavailable.`
         }
       />
 
@@ -222,7 +223,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
                 Custom cutoff percentile
               </label>
               <output htmlFor={`${uid}-pct`} className="text-[13px] font-semibold tabular-nums text-foreground">
-                {splitMethod === 'percentile' ? `${percentile}th` : splitMethod} {r ? `· ${targetGene} ≥ ${r.threshold.toFixed(2)}` : ''}
+                {splitMethod === 'percentile' ? `${percentile}th` : splitMethod} {r ? `· ${targetGene} ≥ ${r.threshold.toFixed(5)}` : ''}
               </output>
             </div>
             <input
@@ -254,7 +255,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
             <div className="flex flex-wrap gap-2">
               {(['age', 'sex', 'stage'] as const).map(c => (
                 <label key={c} className="flex min-h-[44px] items-center gap-2 rounded-lg bg-background/60 px-3 text-[13px] text-foreground cursor-pointer">
-                  <input type="checkbox" checked={covariates[c]} onChange={e => setCovariates({ ...covariates, [c]: e.target.checked })} className="w-4 h-4 accent-[hsl(var(--primary))]" />
+                  <input type="checkbox" disabled={!clin?.some(row => row[c] != null)} checked={covariates[c]} onChange={e => setCovariates({ ...covariates, [c]: e.target.checked })} className="w-4 h-4 accent-[hsl(var(--primary))]" />
                   {c.charAt(0).toUpperCase() + c.slice(1)}
                 </label>
               ))}
@@ -278,8 +279,8 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
           <ProvenanceLabel dataset={provenance} className="-mt-3" />
 
           <StaggerGrid className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <StaggerItem><StatCard label="High expression" value={r.highN} sub={`${targetGene} ≥ ${r.threshold.toFixed(2)}`} /></StaggerItem>
-            <StaggerItem><StatCard label="Low expression" value={r.lowN} sub={`${targetGene} < ${r.threshold.toFixed(2)}`} /></StaggerItem>
+            <StaggerItem><StatCard label="High expression" value={r.highN} sub={`${targetGene} ≥ ${r.threshold.toFixed(5)}`} /></StaggerItem>
+            <StaggerItem><StatCard label="Low expression" value={r.lowN} sub={`${targetGene} < ${r.threshold.toFixed(5)}`} /></StaggerItem>
             <StaggerItem><StatCard label="Median OS (high)" value={fmtDays(r.medianHigh)} tooltip={{ term: 'Median overall survival', definition: 'Earliest time at which the Kaplan-Meier estimate falls to 50% or below. "Not reached" means it never does in follow-up.' }} /></StaggerItem>
             <StaggerItem><StatCard label="Median OS (low)" value={fmtDays(r.medianLow)} /></StaggerItem>
           </StaggerGrid>
@@ -345,10 +346,10 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
                   Cox proportional hazards — univariate
                   <InfoTooltip term="Cox regression" definition="Models the hazard of death as a function of expression. HR > 1 means higher expression is associated with higher risk. HR here is per one standard deviation of expression." />
                 </h3>
-                <p className="text-[12px] text-muted-foreground mb-3">Continuous {targetGene} expression, HR per 1 SD increase. Breslow ties, Wald 95% CI and p-value. n = {r.cox.n}, events = {r.cox.events}.</p>
+                <p className="text-[12px] text-muted-foreground mb-3">Continuous {targetGene} expression, First row per SD, second row high versus low. Breslow ties, Wald 95% CI and p-value. n = {r.cox.n}, events = {r.cox.events}.</p>
                 <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Cox regression results, scrollable">
                   <table className="tabular-nums">
-                    <thead><tr><th scope="col">Variable</th><th scope="col">HR (per SD)</th><th scope="col">95% CI</th><th scope="col">p-value</th><th scope="col" className="min-w-[160px]">Direction</th></tr></thead>
+                    <thead><tr><th scope="col">Variable</th><th scope="col">HR</th><th scope="col">95% CI</th><th scope="col">p-value</th><th scope="col" className="min-w-[160px]">Direction</th></tr></thead>
                     <tbody>
                       <tr>
                         <td className="font-medium">{targetGene}</td>
@@ -362,7 +363,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
                         <td>{r.groupConverged ? fmtNum(r.hrGroup, 3) : 'n.e.'}</td>
                         <td className="whitespace-nowrap">{r.groupConverged ? `${fmtNum(r.hrGroupCI[0])} – ${fmtNum(r.hrGroupCI[1])}` : 'n.e.'}</td>
                         <td>{r.groupConverged ? fmtP(r.hrGroupP) : 'n.e.'}</td>
-                        <td className="text-muted-foreground">Dichotomised at {r.threshold.toFixed(2)} (Wald p)</td>
+                        <td className="text-muted-foreground">Dichotomised at {r.threshold.toFixed(5)} (Wald p)</td>
                       </tr>
                     </tbody>
                   </table>
@@ -391,7 +392,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
             <FadeSection>
               <ChartFigure
                 provenance={provenance}
-                title={<>Differential expression, high vs low {targetGene} <InfoTooltip term="Volcano plot" definition="Each point is a gene: x is the difference in mean log2 expression (high minus low group), y is −log10 of a Welch t-test p-value. With only 10 genes this is illustrative, and the target gene differs by construction." /></>}
+                title={<>Differential expression, high vs low {targetGene} <InfoTooltip term="Volcano plot" definition="Each point is a gene: x is the difference in mean log2 expression (high minus low group), y is −log10 of a Welch t-test p-value. The target gene differs by construction." /></>}
                 summary={(() => {
                   const sig = r.volcanoData.filter(d => d.sig !== 'ns' && !d.isTarget);
                   return `${r.volcanoData.length} genes compared with Welch t-tests between high (n=${r.highN}) and low (n=${r.lowN}) ${targetGene} groups. ` +
@@ -455,14 +456,14 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
                   summary={`Top correlates of ${targetGene} across ${expr?.samples.length} samples: ${r.correlations.slice(0, 3).map(c => `${c.gene} r = ${c.r.toFixed(2)}`).join('; ')}.`}
                 >
                   <ResponsiveContainer width="100%" height={320}>
-                    <BarChart data={r.correlations.slice(0, 8)} margin={{ top: 5, right: 10, bottom: 50, left: 0 }}>
+                    <BarChart data={r.correlations} margin={{ top: 5, right: 10, bottom: 50, left: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
                       <XAxis dataKey="gene" stroke={AXIS} tick={{ fontSize: 11, fill: AXIS }} angle={-40} textAnchor="end" height={60} interval={0} />
                       <YAxis domain={[-1, 1]} width={40} tick={{ fontSize: 11, fill: AXIS }} stroke={AXIS} />
                       <Tooltip formatter={(value: number) => [value.toFixed(3), 'Pearson r']} />
                       <ReferenceLine y={0} stroke={AXIS} />
                       <Bar dataKey="r" name="Pearson r">
-                        {r.correlations.slice(0, 8).map((entry, index) => (
+                        {r.correlations.map((entry, index) => (
                           <Cell key={index} fill={entry.r > 0 ? LOW_COLOR : HIGH_COLOR} />
                         ))}
                       </Bar>
@@ -473,19 +474,19 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
                   <h3 className="font-semibold text-sm mb-3">Correlation table</h3>
                   <div className="max-h-80 overflow-auto" tabIndex={0} role="region" aria-label="Correlation table, scrollable">
                     <table className="tabular-nums">
-                      <thead><tr><th scope="col">Gene</th><th scope="col">r</th><th scope="col">p</th></tr></thead>
+                      <thead><tr><th scope="col">Gene</th><th scope="col">r</th>{userData && <th scope="col">p</th>}</tr></thead>
                       <tbody>
                         {r.correlations.map(c => (
                           <tr key={c.gene}>
                             <td className="font-medium">{c.gene}</td>
                             <td>{c.r.toFixed(3)}</td>
-                            <td>{fmtP(c.p)}</td>
+                            {userData && <td>{fmtP(c.p)}</td>}
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
-                  <p className="mt-3 text-[12px] text-muted-foreground">Two-sided t-test on r, df = n − 2. Not adjusted for multiple comparisons.</p>
+                  <p className="mt-3 text-[12px] text-muted-foreground"> {userData ? 'Two-sided t-test on r, df = n − 2. No multiple comparison adjustment.' : 'Descriptive only. Paired tissues are not independent, so no correlation p-values are shown.'}</p>
                   <ProvenanceLabel dataset={provenance} className="mt-2" />
                 </div>
               </div>

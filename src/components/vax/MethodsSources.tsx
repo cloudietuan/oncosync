@@ -1,3 +1,4 @@
+import { geoSummary as geo } from '@/data/gse62452';
 import { useId, type ReactNode } from 'react';
 import { ExternalLink, ShieldAlert } from 'lucide-react';
 import DataBadge, { type DataKind } from './DataBadge';
@@ -29,8 +30,8 @@ const datasets: { name: string; kind: DataKind; what: string; n: string; where: 
   {
     name: 'Expression + survival (bundled)',
     kind: 'geo',
-    what: '10 immune / lipid genes (APOC1, CD8A, PDCD1, CD274, PRF1, GZMA, CTLA4, CXCL9, IL10, TGFB1) with overall survival, age, sex and stage.',
-    n: '30 samples; 28 with a survival time (all 28 are deaths)',
+    what: 'RMA expression, tumour stage and overall survival where recorded.',
+    n: `${geo.genes} genes × ${geo.samples} arrays · ${geo.eligible} survival records (${geo.events} deaths, ${geo.censored} censored)`,
     where: 'Dashboard, Expression Analysis, VLP Simulation, Validation benchmark',
   },
   {
@@ -224,7 +225,7 @@ const MethodsSources = () => {
             </tbody>
           </table>
         </div>
-        <h3 className="text-[14px] font-semibold pt-2">Change log: GSE62452-labelled table</h3>
+        <h3 className="text-[14px] font-semibold pt-2">Change log: GSE62452 panel</h3>
         <ol className="space-y-2 text-[13px]">
           {GSE62452_CHANGELOG.map(c => (
             <li key={c.release} className="rounded-lg bg-background/60 p-3">
@@ -235,26 +236,11 @@ const MethodsSources = () => {
         </ol>
       </Section>
 
-      <Section id={ids.geo} title="About GSE62452 and the bundled subset">
-        <p>
-          <strong>The public dataset.</strong> GSE62452 is a public NCBI GEO series of Affymetrix Human Gene 1.0 ST arrays (platform GPL6244) from pancreatic ductal adenocarcinoma patients:
-          130 samples, 69 tumours and 61 adjacent non-tumour tissues. According to the GEO record, samples previously deposited as GSE28735 were merged with new arrays and batch-corrected (Partek) before submission.
-          It accompanies Yang et al., <em>Cancer Research</em> 2016 (PMID 27197190).
-        </p>
-        <p>
-          <strong>What the app ships.</strong> The app bundles a small table labelled GSE62452: 30 samples × 10 genes with survival, age, sex and stage. How it was derived is not documented in the repository, and several features mean it should not be treated as real GSE62452 measurements until it is regenerated from the GEO series matrix:
-        </p>
-        <ul className="list-disc pl-5 space-y-1 text-[13px]">
-          <li>Sample IDs are P001–P059 (odd numbers), not GEO GSM accessions, so individual rows cannot be traced to arrays.</li>
-          <li>CD8A and PRF1 are nearly identical (25 of 30 values within 0.02; r = 0.95), which is unusual for two distinct probesets.</li>
-          <li>APOC1 orders the survival times almost perfectly: in 372 of 376 comparable patient pairs, the patient with higher APOC1 died sooner (concordance ≈ 0.99). Single-gene prognostic markers in real tumour cohorts rarely come close to this. As a result, Cox models for APOC1 have no finite maximum-likelihood estimate.</li>
-          <li>All 28 patients with a survival time have an observed death (no censoring), and 2 have no follow-up time at all.</li>
-          <li>The APOC1 values were replaced on 2026-03-24 (see the change log above). The earlier values showed no association with survival; the near-perfect ordering appeared only after the change, and no source is recorded for either version.</li>
-        </ul>
-        <p className="text-[13px] text-muted-foreground">
-          The previous version of the app hid the third point by capping the Cox coefficient, which produced plausible-looking but meaningless hazard ratios. The analyses are correct for whatever data are loaded; the conclusions are only as good as the data.
-          To analyse real data, upload expression and clinical CSVs in Expression Analysis.
-        </p>
+      <Section id={ids.geo} title="GSE62452 tissue and follow-up">
+        <p><a className="underline" href={DATASETS.gse62452.source}>NCBI GEO GSE62452</a> contains {geo.samples} pancreatic tissue arrays, including {geo.tumors} tumours and {geo.adjacent} adjacent non-tumour tissues. These are samples, not independent patients.</p>
+        <p>We matched each of the {geo.genes} panel genes to a unique exact symbol in <a className="underline" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL6244">GPL6244</a>. Correlations pool all arrays, including paired tissues. Treat them as descriptive. The <a className="underline" href="https://ftp.ncbi.nlm.nih.gov/geo/series/GSE62nnn/GSE62452/matrix/GSE62452_series_matrix.txt.gz">series matrix</a> supplies the RMA expression values without further normalization.</p>
+        <p>Survival and high versus low comparisons use {geo.eligible} tumours with time and status on the same GSM record. Status 1 is interpreted as death and 0 as censored. Months are converted to days using 365.25 / 12 and rounded. Age and sex are unavailable.</p>
+        <p>{geo.missing} tumour arrays lack complete outcomes. For E138 the outcome is on adjacent array GSM1527154. We did not transfer it to tumour GSM1527153.</p>
       </Section>
 
       <Section id={ids.stats} title="Statistical methods, assumptions and limitations">
@@ -277,7 +263,7 @@ const MethodsSources = () => {
           ))}
         </div>
         <p className="text-[13px]">
-          <strong>Sample size.</strong> With fewer than 30 patients, every estimate in this app has wide uncertainty. A non-significant result is not evidence of no effect, and a significant one in a cohort this small is fragile.
+          <strong>Sample size.</strong> Estimates from a single retrospective cohort are uncertain. Explore confidence intervals and avoid causal conclusions.
         </p>
       </Section>
 

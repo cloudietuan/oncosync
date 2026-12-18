@@ -33,7 +33,7 @@ interface KMFigureProps {
 /** Kaplan-Meier figure: step curves, 95% CI bands, censor marks, legend, stats and number-at-risk table. */
 const KMFigure = ({ data: r, showCI, title, provenance, actions, height = 380, hideRiskTable = false }: KMFigureProps) => {
   const summary =
-    `Kaplan-Meier overall survival for ${r.n} patients split at ${r.gene} = ${r.threshold.toFixed(2)}. ` +
+    `Kaplan-Meier overall survival for ${r.n} patients split at ${r.gene} = ${r.threshold.toFixed(5)}. ` +
     `High group (n=${r.highN}) median ${fmtDays(r.medianHigh)}; low group (n=${r.lowN}) median ${fmtDays(r.medianLow)}. ` +
     `Log-rank chi-square ${r.logRank.chi2.toFixed(2)}, ${formatPInline(r.logRank.p)}. ` +
     `${r.events} deaths, ${r.censored} censored${r.excluded ? `, ${r.excluded} excluded for missing follow-up` : ''}.`;

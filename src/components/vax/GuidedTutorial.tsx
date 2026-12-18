@@ -76,7 +76,7 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     title: 'Multivariate Analysis & Covariates',
     description: 'Control for confounding factors like age, sex, and tumor stage.',
     detail:
-      'Enable the checkboxes for Age, Sex, and Stage under "Covariates" to unlock the Multivariate tab. This runs a multivariate Cox regression — it tests whether the gene effect is independent of other clinical factors. If the gene HR remains significant after adjusting for covariates, it strengthens the case that the gene itself drives survival differences.',
+      'Select Stage for GEO, or available covariates for uploaded data under "Covariates" to unlock the Multivariate tab. This runs a multivariate Cox regression — it tests whether the gene effect is independent of other clinical factors. If the gene HR remains significant after adjusting for covariates, it strengthens the case that the gene itself drives survival differences.',
   },
   {
     tab: 3,
@@ -166,7 +166,7 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     title: 'Validation — ROC Curves',
     description: 'Evaluate model discrimination with ROC analysis.',
     detail:
-      'Upload a CSV with patient data or use the GSE62452 Benchmark tab. The ROC (Receiver Operating Characteristic) curve plots sensitivity vs. specificity at every threshold. AUC (Area Under the Curve) tells you overall discriminative ability — 1.0 is perfect, 0.5 is random. The confusion matrix shows true/false positives and negatives at your chosen threshold.',
+      'Upload a CSV with patient data or use the Survival benchmark tab. The ROC (Receiver Operating Characteristic) curve plots sensitivity vs. specificity at every threshold. AUC (Area Under the Curve) tells you overall discriminative ability — 1.0 is perfect, 0.5 is random. The confusion matrix shows true/false positives and negatives at your chosen threshold.',
   },
   {
     tab: 9,

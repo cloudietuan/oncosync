@@ -1,3 +1,4 @@
+import { isGeo } from '@/data/gse62452';
 import { useMemo, useState } from 'react';
 import { FileText, FileJson, Sheet, Calculator, Loader2 } from 'lucide-react';
 import {
@@ -89,7 +90,7 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
     doc.setTextColor(24, 24, 27); doc.setFontSize(12); doc.text('1. Project Summary', 20, y); y += 8;
     // jsPDF's built-in fonts are Latin-1 only, so avoid Greek letters and typographic dashes.
     doc.setFontSize(10); doc.text('Qbeta-APOC1 VLP vaccine concept for pancreatic cancer (hypothetical)', 25, y); y += 6;
-    doc.setFontSize(9); doc.text(`Expression data: ${provenanceLine('gse62452')} (provenance unverified).`, 25, y); y += 5;
+    doc.setFontSize(9); doc.text(`Expression data: ${provenanceLine(isGeo(expr,clin) ? 'gse62452' : 'user')}.`, 25, y); y += 5;
     doc.text(`Batches, safety events, immune markers: ${provenanceLine('simulated')} - SIMULATED, not measurements.`, 25, y); y += 10;
     doc.setFontSize(12); doc.text('2. Data Summary', 20, y); y += 8;
     doc.setFontSize(10);
@@ -147,7 +148,7 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
         date: new Date().toISOString(),
         disclaimer: 'Research prototype. Not for clinical use.',
         provenance: {
-          expression: DATASETS.gse62452,
+          expression: DATASETS[isGeo(expr,clin) ? 'gse62452' : 'user'],
           batches: DATASETS.simulated,
           safetyLogs: DATASETS.simulated,
           immuneData: DATASETS.simulated,

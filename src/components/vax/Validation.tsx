@@ -1,3 +1,4 @@
+import { isGeo } from '@/data/gse62452';
 import { useState, useMemo, useRef, useCallback } from 'react';
 import Papa from 'papaparse';
 import {
@@ -69,7 +70,7 @@ function generateSampleData(): ValidationRow[] {
 
 /* ═══════════ Main Component ═══════════ */
 const Validation = ({ expr, clin }: ValidationProps) => {
-  const [tab, setTab] = useState<'upload' | 'benchmark' | 'calibration'>('upload');
+  const [tab, setTab] = useState<'upload' | 'benchmark' | 'calibration'>('benchmark');
   const [csvData, setCsvData] = useState<ValidationRow[] | null>(null);
   const [csvFileName, setCsvFileName] = useState<string | null>(null);
   const [threshold, setThreshold] = useState(50);
@@ -132,7 +133,7 @@ const Validation = ({ expr, clin }: ValidationProps) => {
     // Match by sample ID (not array position) and skip patients without follow-up,
     // who previously were silently counted as short survivors.
     return clin
-      .filter(c => c.time_to_event_days != null && expr.samples.includes(c.sample_id))
+      .filter(c => c.time_to_event_days != null && (c.event === 1 || c.time_to_event_days > 500) && expr.samples.includes(c.sample_id))
       .map((c) => {
       const i = expr.samples.indexOf(c.sample_id);
       const cd8Expr = expr.values[cd8Idx]?.[i] || 0;
@@ -147,8 +148,8 @@ const Validation = ({ expr, clin }: ValidationProps) => {
 
       const tp: Timepoint = { ...emptyTP(), elispotIfng: elispotProxy.toFixed(1), cd8IfngPct: cd8PctProxy.toFixed(2), il2: il2Proxy.toFixed(1), crp: crpProxy.toFixed(1) };
       const result = computeScore(tp, null);
-      const medianDays = 500;
-      const outcome = c.time_to_event_days != null && c.time_to_event_days > medianDays ? 1 : 0;
+      const horizonDays = 500;
+      const outcome = c.time_to_event_days != null && c.time_to_event_days > horizonDays ? 1 : 0;
       return { proxyScore: result.proxyScore, outcome, label: c.sample_id };
     });
   }, [expr, clin]);
@@ -156,18 +157,19 @@ const Validation = ({ expr, clin }: ValidationProps) => {
   const activeData = tab === 'upload' ? csvData : benchmarkData;
   // Provenance of whatever is plotted: the bundled sample set is simulated, uploads are the user's.
   const csvDataset: DatasetKey = csvFileName === 'sample_validation.csv' ? 'simulated' : 'user';
-  const validationDataset: DatasetKey = tab === 'benchmark' || (tab === 'calibration' && !csvData) ? 'gse62452' : csvDataset;
+  const cohortSource = isGeo(expr,clin) ? 'gse62452' : 'user';
+  const validationDataset: DatasetKey = tab === 'benchmark' || (tab === 'calibration' && !csvData) ? cohortSource : csvDataset;
   const roc = useMemo(() => activeData ? computeROC(activeData) : null, [activeData]);
   const confusion = useMemo<ConfusionMetrics | null>(() => activeData ? computeConfusionAtThreshold(activeData, threshold) : null, [activeData, threshold]);
 
   // For calibration tab, use whichever data is available
   const calData = csvData || benchmarkData;
-  const calResults = useMemo(() => calData ? computeCalibration(calData) : null, [calData]);
+  const calResults = useMemo(() => calData ? computeCalibration(calData).filter(row => row.count > 0) : null, [calData]);
   const calROC = useMemo(() => calData ? computeROC(calData) : null, [calData]);
 
   const tabItems = [
     { key: 'upload' as const, label: 'CSV Upload', icon: FolderOpen },
-    { key: 'benchmark' as const, label: 'GSE62452 Benchmark', icon: Database },
+    { key: 'benchmark' as const, label: 'Survival benchmark', icon: Database },
     { key: 'calibration' as const, label: 'Calibration', icon: Ruler },
   ];
 
@@ -218,9 +220,9 @@ const Validation = ({ expr, clin }: ValidationProps) => {
       {tab === 'benchmark' && (
         <div className="space-y-4">
           <div className="vax-card">
-            <h3 className="font-semibold text-sm mb-2">GSE62452 Survival Correlation</h3>
+            <h3 className="font-semibold text-sm mb-2">Survival beyond 500 days</h3>
             <p className="text-[11px] text-muted-foreground mb-3">
-              Maps gene expression (CD8A, PRF1, GZMA, PDCD1) to proxy-compatible inputs with fixed heuristic linear transforms, then checks whether high proxy scores discriminate patients surviving {'>'} 500 days. This is an exploratory sanity check on illustrative data, not a validation of the proxy: mRNA levels are not ELISpot or flow-cytometry measurements.
+              Exploratory scores use expression of CD8A, PRF1, GZMA and PDCD1 as proxies. People censored at or before day 500 have unknown outcomes and are excluded. No treatment response was measured.
             </p>
             {!benchmarkData ? (
               <div className="text-center text-muted-foreground py-8 text-sm">Expression + clinical data required. Data loads automatically.</div>
@@ -235,7 +237,7 @@ const Validation = ({ expr, clin }: ValidationProps) => {
           </div>
 
           {benchmarkData && benchmarkData.length > 0 && roc && confusion && (
-            <ROCPanel validationDataset="gse62452" data={benchmarkData} roc={roc} confusion={confusion} threshold={threshold} setThreshold={setThreshold} />
+            <ROCPanel validationDataset={cohortSource} data={benchmarkData} roc={roc} confusion={confusion} threshold={threshold} setThreshold={setThreshold} />
           )}
 
           {benchmarkData && clin && (
@@ -275,10 +277,9 @@ const Validation = ({ expr, clin }: ValidationProps) => {
           <div className="vax-card">
             <h3 className="font-semibold text-sm mb-2">Calibration Analysis</h3>
             <p className="text-[11px] text-muted-foreground mb-3">
-              Compares predicted proxy tier against actual response rate. A well-calibrated model shows increasing response rates across Low → Moderate → High tiers.
-            </p>
+              {csvData ? "Positive outcomes in the selected CSV by score tier." : "Survival beyond 500 days by score tier. Excludes early censoring. These scores are not probabilities or treatment responses."}</p>
             {!calData && (
-              <div className="text-center text-muted-foreground py-8 text-sm">Upload a CSV or switch to GSE62452 Benchmark tab first.</div>
+              <div className="text-center text-muted-foreground py-8 text-sm">Upload a CSV or switch to Survival benchmark tab first.</div>
             )}
           </div>
 
@@ -286,19 +287,19 @@ const Validation = ({ expr, clin }: ValidationProps) => {
             <>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="vax-card">
-                  <h3 className="font-semibold text-[13px] mb-3">Predicted Tier vs Actual Response Rate</h3>
+                  <h3 className="font-semibold text-[13px] mb-3">Predicted Tier vs Observed Outcome Rate</h3>
                   <ResponsiveContainer width="100%" height={260}>
                     <BarChart data={calResults} margin={{ top: 5, right: 20, bottom: 20, left: 10 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(220,12%,86%)" />
                       <XAxis dataKey="tier" tick={{ fontSize: 10 }} />
-                      <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} label={{ value: '% Response', angle: -90, position: 'insideLeft', fontSize: 11 }} />
+                      <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} label={{ value: '% positive', angle: -90, position: 'insideLeft', fontSize: 11 }} />
                       <Tooltip content={({ active, payload }) => {
                         if (!active || !payload?.length) return null;
                         const d = payload[0].payload;
                         return (
                           <div className="bg-card border border-border rounded-lg p-2.5 text-[11px] shadow-lg">
                             <div className="font-semibold">{d.tier}</div>
-                            <div>Actual response: {d.actual.toFixed(1)}%</div>
+                            <div>Positive outcome: {d.actual.toFixed(1)}%</div>
                             <div>Mean score: {d.predicted.toFixed(1)}</div>
                             <div>n = {d.count}</div>
                           </div>
@@ -318,47 +319,30 @@ const Validation = ({ expr, clin }: ValidationProps) => {
                   <h3 className="font-semibold text-[13px] mb-3">Tier Breakdown</h3>
                   <table>
                     <thead>
-                      <tr><th>Tier</th><th className="text-center">n</th><th className="text-center">Mean Score</th><th className="text-center">Actual Response %</th><th className="text-center">Status</th></tr>
+                      <tr><th>Tier</th><th className="text-center">n</th><th className="text-center">Mean score</th><th className="text-center">Outcome %</th></tr>
                     </thead>
                     <tbody>
                       {calResults.map((c, i) => {
-                        const expected = i === 0 ? [0, 30] : i === 1 ? [30, 65] : [65, 100];
-                        const inRange = c.actual >= expected[0] && c.actual <= expected[1];
                         return (
                           <tr key={c.tier}>
                             <td className="text-[12px] font-medium">{c.tier}</td>
                             <td className="text-center text-[12px]">{c.count}</td>
                             <td className="text-center text-[12px]">{c.predicted.toFixed(1)}</td>
                             <td className="text-center text-[12px] font-bold">{c.actual.toFixed(1)}%</td>
-                            <td className="text-center">
-                              <span className={`vax-badge text-[10px] ${inRange ? 'vax-badge-green' : 'vax-badge-amber'}`}>{inRange ? 'Calibrated' : 'Needs tuning'}</span>
-                            </td>
                           </tr>
                         );
                       })}
                     </tbody>
                   </table>
-                  <div className="mt-4 text-[11px] text-muted-foreground space-y-1">
-                    <div><strong>Interpretation:</strong></div>
-                    <div>• Low tier: {'<'}30% response rate</div>
-                    <div>• Moderate tier: 30-65% response rate</div>
-                    <div>• High tier: {'>'}65% response rate</div>
-                    <div>• "Needs tuning" → thresholds (40/70) may need adjustment</div>
-                  </div>
                 </div>
               </div>
 
               <div className="vax-card">
-                <h3 className="font-semibold text-[13px] mb-3">Reliability Diagram</h3>
-                <p className="text-[11px] text-muted-foreground mb-3">Perfect calibration follows the diagonal.</p>
+                <h3 className="font-semibold text-[13px] mb-3">Observed outcomes by mean score</h3>
                 <ResponsiveContainer width="100%" height={260}>
-                  <AreaChart data={[
-                    { predicted: 0, actual: 0, perfect: 0 },
-                    ...calResults.map(c => ({ predicted: c.predicted, actual: c.actual, perfect: c.predicted })),
-                    { predicted: 100, actual: 100, perfect: 100 },
-                  ]} margin={{ top: 5, right: 20, bottom: 20, left: 10 }}>
+                  <AreaChart data={calResults} margin={{ top: 5, right: 20, bottom: 20, left: 10 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(220,12%,86%)" />
-                    <XAxis dataKey="predicted" tick={{ fontSize: 10 }} label={{ value: 'Predicted (Mean Score)', position: 'insideBottom', offset: -10, fontSize: 11 }} />
+                    <XAxis dataKey="predicted" tick={{ fontSize: 10 }} label={{ value: 'Mean score', position: 'insideBottom', offset: -10, fontSize: 11 }} />
                     <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} label={{ value: 'Actual %', angle: -90, position: 'insideLeft', fontSize: 11 }} />
                     <Area type="monotone" dataKey="actual" stroke="hsl(221,83%,53%)" fill="hsl(221,83%,53%)" fillOpacity={0.15} dot={{ r: 4, fill: 'hsl(221,83%,53%)' }} />
                   </AreaChart>
@@ -371,8 +355,8 @@ const Validation = ({ expr, clin }: ValidationProps) => {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <MetricCard label="AUC-ROC" value={calROC.auc.toFixed(3)} sub={calROC.auc >= 0.7 ? 'Acceptable' : 'Needs improvement'} />
                   <MetricCard label="Total Patients" value={String(calData.length)} />
-                  <MetricCard label="Response Rate" value={`${(calData.filter(r => r.outcome === 1).length / calData.length * 100).toFixed(0)}%`} />
-                  <MetricCard label="Data Source" value={csvData ? 'CSV Upload' : 'GSE62452'} />
+                  <MetricCard label="Positive outcome" value={`${(calData.filter(r => r.outcome === 1).length / calData.length * 100).toFixed(0)}%`} />
+                  <MetricCard label="Data Source" value={csvData ? (csvDataset === 'simulated' ? 'Simulated CSV' : 'CSV Upload') : isGeo(expr,clin) ? 'GSE62452' : 'Uploaded cohort'} />
                 </div>
               </div>
             </>
@@ -466,8 +450,8 @@ const ROCPanel = ({ data, roc, confusion, threshold, setThreshold, validationDat
           <XAxis dataKey="bin" tick={{ fontSize: 10 }} label={{ value: 'Proxy Score', position: 'insideBottom', offset: -10, fontSize: 11 }} />
           <YAxis tick={{ fontSize: 10 }} />
           <Tooltip formatter={(value: number) => [typeof value === 'number' ? value.toFixed(0) : value, undefined]} />
-          <Bar dataKey="responders" fill="hsl(160,84%,39%)" name="Responders" stackId="a" />
-          <Bar dataKey="nonResponders" fill="hsl(0,84%,60%)" name="Non-responders" stackId="a" />
+          <Bar dataKey="responders" fill="hsl(160,84%,39%)" name="Outcome 1" stackId="a" />
+          <Bar dataKey="nonResponders" fill="hsl(0,84%,60%)" name="Outcome 0" stackId="a" />
           <ReferenceLine x={`${threshold}`} stroke="hsl(221,83%,53%)" strokeDasharray="6 3" label={{ value: `T=${threshold}`, position: 'top', fontSize: 10 }} />
         </BarChart>
       </ResponsiveContainer>

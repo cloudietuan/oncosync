@@ -20,10 +20,23 @@ describe('Expression Analysis', () => {
     expect(screen.getByText(/not adjusted for cutpoint selection/)).toBeInTheDocument();
   });
 
-  it('reports non-estimable Cox fits instead of a clamped HR', () => {
-    render(<Analysis expr={expr} setExpr={noop} clin={GSE62452_CLIN} setClin={noop} />);
+  it('flags separation in a deliberately ordered test fixture', () => {
+    window.history.replaceState(null, '', '/?tab=3&gene=APOC1&cut=median');
+    const samples = Array.from({ length: 20 }, (_, i) => 'test-' + i);
+    const ordered = samples.map((sample_id, i) => ({
+      sample_id, time_to_event_days: 20 - i, event: 1, age: null, sex: null, stage: null,
+    }));
+    render(<Analysis expr={{samples, genes: ['APOC1'], values: [samples.map((_, i) => i)]}}
+      setExpr={noop} clin={ordered} setClin={noop} />);
     fireEvent.click(screen.getByRole('tab', { name: 'Cox Regression' }));
     expect(screen.getByText(/Hazard ratio not estimable/)).toBeInTheDocument();
+  });
+
+  it('reproduces the GEO high vs low group hazard ratio', () => {
+    window.history.replaceState(null, '', '/?tab=3&gene=APOC1&cut=median');
+    render(<Analysis expr={expr} setExpr={noop} clin={GSE62452_CLIN} setClin={noop} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Cox Regression' }));
+    expect(screen.getByText('1.453')).toBeInTheDocument();
   });
 });
 
@@ -50,7 +63,7 @@ describe('Landing', () => {
     render(<MemoryRouter><Landing /></MemoryRouter>);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/APOC1/);
-    expect(screen.getByText(/research prototype, exploratory analysis on illustrative data/)).toBeInTheDocument();
+    expect(screen.getByText(/research prototype, exploratory analysis of public tumour data/)).toBeInTheDocument();
     const brief = screen.getAllByRole('link', { name: /Study brief/ });
     expect(brief.some(a => a.getAttribute('href') === '#study-brief')).toBe(true);
     const explore = screen.getByRole('link', { name: /Explore example/ });

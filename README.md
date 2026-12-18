@@ -1,6 +1,6 @@
 # Oncosync Patient Database
 
-open this app
+Expression and survival analyses use the public NCBI GEO series GSE62452. See [GEO.md](GEO.md) for the source, ingestion and checks.
 
 This project was built with [Lovable](https://lovable.dev).
 
