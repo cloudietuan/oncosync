@@ -1,9 +1,9 @@
-import { Database, FlaskConical, Lightbulb, Upload } from 'lucide-react';
+import { Database, FlaskConical, Lightbulb, Upload, UserRound } from 'lucide-react';
 import { DATASETS, type DatasetKey } from '@/data/provenance';
 
-export type DataKind = 'geo' | 'simulated' | 'hypothetical' | 'user';
+export type DataKind = 'geo' | 'simulated' | 'hypothetical' | 'user' | 'fictional';
 
-export const KIND_TO_DATASET: Record<DataKind, DatasetKey> = { geo: 'gse62452', simulated: 'simulated', hypothetical: 'hypothetical', user: 'user' };
+export const KIND_TO_DATASET: Record<DataKind, DatasetKey> = { geo: 'gse62452', simulated: 'simulated', hypothetical: 'hypothetical', user: 'user', fictional: 'fictional' };
 
 const config: Record<DataKind, { label: string; className: string; Icon: typeof Database; title: string }> = {
   geo: {
@@ -23,6 +23,12 @@ const config: Record<DataKind, { label: string; className: string; Icon: typeof 
     className: 'vax-badge-violet',
     Icon: Lightbulb,
     title: 'Outputs depend entirely on assumed parameters. No treatment effect has been measured.',
+  },
+  fictional: {
+    label: 'Fictional sample records',
+    className: 'vax-badge-rose',
+    Icon: UserRound,
+    title: 'Invented people and study records for the walkthrough. Not a real patient, participant or clinician.',
   },
   user: {
     label: 'Your uploaded data',

@@ -12,6 +12,7 @@ import { useAutoInstallPrompt } from "./hooks/useAutoInstallPrompt";
 const Landing = lazy(() => import("./pages/Landing"));
 const Install = lazy(() => import("./pages/Install"));
 const Methods = lazy(() => import("./pages/Methods"));
+const ProductionAccess = lazy(() => import("./pages/ProductionAccess"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -43,6 +44,7 @@ const App = () => (
               <Route path="/app" element={<Index />} />
               <Route path="/methods" element={<Methods />} />
               <Route path="/install" element={<Install />} />
+              <Route path="/access" element={<ProductionAccess />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

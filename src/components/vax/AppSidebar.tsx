@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   LayoutDashboard, TestTubes, Microscope, BarChart3, FlaskConical,
-  Syringe, Shield, FileDown, Dna, CheckCircle2, ChevronDown, Download, BookOpenText, Compass, GraduationCap, Lightbulb
+  Syringe, Shield, FileDown, Dna, CheckCircle2, ChevronDown, Download, BookOpenText, Compass, GraduationCap, Lightbulb, Rocket
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import {
@@ -26,6 +26,7 @@ const navGroups = [
     label: 'Study',
     defaultOpen: true,
     items: [
+      { title: 'Start here', icon: Rocket, tab: 11 },
       { title: 'Dashboard', icon: LayoutDashboard, tab: 0 },
       { title: 'Expression Analysis', icon: BarChart3, tab: 3 },
       { title: 'VLP Simulation', icon: FlaskConical, tab: 4 },

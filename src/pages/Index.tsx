@@ -33,8 +33,19 @@ const Reports = lazy(() => import('@/components/vax/Reports'));
 const TcellProxy = lazy(() => import('@/components/vax/TcellProxy'));
 const Validation = lazy(() => import('@/components/vax/Validation'));
 const MethodsSources = lazy(() => import('@/components/vax/MethodsSources'));
+const StartHere = lazy(() => import('@/components/onboarding/StartHere'));
 
 export const METHODS_TAB = 10;
+export const START_TAB = 11;
+
+/** First visit opens on Start here; returning users go back to the tab they last had open. */
+const firstTab = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem('vax-session') ?? 'null');
+    const t = saved?.current?.tab;
+    return typeof t === 'number' && t in TABS ? t : START_TAB;
+  } catch { return START_TAB; }
+};
 
 const TABS: Record<number, { title: string; desc: string; data?: DataKind[] }> = {
   0: { title: 'Dashboard', desc: 'Qβ–APOC1 VLP vaccine concept: research overview' },
@@ -48,6 +59,7 @@ const TABS: Record<number, { title: string; desc: string; data?: DataKind[] }> =
   8: { title: 'T-Cell Proxy', desc: 'Heuristic T-cell activation score from assay inputs', data: ['user'] },
   9: { title: 'Validation', desc: 'Discrimination and calibration checks for the proxy score', data: ['simulated', 'geo'] },
   10: { title: 'Methods & Sources', desc: 'Data provenance, statistical methods, limitations and references' },
+  11: { title: 'Start here', desc: 'Sample research workspace. Pick your role and finish one task in about a minute.' },
 };
 
 const ModuleFallback = () => (
@@ -59,7 +71,7 @@ const ModuleFallback = () => (
 
 const Index = () => {
   const [appReady, setAppReady] = useState(false);
-  const [tab, setTabState] = useState(0);
+  const [tab, setTabState] = useState(firstTab);
   const [expr, setExpr] = useState<ExpressionData | null>(null);
   const [clin, setClin] = useState<ClinicalRecord[] | null>(null);
   const [batches, setBatches] = useState<Batch[]>(DEMO_BATCHES);
@@ -145,6 +157,10 @@ const Index = () => {
         <AppSidebar tab={tab} setTab={setTab} onHelp={onHelp} />
         <div className="flex-1 flex flex-col min-w-0">
           <VaxHeader onOpenMethods={() => setTab(METHODS_TAB)} />
+          <div role="note" className="px-4 sm:px-6 lg:px-8 py-1.5 text-[12px] text-center bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200 border-b border-amber-200/60 dark:border-amber-800/40">
+            <strong>Research prototype. Not for clinical use.</strong> Do not enter patient data.{' '}
+            <Link to="/access" className="underline underline-offset-2">Production access</Link>
+          </div>
           <main id="main-content" className="flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-8 max-w-[1200px] w-full mx-auto min-w-0">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-6">
               <div className="min-w-0">
@@ -160,14 +176,14 @@ const Index = () => {
                 )}
                 {meta.data && <ProvenanceLabel dataset={meta.data.map(k => k==='geo' && !isGeo(expr,clin) ? 'user' : KIND_TO_DATASET[k])} className="mt-1.5" />}
               </div>
-              <div className="sm:w-72 shrink-0">
+              {tab !== START_TAB && <div className="sm:w-72 shrink-0">
                 <SessionManager
                   sessions={sessions.saved}
                   onSave={handleSave}
                   onLoad={handleLoad}
                   onDelete={deleteSession}
                 />
-              </div>
+              </div>}
             </div>
 
             <AnimatePresence mode="wait">
@@ -191,6 +207,7 @@ const Index = () => {
                   {tab === 8 && <TcellProxy initialState={tcellProxy} onStateChange={handleTcellChange} />}
                   {tab === 9 && <Validation expr={expr} clin={clin} />}
                   {tab === METHODS_TAB && <MethodsSources />}
+                  {tab === START_TAB && <StartHere onOpenWorkspace={() => setTab(0)} />}
                 </Suspense>
               </motion.div>
             </AnimatePresence>

@@ -262,6 +262,28 @@
     color: hsl(188, 60%, 68%);
   }
 
+  .vax-badge-rose {
+    @apply vax-badge;
+    background: hsl(340, 70%, 95%);
+    color: hsl(340, 60%, 36%);
+  }
+  .dark .vax-badge-rose {
+    background: hsl(340, 40%, 16%);
+    color: hsl(340, 70%, 74%);
+  }
+  /* Panels holding fictional records: dashed rose frame so they never read as real data. */
+  .fiction-frame {
+    @apply rounded-xl border-2 border-dashed p-4 sm:p-5;
+    border-color: hsl(340, 55%, 78%);
+    background: repeating-linear-gradient(135deg, transparent 0 18px, hsla(340, 60%, 60%, 0.035) 18px 36px);
+  }
+  .dark .fiction-frame { border-color: hsl(340, 35%, 35%); }
+  /* Panels holding observed GEO data: solid teal rule. */
+  .observed-frame {
+    @apply rounded-xl border-l-4 p-4 sm:p-5 bg-muted;
+    border-color: hsl(188, 70%, 32%);
+  }
+
   .vax-badge-gray {
     @apply vax-badge bg-muted text-muted-foreground;
   }

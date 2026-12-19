@@ -6,7 +6,7 @@
  * (src/data/gse62452.ts, src/data/immuneData.ts). Bump the release and add a
  * changelog entry whenever bundled values change.
  */
-export type DatasetKey = 'gse62452' | 'simulated' | 'hypothetical' | 'user';
+export type DatasetKey = 'gse62452' | 'simulated' | 'hypothetical' | 'user' | 'fictional';
 
 export interface DatasetRelease {
   key: DatasetKey;
@@ -43,6 +43,14 @@ export const DATASETS: Record<DatasetKey, DatasetRelease> = {
     date: '2026-02-10',
     status: 'simulated',
     source: 'Invented examples written for the app (VLP batches, adverse events, immune markers).',
+  },
+  fictional: {
+    key: 'fictional',
+    name: 'Fictional sample records',
+    release: 'OncoSync Onboarding 26Q4 r1',
+    date: '2026-12-18',
+    status: 'simulated',
+    source: 'Invented people, visits and study records written for the onboarding walkthrough. No real patient, participant or clinician.',
   },
   hypothetical: {
     key: 'hypothetical',
