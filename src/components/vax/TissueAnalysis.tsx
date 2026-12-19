@@ -695,7 +695,7 @@ const TissueAnalysis = () => {
       {!imageData ? (
         <div className="space-y-3">
           <div
-            className={`vax-card border-2 border-dashed cursor-pointer transition-colors ${dragging ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40'}`}
+            className={`vax-card border-2 cursor-pointer transition-colors ${dragging ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40'}`}
             onClick={() => inputRef.current?.click()}
             onDragOver={e => { e.preventDefault(); setDragging(true); }}
             onDragLeave={() => setDragging(false)}

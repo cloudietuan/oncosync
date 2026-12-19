@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, Check, ClipboardList, Download, ExternalLink, FileText, KeyRound, RotateCcw, Stethoscope, Syringe } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Check, Download, ExternalLink, FileText, KeyRound, RotateCcw } from 'lucide-react';
 import DataBadge from '@/components/vax/DataBadge';
 import ProvenanceLabel from '@/components/vax/ProvenanceLabel';
 import { ROLES, roleById, type RoleId } from '@/onboarding/roles';
@@ -10,8 +10,9 @@ import { download, sampleCsv, samplePdf, type SampleDoc } from '@/onboarding/sam
 import { useDefaultKM } from '@/components/landing/LandingKMText';
 import { geoSummary } from '@/data/gse62452';
 import { formatPInline } from '@/lib/format';
+import { Object3D, VlpClay } from '@/components/rd/Clay';
 
-const ROLE_ICON: Record<RoleId, typeof Stethoscope> = { physician: Stethoscope, nurse: Syringe, coordinator: ClipboardList };
+const ROLE_OBJ = { physician: ['stethoscope', 'var(--rd-tint-sky)'], nurse: ['syringe', 'var(--rd-tint-mint)'], coordinator: ['clipboard', 'var(--rd-tint-peach)'] } as const;
 const time = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '');
 const seconds = (a: string | null, b: string | null) => (a && b ? Math.max(1, Math.round((Date.parse(b) - Date.parse(a)) / 1000)) : null);
 
@@ -19,13 +20,13 @@ type Update = (fn: (s: OnboardingState) => OnboardingState) => void;
 
 /** Notice shown at the top of the start screen. The slim banner on every workspace page repeats it. */
 export const PrototypeNotice = () => (
-  <div role="note" className="rounded-xl border border-amber-300/70 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700/50 px-4 py-3 flex gap-3 items-start">
-    <AlertTriangle size={18} className="text-amber-700 dark:text-amber-400 mt-0.5 shrink-0" aria-hidden="true" />
+  <div role="note" className="rounded-[20px] border border-[#E9B949] bg-[#FFF4D6] dark:bg-amber-950/30 dark:border-amber-700/50 px-4 sm:px-5 py-3.5 flex gap-3 items-start">
+    <AlertTriangle size={18} className="text-[#8A4B00] dark:text-amber-400 mt-0.5 shrink-0" aria-hidden="true" />
     <div className="text-[13.5px] leading-relaxed">
-      <p className="font-semibold text-foreground">Research prototype. Not for clinical use.</p>
-      <p className="text-muted-foreground">
+      <p className="font-bold text-[#6B4500] dark:text-amber-200">Research prototype. Not for clinical use.</p>
+      <p className="text-[#5C4A2A] dark:text-amber-100/80">
         This sample workspace opens without sign-in. Do not enter patient data. Real survival data comes from public NCBI GEO; every person,
-        dose and study record here is fictional. <Link to="/access" className="text-primary underline underline-offset-2">How production access would work</Link>
+        dose and study record here is fictional. <Link to="/access" className="text-[#6B4500] dark:text-amber-200 font-semibold underline underline-offset-2">How production access would work</Link>
       </p>
     </div>
   </div>
@@ -65,7 +66,7 @@ function Walkthrough({ roleId, state, update }: { roleId: RoleId; state: Onboard
         <p className="mt-3 text-[12.5px] font-medium text-emerald-700 dark:text-emerald-400" role="status">Done in {secs} s. Your progress is saved in this browser.</p>
       )}
       <label className="mt-3 flex items-center gap-2 text-[12.5px] text-muted-foreground min-h-[32px] cursor-pointer">
-        <input type="checkbox" checked={state.walkthrough} onChange={(e) => update((s) => ({ ...s, walkthrough: e.target.checked }))} className="h-4 w-4 accent-[hsl(188,74%,29%)]" />
+        <input type="checkbox" checked={state.walkthrough} onChange={(e) => update((s) => ({ ...s, walkthrough: e.target.checked }))} className="h-4 w-4 accent-primary" />
         Show step hints
       </label>
     </aside>
@@ -166,8 +167,8 @@ function PhysicianTask({ state, update }: { state: OnboardingState; update: Upda
         <p className="text-[13.5px] font-semibold mb-2">Your review {!showLimits && <span className="font-normal text-muted-foreground">(read the limitations first)</span>}</p>
         <div className="grid gap-2">
           {CONCLUSIONS.map((c) => (
-            <label key={c.id} className={`flex items-center gap-2.5 rounded-lg px-3 min-h-[44px] cursor-pointer border ${state.review.conclusion === c.id ? 'border-primary bg-primary/5' : 'border-foreground/10'}`}>
-              <input type="radio" name="conclusion" value={c.id} checked={state.review.conclusion === c.id} className="h-4 w-4 accent-[hsl(188,74%,29%)]"
+            <label key={c.id} className={`flex items-center gap-2.5 rounded-[14px] px-3 min-h-[44px] cursor-pointer border bg-card ${state.review.conclusion === c.id ? 'border-primary bg-primary/5' : 'border-foreground/10'}`}>
+              <input type="radio" name="conclusion" value={c.id} checked={state.review.conclusion === c.id} className="h-4 w-4 accent-primary"
                 onChange={() => update((s) => completeStep({ ...s, review: { ...s.review, conclusion: c.id } }, 'physician', 'review', 3))} />
               <span className="text-[14px]">{c.label}</span>
             </label>
@@ -209,7 +210,7 @@ function NurseTask({ state, update }: { state: OnboardingState; update: Update }
       </div>
       <section aria-labelledby="nurse-list">
         <h3 id="nurse-list" className="text-[15px] font-semibold mb-2">Today's sample list</h3>
-        <ul className="divide-y divide-foreground/10 rounded-lg bg-background">
+        <ul className="divide-y divide-foreground/10 rounded-2xl bg-card border border-border">
           {WORKLIST.map((w, i) => (
             <li key={w.id} className="flex items-center gap-3 px-3 py-2 min-h-[52px]">
               <span className="text-[13px] tabular-nums text-muted-foreground w-12">{w.time}</span>
@@ -228,7 +229,7 @@ function NurseTask({ state, update }: { state: OnboardingState; update: Update }
       </section>
 
       {open && (
-        <section aria-labelledby="nurse-doc" className="rounded-lg bg-background p-3 sm:p-4">
+        <section aria-labelledby="nurse-doc" className="rounded-2xl bg-card border border-border p-3 sm:p-4">
           <h3 id="nurse-doc" className="text-[15px] font-semibold">Dose documentation · {v.id}</h3>
           <p className="text-[12.5px] text-muted-foreground mb-2">Filled from the fictional order. Check it; nothing needs typing again.</p>
           <dl>
@@ -247,7 +248,7 @@ function NurseTask({ state, update }: { state: OnboardingState; update: Update }
       )}
 
       {state.documented && v.note && (
-        <section role="alert" aria-labelledby="nurse-alert" className="rounded-lg border-l-4 border-amber-500 bg-amber-50 dark:bg-amber-950/30 p-3 sm:p-4">
+        <section role="alert" aria-labelledby="nurse-alert" className="rounded-2xl border-l-4 border-[#E9B949] bg-[#FFF3E0] dark:bg-amber-950/30 p-3 sm:p-4">
           <h3 id="nurse-alert" className="text-[14.5px] font-semibold">Safety note needs a reviewer</h3>
           <dl className="mt-1 text-[13.5px] grid sm:grid-cols-3 gap-x-4 gap-y-1">
             <div><dt className="text-muted-foreground text-[12px]">Why</dt><dd>Grade {v.note.grade} {v.note.term.toLowerCase()} on {v.id}</dd></div>
@@ -302,7 +303,7 @@ function CoordinatorTask({ state, update }: { state: OnboardingState; update: Up
           {(Object.keys(counts) as RecordStatus[]).map((k) => <span key={k} className={STATUS_CLASS[k]}>{STATUS_LABEL[k]}: {counts[k]}</span>)}
         </div>
       </div>
-      <ul className="divide-y divide-foreground/10 rounded-lg bg-background">
+      <ul className="divide-y divide-foreground/10 rounded-2xl bg-card border border-border">
         {state.records.map((r) => (
           <li key={r.id} className="px-3 py-2 min-h-[52px] flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="min-w-0 flex-1">
@@ -317,7 +318,7 @@ function CoordinatorTask({ state, update }: { state: OnboardingState; update: Up
         ))}
       </ul>
       {openQuery && (
-        <section aria-labelledby="coord-query" className="rounded-lg bg-background p-3 sm:p-4">
+        <section aria-labelledby="coord-query" className="rounded-2xl bg-card border border-border p-3 sm:p-4">
           <h3 id="coord-query" className="text-[15px] font-semibold">Query on {target.id}: visit date missing</h3>
           <p className="text-[13.5px] mt-1">
             The linked documentation handoff (FICT-0142, fictional) already holds a visit date of <strong>{HANDOFF_VISIT_DATE}</strong>. Accept it instead of typing it again.
@@ -365,11 +366,20 @@ const StartHere = ({ onOpenWorkspace }: { onOpenWorkspace?: () => void }) => {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
+      <section aria-label="Welcome" className="rd-hero flex items-center gap-6">
+        <div className="min-w-0 flex-1">
+          <p className="rd-label">Sample research workspace</p>
+          <h2 className="mt-2 text-[24px] sm:text-[28px] leading-[1.2] font-bold tracking-[-0.02em] max-w-xl">One useful task in about a minute. No sign-in.</h2>
+          <p className="mt-2 text-[15px] text-muted-foreground max-w-xl">Pick your role below. Real survival data is public NCBI GEO. Every person, dose and study record is fictional and marked that way.</p>
+        </div>
+        <VlpClay size={190} className="hidden sm:block shrink-0 -my-4" />
+        <VlpClay size={96} className="sm:hidden shrink-0 -my-2" />
+      </section>
       <PrototypeNotice />
 
       {resumed && role && (
-        <div className="flex flex-wrap items-center gap-2 text-[13px] rounded-lg bg-muted px-3 py-2" role="status">
+        <div className="flex flex-wrap items-center gap-2 text-[13px] rounded-2xl bg-[var(--rd-tint-sky)] px-4 py-3" role="status">
           <span className="font-medium">Welcome back.</span>
           <span className="text-muted-foreground">
             Resumed {roleById(role).title.toLowerCase()}: step {Math.min(state.done[role].length + 1, 3)} of 3, saved at {time(state.updatedAt)}.
@@ -379,22 +389,22 @@ const StartHere = ({ onOpenWorkspace }: { onOpenWorkspace?: () => void }) => {
 
       <section aria-labelledby="role-title">
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-          <h2 id="role-title" className="text-[17px] font-semibold">Pick your role</h2>
+          <h2 id="role-title" className="text-[20px] font-bold tracking-tight">Pick your role</h2>
           <p className="text-[12px] text-muted-foreground flex items-center gap-1"><KeyRound size={12} aria-hidden="true" /> Demo switch only. Real roles come from your institution's sign-in.</p>
         </div>
-        <div className="grid gap-2.5 sm:grid-cols-3" role="radiogroup" aria-label="Role">
+        <div className="grid gap-4 sm:grid-cols-3" role="radiogroup" aria-label="Role">
           {ROLES.map((r) => {
-            const Icon = ROLE_ICON[r.id];
             const active = role === r.id;
             const finished = !!state.finishedAt[r.id];
             return (
               <button key={r.id} type="button" role="radio" aria-checked={active} onClick={() => choose(r.id)}
-                className={`text-left rounded-xl p-4 min-h-[44px] transition-colors border-2 ${active ? 'border-primary bg-primary/5' : 'border-transparent bg-muted hover:border-foreground/10'}`}>
-                <span className="flex items-center gap-2">
-                  <Icon size={18} className="text-primary shrink-0" aria-hidden="true" />
-                  <span className="text-[15px] font-semibold">{r.title}</span>
+                className={`rd-lift text-left rounded-[24px] p-5 min-h-[44px] bg-card border transition-[transform,box-shadow,border-color] duration-200 active:scale-[.98] ${active ? 'border-primary ring-2 ring-primary/25' : 'border-border'}`}
+                style={{ boxShadow: active ? 'var(--rd-shadow-lg)' : 'var(--rd-shadow-md)' }}>
+                <span className="flex items-start gap-3">
+                  <Object3D name={ROLE_OBJ[r.id][0]} tint={ROLE_OBJ[r.id][1]} size={52} />
                   {finished && <span className="vax-badge-green ml-auto">Done</span>}
                 </span>
+                <span className="block text-[16px] font-bold mt-3">{r.title}</span>
                 <span className="block text-[12.5px] text-muted-foreground mt-1">{r.who}</span>
                 <span className="block text-[13.5px] mt-2">{r.task}</span>
                 <span className="block mt-2"><DataBadge kind={r.data} /></span>

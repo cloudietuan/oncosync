@@ -2,62 +2,73 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+/* Rondesign UI (Creative Director, Dec 18 2026): Manrope for everything, IBM Plex Mono for IDs and p-values. */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap');
 
 @layer base {
   :root {
-    --background: 190 20% 97%;
-    --foreground: 220 20% 14%;
+    --background: 220 43% 97%;
+    --foreground: 216 50% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 20% 14%;
+    --card-foreground: 216 50% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 20% 14%;
+    --popover-foreground: 216 50% 12%;
 
-    --primary: 188 74% 27%;
+    --primary: 229 62% 51%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 190 18% 92%;
-    --secondary-foreground: 220 20% 14%;
+    --secondary: 221 100% 95%;
+    --secondary-foreground: 216 50% 12%;
 
-    --muted: 190 18% 92%;
-    --muted-foreground: 220 10% 36%;
+    --muted: 216 47% 96%;
+    --muted-foreground: 213 16% 43%;
 
-    --accent: 188 74% 27%;
+    --accent: 229 62% 51%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 353 66% 46%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 158 64% 40%;
+    --success: 155 72% 29%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 38 92% 50%;
+    --warning: 33 100% 27%;
     --warning-foreground: 0 0% 100%;
 
-    --violet: 188 60% 58%;
+    --violet: 258 50% 57%;
     --violet-foreground: 0 0% 100%;
 
-    --border: 0 0% 0% / 0;
-    --input: 240 12% 85% / 0.2;
-    --ring: 188 74% 27%;
+    --border: 215 38% 93%;
+    --input: 215 38% 93%;
+    --ring: 229 62% 51%;
 
-    --radius: 0.75rem;
+    --radius: 0.875rem;
 
-    --glass-bg: hsl(240, 20%, 96%);
-    --glass-border: hsl(240, 12%, 85%);
+    /* Rondesign tokens */
+    --rd-tint-sky: #E6EEFF; --rd-tint-mint: #E3F6EF; --rd-tint-lilac: #EEEAFE; --rd-tint-peach: #FFEDE3;
+    --rd-s1: #3451D1; --rd-s2: #0F8C77; --rd-s3: #C8641F; --rd-s4: #7C5AC9;
+    --rd-shadow-sm: 0 1px 2px rgba(15,27,45,.04), 0 2px 8px rgba(15,27,45,.04);
+    --rd-shadow-md: 0 4px 12px rgba(15,27,45,.05), 0 12px 32px rgba(15,27,45,.06);
+    --rd-shadow-lg: 0 8px 24px rgba(15,27,45,.08), 0 24px 48px rgba(15,27,45,.08);
+    --rd-ease: cubic-bezier(.2,.8,.2,1);
+    --rd-hero: linear-gradient(135deg,#EEF2FF 0%,#F4F0FF 55%,#E9FBF5 100%);
+    --rd-fiction: #C2416B;
+
+    --glass-bg: hsl(216, 47%, 96%);
+    --glass-border: hsl(215, 38%, 93%);
     --glass-blur: 0px;
     --glass-shadow: none;
 
-    --sidebar-background: 192 30% 94%;
-    --sidebar-foreground: 220 10% 30%;
-    --sidebar-primary: 188 74% 27%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 213 16% 35%;
+    --sidebar-primary: 229 62% 51%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 188 50% 96% / 0.5;
-    --sidebar-accent-foreground: 188 72% 26%;
-    --sidebar-border: 240 12% 85% / 0.4;
-    --sidebar-ring: 188 65% 60%;
+    --sidebar-accent: 221 100% 95%;
+    --sidebar-accent-foreground: 229 62% 42%;
+    --sidebar-border: 215 38% 93%;
+    --sidebar-ring: 229 62% 51%;
   }
 
   .dark {
@@ -67,8 +78,8 @@
     --card-foreground: 40 10% 92%;
     --popover: 220 16% 16%;
     --popover-foreground: 40 10% 92%;
-    --primary: 188 65% 63%;
-    --primary-foreground: 220 18% 10%;
+    --primary: 228 77% 75%;
+    --primary-foreground: 216 50% 10%;
     --secondary: 220 14% 20%;
     --secondary-foreground: 40 10% 92%;
     --muted: 220 14% 20%;
@@ -77,9 +88,14 @@
     --accent-foreground: 40 10% 92%;
     --destructive: 0 63% 31%;
     --destructive-foreground: 40 10% 92%;
-    --border: 0 0% 0% / 0;
-    --input: 220 14% 20% / 0.2;
-    --ring: 188 65% 63%;
+    --border: 220 14% 22%;
+    --input: 220 14% 22%;
+    --ring: 228 77% 75%;
+    --rd-tint-sky: #1B2647; --rd-tint-mint: #13302A; --rd-tint-lilac: #2A2347; --rd-tint-peach: #3A2A20;
+    --rd-s1: #8FA2F0; --rd-s2: #4CC7B0; --rd-s3: #F0A266; --rd-s4: #B8A1F0;
+    --rd-shadow-sm: 0 1px 2px rgba(0,0,0,.3); --rd-shadow-md: 0 4px 16px rgba(0,0,0,.35); --rd-shadow-lg: 0 12px 32px rgba(0,0,0,.45);
+    --rd-hero: linear-gradient(135deg,#1B2240 0%,#231E3D 55%,#142B28 100%);
+    --rd-fiction: #E58AAA;
 
     --glass-bg: hsl(220, 18%, 7%);
     --glass-border: hsl(220, 14%, 20%);
@@ -88,12 +104,12 @@
 
     --sidebar-background: 220 18% 10%;
     --sidebar-foreground: 40 10% 80%;
-    --sidebar-primary: 188 65% 63%;
+    --sidebar-primary: 228 77% 75%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 220 16% 15% / 0.5;
     --sidebar-accent-foreground: 40 10% 92%;
     --sidebar-border: 220 14% 20% / 0.4;
-    --sidebar-ring: 188 65% 63%;
+    --sidebar-ring: 228 77% 75%;
   }
 }
 
@@ -109,24 +125,22 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 14px;
-    line-height: 1.65;
-    letter-spacing: -0.01em;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    letter-spacing: -0.005em;
     transition: background-color 0.3s ease, color 0.3s ease;
-    background-image: radial-gradient(ellipse at 20% 0%, hsla(188, 65%, 60%, 0.04) 0%, transparent 50%),
-                      radial-gradient(ellipse at 80% 100%, hsla(188, 65%, 60%, 0.03) 0%, transparent 50%);
+    background-image: radial-gradient(600px at 85% -10%, rgba(52,81,209,.07), transparent);
     background-attachment: fixed;
   }
 
   .dark body {
-    background-image: radial-gradient(ellipse at 20% 0%, hsla(188, 65%, 60%, 0.06) 0%, transparent 50%),
-                      radial-gradient(ellipse at 80% 100%, hsla(188, 65%, 60%, 0.04) 0%, transparent 50%);
+    background-image: radial-gradient(600px at 85% -10%, rgba(143,162,240,.08), transparent);
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'IBM Plex Serif', Georgia, sans-serif;
+    font-family: 'Manrope', system-ui, sans-serif;
+    letter-spacing: -0.015em;
   }
 
   button, a, input, .vax-card, .vax-card-compact, .vax-btn, .vax-badge, .vax-nav-tab, .vax-tab-btn {
@@ -338,7 +352,7 @@
 
   .vax-section-title {
     @apply text-lg font-bold text-foreground tracking-tight;
-    font-family: 'IBM Plex Serif', Georgia, sans-serif;
+    font-family: 'Manrope', system-ui, sans-serif;
   }
 
   .vax-section-desc {
@@ -517,7 +531,7 @@ tr:hover td {
 /* Recharts tooltip styling */
 .recharts-default-tooltip {
   @apply rounded-lg border border-border bg-card text-foreground;
-  font-family: 'IBM Plex Sans', sans-serif !important;
+  font-family: 'Manrope', sans-serif !important;
   font-size: 12px !important;
   box-shadow: 0 4px 12px hsl(220 20% 14% / 0.08) !important;
 }
@@ -547,3 +561,131 @@ body {
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+/* ======================================================================
+   Rondesign UI (Creative Director spec, Dec 18 2026).
+   Soft, airy surfaces: white 24px cards, layered soft shadows, one strong
+   accent (#3451D1), pastel tints, Manrope type. Overrides the base classes
+   above so every screen picks it up.
+   ====================================================================== */
+@layer components {
+  .vax-card, .vax-card-compact {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    box-shadow: var(--rd-shadow-md);
+    border-radius: 24px;
+    transition: transform .18s var(--rd-ease), box-shadow .18s var(--rd-ease), background .18s var(--rd-ease);
+  }
+  .vax-card { padding: 24px; }
+  .vax-card-compact { padding: 20px; border-radius: 20px; }
+  .vax-card:hover, .vax-card-compact:hover { box-shadow: var(--rd-shadow-lg); }
+  .dark .vax-card, .dark .vax-card-compact, .dark .vax-card:hover, .dark .vax-card-compact:hover { box-shadow: var(--rd-shadow-md); }
+  @media (max-width: 639px) { .vax-card { padding: 20px; border-radius: 20px; } .vax-card-compact { padding: 16px; } }
+
+  /* Liftable cards: only things you can click lift */
+  button.vax-card:hover, button.vax-card-compact:hover, a.vax-card:hover, .rd-lift:hover { transform: translateY(-2px); box-shadow: var(--rd-shadow-lg); }
+
+  .vax-btn { border-radius: 14px; min-height: 44px; padding: 10px 18px; font-size: 14px; font-weight: 600; letter-spacing: -0.005em;
+    transition: transform .1s var(--rd-ease), background-color .18s var(--rd-ease), box-shadow .18s var(--rd-ease), color .18s var(--rd-ease); }
+  .vax-btn:active { transform: scale(.98); }
+  .vax-btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); box-shadow: 0 6px 16px rgba(52,81,209,.24); }
+  .vax-btn-primary:hover { background: hsl(229 62% 45%); box-shadow: 0 10px 24px rgba(52,81,209,.30); }
+  .dark .vax-btn-primary:hover { background: hsl(228 77% 80%); }
+  .vax-btn-secondary { background: hsl(var(--card)); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); box-shadow: var(--rd-shadow-sm); }
+  .vax-btn-secondary:hover { background: hsl(var(--card)); box-shadow: var(--rd-shadow-md); }
+  .vax-btn-ghost:hover { background: hsl(var(--muted)); }
+
+  .vax-badge { border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; letter-spacing: 0; gap: 4px; }
+  .vax-badge-blue, .vax-badge-violet { background: var(--rd-tint-sky); color: #2A3FA8; }
+  .vax-badge-green { background: var(--rd-tint-mint); color: #157F53; }
+  .vax-badge-amber { background: #FFF3E0; color: #8A4B00; }
+  .vax-badge-red { background: #FDECEE; color: #C2283B; }
+  .vax-badge-rose { background: #FDF0F4; color: #A3304F; box-shadow: inset 0 0 0 1px rgba(194,65,107,.35); }
+  .vax-badge-gray { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
+  .dark .vax-badge-blue, .dark .vax-badge-violet { background: var(--rd-tint-sky); color: #B9C6FA; }
+  .dark .vax-badge-green { background: var(--rd-tint-mint); color: #7FDCC4; }
+  .dark .vax-badge-amber { background: #3A2A10; color: #F5C46B; }
+  .dark .vax-badge-red { background: #3A1820; color: #F28B99; }
+  .dark .vax-badge-rose { background: #3A1A26; color: #F0A3BE; }
+
+  /* Observed GEO data: solid accent rule and a sky header wash. Solid lines everywhere. */
+  .observed-frame {
+    background: linear-gradient(180deg, var(--rd-tint-sky) 0, hsl(var(--card)) 72px);
+    border: 1px solid hsl(var(--border)); border-left: 4px solid var(--rd-s1);
+    border-radius: 24px; box-shadow: var(--rd-shadow-md); padding: 24px;
+  }
+  /* Fictional data: dashed rose border and a hatched header band. Never mixed with observed in one card. */
+  .fiction-frame {
+    border: 2px dashed var(--rd-fiction); border-radius: 24px; padding: 24px;
+    background: repeating-linear-gradient(45deg,#FDF0F4 0 8px,#FFFFFF 8px 16px) top / 100% 56px no-repeat, hsl(var(--card));
+    box-shadow: var(--rd-shadow-sm);
+  }
+  .dark .fiction-frame { background: repeating-linear-gradient(45deg,#3A1A26 0 8px,transparent 8px 16px) top / 100% 56px no-repeat, hsl(var(--card)); }
+  @media (max-width: 639px) { .observed-frame, .fiction-frame { padding: 16px; border-radius: 20px; } }
+
+  .vax-input { border-radius: 14px; min-height: 44px; padding: 10px 14px; font-size: 14px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); }
+  .vax-input:hover { background: hsl(var(--card)); border-color: hsl(var(--primary) / .35); }
+  .vax-label { font-size: 12px; letter-spacing: .06em; font-weight: 600; }
+
+  .vax-section-title { font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: -0.015em; }
+  .vax-section-desc { font-size: 13px; color: hsl(var(--muted-foreground)); }
+
+  .vax-alert { border-radius: 16px; padding: 16px 18px; }
+  .vax-alert-info { background: var(--rd-tint-sky); }
+  .vax-alert-success { background: var(--rd-tint-mint); }
+  .vax-alert-warning { background: #FFF3E0; }
+  .vax-alert-error { background: #FDECEE; }
+
+  /* Segmented control with a pill indicator */
+  .vax-tab-bar { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 16px; background: hsl(var(--muted)); border: 1px solid hsl(var(--border)); max-width: 100%; }
+  .vax-tab-btn { border: 0; margin: 0; border-radius: 12px; padding: 10px 16px; font-weight: 600; font-size: 13.5px;
+    transition: background-color .24s var(--rd-ease), color .24s var(--rd-ease), box-shadow .24s var(--rd-ease); }
+  .vax-tab-btn.active { background: hsl(var(--card)); color: hsl(var(--primary)); box-shadow: var(--rd-shadow-sm); border-bottom-color: transparent; }
+  .vax-nav-tab.active { color: hsl(var(--primary)); }
+
+  .vax-file-upload { border-radius: 20px; border: 1px solid hsl(var(--border)) !important; background: hsl(var(--card)); box-shadow: var(--rd-shadow-sm); } /* solid: dashes mean fictional */
+  .vax-file-upload:hover { border-color: hsl(var(--primary) / .5); background: var(--rd-tint-sky); }
+  .vax-modal { border-radius: 24px; box-shadow: var(--rd-shadow-lg); }
+
+  .animate-in { animation: rdRise .22s var(--rd-ease) both; }
+  @keyframes rdRise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* New patterns */
+  .rd-hero { position: relative; overflow: hidden; border-radius: 28px; background: var(--rd-hero); border: 1px solid hsl(var(--border)); box-shadow: var(--rd-shadow-md); padding: 32px; }
+  @media (max-width: 639px) { .rd-hero { padding: 20px; border-radius: 22px; } }
+  .rd-label { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+  .rd-num { font-size: 36px; line-height: 40px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .rd-num-xl { font-size: 48px; line-height: 52px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .rd-mono, .font-mono { font-family: 'IBM Plex Mono', ui-monospace, monospace !important; font-weight: 500; }
+  .rd-pchip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 12px; background: hsl(var(--muted)); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); font: 500 12.5px/18px 'IBM Plex Mono', monospace; }
+}
+
+/* Research banner: sticky, unmissable, cannot be dismissed */
+.rd-proto-banner { background: #FFF4D6 !important; border-bottom: 1px solid #E9B949 !important; color: #6B4500 !important; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.rd-proto-banner strong, .rd-proto-banner b { color: #6B4500; font-weight: 700; }
+.rd-proto-banner a { color: #6B4500; }
+@media (max-width: 639px) { .rd-proto-banner { min-height: 40px; } }
+
+/* Tables: 56px rows, hairline dividers, no zebra */
+th { background: hsl(var(--card)); font-size: 12px; letter-spacing: .06em; color: hsl(var(--muted-foreground)); border-bottom: 1px solid hsl(var(--border)); }
+td { border-bottom: 1px solid hsl(var(--border)); padding-top: 14px; padding-bottom: 14px; font-size: 14px; }
+tr:hover td { background: hsl(var(--background)); }
+
+.recharts-default-tooltip { border-radius: 12px !important; border: 1px solid hsl(var(--border)) !important; padding: 10px 12px !important; font-size: 13px !important; box-shadow: var(--rd-shadow-md) !important; font-variant-numeric: tabular-nums; }
+.recharts-cartesian-grid-vertical line { stroke-opacity: 0 !important; }
+.recharts-cartesian-grid-horizontal line { stroke: hsl(var(--border)) !important; }
+.recharts-cartesian-axis-tick text { fill: hsl(var(--muted-foreground)) !important; font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-in { animation: rdFade .12s linear both !important; }
+  @keyframes rdFade { from { opacity: 0 } to { opacity: 1 } }
+  .vax-btn:active, button.vax-card:hover, .rd-lift:hover { transform: none !important; }
+}
+.rd-float { animation: rdFloat 6s ease-in-out infinite; }
+@keyframes rdFloat { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+@media (prefers-reduced-motion: reduce) { .rd-float { animation: none !important; } }
+.vax-badge-violet { background: var(--rd-tint-lilac) !important; color: #5B3FB0 !important; }
+.dark .vax-badge-violet { color: #CDBEF7 !important; }
+/* Observed GEO badge: solid accent, the one place the accent fills a chip */
+.rd-badge-observed { background: #3451D1 !important; color: #fff !important; }
+.dark .rd-badge-observed { background: #8FA2F0 !important; color: #0F1B2D !important; }

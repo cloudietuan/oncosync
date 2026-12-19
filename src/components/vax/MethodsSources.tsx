@@ -13,7 +13,7 @@ interface SectionProps {
 
 const Section = ({ id, title, children }: SectionProps) => (
   <section aria-labelledby={id} className="vax-card space-y-3 scroll-mt-20">
-    <h2 id={id} className="text-base font-semibold tracking-tight">{title}</h2>
+    <h2 id={id} className="text-[20px] font-bold tracking-tight">{title}</h2>
     {children}
   </section>
 );
@@ -315,6 +315,9 @@ const MethodsSources = () => {
             </li>
           ))}
         </ol>
+        <p className="text-[12.5px] text-muted-foreground mt-3">
+          3D object icons: <Ext href="https://github.com/microsoft/fluentui-emoji">Microsoft Fluent Emoji</Ext> (MIT licence). VLP and DNA illustrations drawn for OncoSync. Line icons: Lucide (ISC licence).
+        </p>
       </Section>
     </div>
   );

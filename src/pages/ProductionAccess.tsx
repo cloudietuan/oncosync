@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ExternalLink, TriangleAlert } from 'lucide-react';
+import { Object3D } from '@/components/rd/Clay';
 
 /**
  * How real access would work, and what stays out of the prototype. Content follows
@@ -43,23 +44,31 @@ const ProductionAccess = () => (
       <Link to="/?tab=11" className="vax-btn-ghost min-h-[44px] -ml-2"><ArrowLeft size={16} aria-hidden="true" /> Sample workspace</Link>
       <span className="vax-badge-amber ml-auto">Research prototype</span>
     </header>
-    <main id="main-content" className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
-      <div>
-        <p className="text-[12px] font-semibold uppercase tracking-widest text-muted-foreground">Production access</p>
-        <h1 className="vax-section-title text-2xl sm:text-3xl mt-1">What real access to OncoSync would take</h1>
+    <div role="note" className="rd-proto-banner sticky top-14 z-10 gap-2 px-4 text-[13px] text-center">
+      <TriangleAlert size={15} aria-hidden="true" className="shrink-0" /><span><strong>Research prototype. Not for clinical use.</strong> Nothing on this page is built yet.</span>
+    </div>
+    <main id="main-content" className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+      <div className="rd-hero">
+        <div className="flex items-start gap-5">
+        <div className="min-w-0 flex-1">
+        <p className="rd-label">Production access</p>
+        <h1 className="text-[26px] sm:text-[32px] leading-[1.15] font-bold tracking-[-0.02em] mt-2">What real access to OncoSync would take</h1>
         <p className="text-[15px] text-muted-foreground mt-3 leading-relaxed">
           The sample workspace needs no account because it holds only public research data and fictional records. A clinical or study deployment
           would start only after an institution agrees to own the workflow, names the system of record for each job, and approves the intended use,
           data handling, access policy and validation plan. Nothing on this page is built yet.
         </p>
+        </div>
+        <Object3D name="clipboard" tint="#fff" size={96} />
+        </div>
       </div>
 
       <section aria-labelledby="checks">
-        <h2 id="checks" className="text-lg font-semibold mb-3">Separate checks, each owned by the institution</h2>
+        <h2 id="checks" className="text-[20px] font-bold tracking-tight mb-4">Separate checks, each owned by the institution</h2>
         <ol className="space-y-3">
           {CHECKS.map((c, i) => (
             <li key={c.title} className="vax-card-compact flex gap-3">
-              <span className="h-7 w-7 shrink-0 rounded-full bg-primary text-primary-foreground grid place-items-center text-[13px] font-bold">{i + 1}</span>
+              <span className="h-9 w-9 shrink-0 rounded-[12px] bg-[var(--rd-tint-sky)] text-primary grid place-items-center text-[15px] font-extrabold">{i + 1}</span>
               <div>
                 <h3 className="text-[15px] font-semibold">{c.title}</h3>
                 <p className="text-[14px] leading-relaxed mt-0.5">{c.body}</p>
@@ -71,10 +80,10 @@ const ProductionAccess = () => (
       </section>
 
       <section aria-labelledby="systems">
-        <h2 id="systems" className="text-lg font-semibold mb-3">Where each real record lives</h2>
-        <dl className="rounded-xl bg-muted divide-y divide-foreground/10">
+        <h2 id="systems" className="text-[20px] font-bold tracking-tight mb-4">Where each real record lives</h2>
+        <dl className="rounded-[24px] bg-card border border-border divide-y divide-border" style={{ boxShadow: 'var(--rd-shadow-md)' }}>
           {SYSTEMS.map(([k, v]) => (
-            <div key={k} className="flex flex-col sm:flex-row gap-0.5 sm:gap-4 px-4 py-2.5">
+            <div key={k} className="flex flex-col sm:flex-row gap-0.5 sm:gap-4 px-5 py-3.5">
               <dt className="text-[13px] text-muted-foreground sm:w-48 shrink-0">{k}</dt>
               <dd className="text-[14px]">{v}</dd>
             </div>
@@ -84,7 +93,7 @@ const ProductionAccess = () => (
       </section>
 
       <section aria-labelledby="safety">
-        <h2 id="safety" className="text-lg font-semibold mb-2">Reporting adverse events</h2>
+        <h2 id="safety" className="text-[20px] font-bold tracking-tight mb-3">Reporting adverse events</h2>
         <p className="text-[14.5px] leading-relaxed">
           OncoSync does not report anything. Start with your institution’s safety process. For vaccines, providers follow{' '}
           <S href="https://www.cdc.gov/vaccine-safety-systems/vaers/access-use.html">CDC’s VAERS reporting guidance</S>. Under an IND, investigators report serious adverse
@@ -95,7 +104,7 @@ const ProductionAccess = () => (
       </section>
 
       <section aria-labelledby="out">
-        <h2 id="out" className="text-lg font-semibold mb-2">Kept out of the prototype</h2>
+        <h2 id="out" className="text-[20px] font-bold tracking-tight mb-3">Kept out of the prototype</h2>
         <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 list-disc pl-5 text-[14px]">
           {OUT.map((o) => <li key={o}>{o}</li>)}
         </ul>

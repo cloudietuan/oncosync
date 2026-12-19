@@ -85,9 +85,12 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
     const { jsPDF } = await import('jspdf').finally(() => setPdfBusy(false));
     const doc = new jsPDF();
     let y = 20;
-    doc.setFontSize(18); doc.setTextColor(17, 94, 107); doc.text('OncoSync Research Report', 20, y); y += 10;
-    doc.setFontSize(9); doc.setTextColor(180, 83, 9); doc.text('RESEARCH PROTOTYPE - NOT FOR CLINICAL USE', 20, y); y += 12;
-    doc.setTextColor(24, 24, 27); doc.setFontSize(12); doc.text('1. Project Summary', 20, y); y += 8;
+    // Research banner in the header (Rondesign spec): amber band, dark amber text
+    doc.setFillColor(255, 244, 214); doc.setDrawColor(233, 185, 73); doc.roundedRect(14, 10, 182, 10, 2, 2, 'FD');
+    doc.setFontSize(9); doc.setTextColor(107, 69, 0); doc.text('RESEARCH PROTOTYPE - NOT FOR CLINICAL USE', 18, 16.5);
+    y = 32;
+    doc.setFontSize(18); doc.setTextColor(15, 27, 45); doc.text('OncoSync Research Report', 20, y); y += 12;
+    doc.setTextColor(15, 27, 45); doc.setFontSize(12); doc.text('1. Project Summary', 20, y); y += 8;
     // jsPDF's built-in fonts are Latin-1 only, so avoid Greek letters and typographic dashes.
     doc.setFontSize(10); doc.text('Qbeta-APOC1 VLP vaccine concept for pancreatic cancer (hypothetical)', 25, y); y += 6;
     doc.setFontSize(9); doc.text(`Expression data: ${provenanceLine(isGeo(expr,clin) ? 'gse62452' : 'user')}.`, 25, y); y += 5;
@@ -120,9 +123,9 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
         doc.text(`${s.tp.date} (Dose ${s.tp.doseNumber || '-'}): Score ${s.result.proxyScore} - ${s.result.tier} [${s.result.confidence}]`, 30, y); y += 5;
       });
       y += 4;
-      doc.setFontSize(8); doc.setTextColor(200, 100, 0);
+      doc.setFontSize(8); doc.setTextColor(138, 75, 0);
       doc.text('T-Cell Proxy: Educational prototype. Not validated. Not for clinical decision-making.', 25, y); y += 8;
-      doc.setTextColor(24, 24, 27);
+      doc.setTextColor(15, 27, 45);
     }
 
     const methodsSection = proxyScored.length > 0 ? '5' : '4';
@@ -137,7 +140,9 @@ const Reports = ({ expr, clin, batches, logs, immuneData, tcellProxy }: ReportsP
       'Log-linear decay fit for antibody half-life (simulated data)',
       'Full methods, assumptions and references: Methods & Sources page in the app',
     ].forEach(m => { doc.text('- ' + m, 25, y); y += 5; });
-    doc.setFontSize(8); doc.setTextColor(128, 128, 128); doc.text(`Generated: ${new Date().toISOString()}`, 20, 280);
+    doc.setFontSize(8); doc.setTextColor(91, 107, 127);
+    if (isGeo(expr, clin)) doc.text('Observed data source: NCBI GEO accession GSE62452 (GPL6244), https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE62452', 20, 275);
+    doc.text(`Generated: ${new Date().toISOString()}`, 20, 280);
     doc.save('oncosync_research_report.pdf');
   };
 

@@ -12,7 +12,7 @@ import { DATASETS } from '@/data/provenance';
 
 const LandingKMFigure = lazy(() => import('@/components/landing/LandingKM'));
 
-const serif = { fontFamily: "'IBM Plex Serif', Georgia, serif" };
+const serif = { fontFamily: "'Manrope', system-ui, sans-serif", letterSpacing: '-0.02em' };
 
 const exampleHref = `/?${new URLSearchParams({ tab: '3', ...kmToParams(DEFAULT_KM_CONFIG) }).toString()}`;
 
@@ -168,7 +168,7 @@ const Landing = () => (
             <section
               aria-labelledby="brief-contribution"
               data-testid="contribution-placeholder"
-              className="rounded-xl border-2 border-dashed border-amber-600/50 bg-background p-5"
+              className="rounded-[24px] border border-[#E9B949] bg-[#FFF4D6]/50 p-5"
             >
               <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                 <PenLine size={14} aria-hidden="true" /> Placeholder, to be written by John

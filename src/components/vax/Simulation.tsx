@@ -19,7 +19,7 @@ interface SimulationProps {
   clin: ClinicalRecord[] | null;
 }
 
-const AXIS = 'hsl(220, 9%, 40%)';
+const AXIS = '#5B6B7F';
 
 interface SliderProps {
   id: string;
@@ -165,7 +165,7 @@ const Simulation = ({ expr, clin }: SimulationProps) => {
                       label={{ value: 'Δ median overall survival (days)', position: 'insideBottom', offset: -15, style: { fontSize: 11, fill: AXIS } }} />
                     <YAxis tick={{ fontSize: 11, fill: AXIS }} stroke={AXIS} width={40} allowDecimals={false} />
                     <Tooltip
-                      cursor={{ fill: 'hsl(188 40% 50% / 0.08)' }}
+                      cursor={{ fill: 'hsl(var(--primary) / 0.06)' }}
                       content={({ active, payload }) => {
                         if (!active || !payload?.length) return null;
                         const b = payload[0].payload as { lo: number; hi: number; count: number };
@@ -177,7 +177,7 @@ const Simulation = ({ expr, clin }: SimulationProps) => {
                         );
                       }}
                     />
-                    <Bar dataKey="count" fill="hsl(188, 60%, 36%)" isAnimationActive={false} />
+                    <Bar dataKey="count" fill="var(--rd-s1)" radius={[8, 8, 0, 0]} isAnimationActive={false} />
                     <ReferenceLine x={results.ci[0]} stroke={AXIS} strokeDasharray="4 4"><Label value="2.5%" position="top" style={{ fontSize: 10, fill: AXIS }} /></ReferenceLine>
                     <ReferenceLine x={results.ci[1]} stroke={AXIS} strokeDasharray="4 4"><Label value="97.5%" position="top" style={{ fontSize: 10, fill: AXIS }} /></ReferenceLine>
                   </BarChart>

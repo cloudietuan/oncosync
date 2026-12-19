@@ -34,8 +34,8 @@ interface AnalysisProps {
 
 type SplitMethod = CutoffMethod;
 
-const AXIS = 'hsl(220, 9%, 40%)';
-const GRID = 'hsl(220, 12%, 86%)';
+const AXIS = '#5B6B7F';
+const GRID = '#E8EDF4';
 
 const fmtDays = (d: number | null) => (d == null ? 'Not reached' : `${Math.round(d)} d`);
 const fmtNum = (v: number | null | undefined, digits = 2) => (v == null || !Number.isFinite(v) ? '—' : v.toFixed(digits));

@@ -6,6 +6,8 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar, type HelpAction } from '@/components/vax/AppSidebar';
 import LoadingScreen from '@/components/vax/LoadingScreen';
 import VaxHeader from '@/components/vax/VaxHeader';
+import MobileTabBar from '@/components/rd/MobileTabBar';
+import { TriangleAlert } from 'lucide-react';
 import OnboardingTour from '@/components/vax/OnboardingTour';
 import Overview from '@/components/vax/Overview';
 import SessionManager from '@/components/vax/SessionManager';
@@ -157,14 +159,14 @@ const Index = () => {
         <AppSidebar tab={tab} setTab={setTab} onHelp={onHelp} />
         <div className="flex-1 flex flex-col min-w-0">
           <VaxHeader onOpenMethods={() => setTab(METHODS_TAB)} />
-          <div role="note" className="px-4 sm:px-6 lg:px-8 py-1.5 text-[12px] text-center bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200 border-b border-amber-200/60 dark:border-amber-800/40">
-            <strong>Research prototype. Not for clinical use.</strong> Do not enter patient data.{' '}
-            <Link to="/access" className="underline underline-offset-2">Production access</Link>
+          <div role="note" className="rd-proto-banner sticky top-14 z-30 gap-2 px-4 sm:px-6 lg:px-8 py-1.5 text-[12.5px] sm:text-[13px] text-center">
+            <TriangleAlert size={15} aria-hidden="true" className="shrink-0" /><span><strong>Research prototype. Not for clinical use.</strong> Do not enter patient data.{' '}
+            <Link to="/access" className="underline underline-offset-2">Production access</Link></span>
           </div>
-          <main id="main-content" className="flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-8 max-w-[1200px] w-full mx-auto min-w-0">
+          <main id="main-content" className="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-10 pb-24 sm:pb-10 max-w-[1280px] w-full mx-auto min-w-0">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-6">
               <div className="min-w-0">
-                <h1 ref={headingRef} tabIndex={-1} className="vax-section-title text-xl sm:text-2xl outline-none">{meta.title}</h1>
+                <h1 ref={headingRef} tabIndex={-1} className="text-[24px] sm:text-[28px] leading-[34px] font-bold tracking-[-0.02em] outline-none">{meta.title}</h1>
                 <p className="text-[13px] text-muted-foreground mt-1">{meta.desc}</p>
                 {meta.data && (
                   <div className="mt-2 flex flex-wrap gap-1.5">
@@ -189,10 +191,10 @@ const Index = () => {
             <AnimatePresence mode="wait">
               <motion.div
                 key={tab}
-                initial={{ opacity: 0, y: 6 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2, ease: 'easeOut' }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
                 className="min-w-0"
               >
                 <Suspense fallback={<ModuleFallback />}>
@@ -213,8 +215,8 @@ const Index = () => {
             </AnimatePresence>
             <GuidedTutorial onNavigateTab={setTab} startRequest={helpRequests.tutorial} />
           </main>
-          <footer className="py-5 border-t border-foreground/5">
-            <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+          <footer className="py-5 pb-24 sm:pb-5 border-t border-border">
+            <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
               <p className="text-[12px] text-muted-foreground font-medium">© 2026 OncoSync · Research prototype, not for clinical use</p>
               <p className="text-[12px] text-muted-foreground">
                 <button type="button" onClick={() => setTab(METHODS_TAB)} className="underline underline-offset-2 hover:text-foreground min-h-[24px]">Methods &amp; Sources</button>
@@ -223,6 +225,7 @@ const Index = () => {
               </p>
             </div>
           </footer>
+          <MobileTabBar tab={tab} setTab={setTab} />
         </div>
       </div>
     </SidebarProvider>

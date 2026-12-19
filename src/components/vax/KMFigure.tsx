@@ -8,10 +8,10 @@ import type { KMPoint } from '@/lib/statistics';
 import type { DatasetKey } from '@/data/provenance';
 import { formatP, formatPInline } from '@/lib/format';
 
-export const KM_HIGH_COLOR = 'hsl(12, 76%, 41%)';
-export const KM_LOW_COLOR = 'hsl(200, 75%, 33%)';
-const AXIS = 'hsl(220, 9%, 40%)';
-const GRID = 'hsl(220, 12%, 86%)';
+export const KM_HIGH_COLOR = '#3451D1';
+export const KM_LOW_COLOR = '#0F8C77';
+const AXIS = '#5B6B7F';
+const GRID = '#E8EDF4';
 
 const fmtDays = (d: number | null) => (d == null ? 'not reached' : `${Math.round(d)} d`);
 const fmtNum = (v: number, digits = 2) => (Number.isFinite(v) ? v.toFixed(digits) : '—');
@@ -51,7 +51,7 @@ const KMFigure = ({ data: r, showCI, title, provenance, actions, height = 380, h
       );
     };
     return (
-      <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-lg space-y-0.5">
+      <div className="rounded-xl border border-border bg-card px-3 py-2.5 text-[13px] space-y-0.5" style={{ boxShadow: 'var(--rd-shadow-md)' }}>
         <p className="font-semibold text-foreground">Day {Math.round(label)}</p>
         {row(`High ${r.gene}`, r.kmHigh, KM_HIGH_COLOR)}
         {row(`Low ${r.gene}`, r.kmLow, KM_LOW_COLOR)}
@@ -62,10 +62,11 @@ const KMFigure = ({ data: r, showCI, title, provenance, actions, height = 380, h
   return (
     <ChartFigure title={title} summary={summary} actions={actions} provenance={provenance}>
       <div className="flex flex-wrap gap-2 mb-3 text-xs tabular-nums">
-        <span className={`px-2 py-1 rounded font-medium ${r.logRank.p < 0.05 ? 'vax-badge-green' : 'bg-background text-foreground'}`}>
-          Log-rank χ² = {r.logRank.chi2.toFixed(2)}, {formatPInline(r.logRank.p)}
+        {/* Neutral chip whatever the result: never accent, green or red (Rondesign spec) */}
+        <span className="rd-pchip">
+          Log-rank χ² = {r.logRank.chi2.toFixed(2)}, {formatPInline(r.logRank.p)}{r.logRank.p >= 0.05 ? ' · not significant' : ''}
         </span>
-        <span className="px-2 py-1 rounded bg-background font-medium text-foreground">
+        <span className="rd-pchip">
           {r.groupConverged
             ? <>HR high vs low = {fmtNum(r.hrGroup)} <span className="text-muted-foreground">(95% CI {fmtNum(r.hrGroupCI[0])}–{fmtNum(r.hrGroupCI[1])}; Wald p {formatP(r.hrGroupP)})</span></>
             : <>HR high vs low: not estimable (groups fully separated)</>}
@@ -74,18 +75,18 @@ const KMFigure = ({ data: r, showCI, title, provenance, actions, height = 380, h
 
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart data={r.chart} margin={{ top: 8, right: 12, bottom: 30, left: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
-          <XAxis dataKey="t" type="number" domain={[0, Math.ceil(r.maxT / r.step) * r.step]} ticks={r.riskTimes} tick={{ fontSize: 11, fill: AXIS }} stroke={AXIS}
+          <CartesianGrid vertical={false} stroke={GRID} />
+          <XAxis dataKey="t" type="number" domain={[0, Math.ceil(r.maxT / r.step) * r.step]} ticks={r.riskTimes} tick={{ fontSize: 12, fill: AXIS }} stroke={GRID} tickLine={false}
             label={{ value: 'Time (days)', position: 'insideBottom', offset: -15, style: { fontSize: 11, fill: AXIS } }} />
-          <YAxis domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormatter={v => `${Math.round(v * 100)}%`} width={44} tick={{ fontSize: 11, fill: AXIS }} stroke={AXIS} />
+          <YAxis domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormatter={v => `${Math.round(v * 100)}%`} width={44} tick={{ fontSize: 12, fill: AXIS }} stroke={GRID} tickLine={false} />
           <Tooltip content={<KMTooltip />} />
           <ReferenceLine y={0.5} stroke={AXIS} strokeDasharray="4 4" strokeWidth={1}>
             <Label value="50%" position="insideTopRight" style={{ fontSize: 10, fill: AXIS }} />
           </ReferenceLine>
-          {showCI && <Area type="stepAfter" dataKey="highBand" stroke="none" fill={KM_HIGH_COLOR} fillOpacity={0.13} isAnimationActive={false} activeDot={false} />}
-          {showCI && <Area type="stepAfter" dataKey="lowBand" stroke="none" fill={KM_LOW_COLOR} fillOpacity={0.13} isAnimationActive={false} activeDot={false} />}
-          <Line type="stepAfter" dataKey="high" stroke={KM_HIGH_COLOR} strokeWidth={2.25} dot={false} isAnimationActive={false} />
-          <Line type="stepAfter" dataKey="low" stroke={KM_LOW_COLOR} strokeWidth={2.25} strokeDasharray="6 3" dot={false} isAnimationActive={false} />
+          {showCI && <Area type="stepAfter" dataKey="highBand" stroke="none" fill={KM_HIGH_COLOR} fillOpacity={0.12} isAnimationActive={false} activeDot={false} />}
+          {showCI && <Area type="stepAfter" dataKey="lowBand" stroke="none" fill={KM_LOW_COLOR} fillOpacity={0.12} isAnimationActive={false} activeDot={false} />}
+          <Line type="stepAfter" dataKey="high" stroke={KM_HIGH_COLOR} strokeWidth={2.75} dot={false} isAnimationActive={false} />
+          <Line type="stepAfter" dataKey="low" stroke={KM_LOW_COLOR} strokeWidth={2} dot={false} isAnimationActive={false} />
           <Scatter data={r.censHigh} dataKey="S" isAnimationActive={false} shape={(p: { cx?: number; cy?: number }) => <Cross {...p} color={KM_HIGH_COLOR} />} />
           <Scatter data={r.censLow} dataKey="S" isAnimationActive={false} shape={(p: { cx?: number; cy?: number }) => <Cross {...p} color={KM_LOW_COLOR} />} />
         </ComposedChart>
@@ -94,11 +95,11 @@ const KMFigure = ({ data: r, showCI, title, provenance, actions, height = 380, h
       {/* Explicit legend so line style, bands and censor marks are all explained */}
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-foreground" data-testid="km-legend">
         <li className="flex items-center gap-1.5">
-          <svg width="24" height="8" aria-hidden="true"><line x1="0" y1="4" x2="24" y2="4" stroke={KM_HIGH_COLOR} strokeWidth="2.5" /></svg>
+          <svg width="24" height="8" aria-hidden="true"><line x1="0" y1="4" x2="24" y2="4" stroke={KM_HIGH_COLOR} strokeWidth="3" strokeLinecap="round" /></svg>
           High {r.gene} (n={r.highN})
         </li>
         <li className="flex items-center gap-1.5">
-          <svg width="24" height="8" aria-hidden="true"><line x1="0" y1="4" x2="24" y2="4" stroke={KM_LOW_COLOR} strokeWidth="2.5" strokeDasharray="6 3" /></svg>
+          <svg width="24" height="8" aria-hidden="true"><line x1="0" y1="4" x2="24" y2="4" stroke={KM_LOW_COLOR} strokeWidth="2" strokeLinecap="round" /></svg>
           Low {r.gene} (n={r.lowN})
         </li>
         {showCI && (
@@ -117,7 +118,7 @@ const KMFigure = ({ data: r, showCI, title, provenance, actions, height = 380, h
         <div className="mt-4">
           <h4 className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">Number at risk</h4>
           <div className="overflow-x-auto -mx-1 px-1" tabIndex={0} role="region" aria-label="Number at risk table, scrollable">
-            <table className="tabular-nums">
+            <table className="tabular-nums rd-mono text-[12px]">
               <caption className="sr-only">Patients still at risk at each time point, by {r.gene} group</caption>
               <thead>
                 <tr>

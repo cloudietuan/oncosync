@@ -48,6 +48,13 @@ describe('sample exports', () => {
     expect(csv).not.toContain('Fictional');
   });
 
+  it('every CSV row carries a data_type column', () => {
+    const f = sampleCsv({ title: 'T', dataset: 'fictional', rows: [['A', 'B']], table: { head: ['x'], body: [['1']] } });
+    expect(f).toContain('A,B,FICTIONAL');
+    expect(f).toContain('1,FICTIONAL');
+    expect(sampleCsv({ title: 'T', dataset: 'gse62452', rows: [['A', 'B']] })).toContain('A,B,OBSERVED');
+  });
+
   it('PDF builds with the watermark', async () => {
     const doc = await samplePdf({ title: 'Sample', dataset: 'fictional', rows: [['A', 'B']], table: { head: ['x'], body: [['1']] } });
     expect(doc.getNumberOfPages()).toBe(1);

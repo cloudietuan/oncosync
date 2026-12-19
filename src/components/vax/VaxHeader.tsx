@@ -39,7 +39,7 @@ const VaxHeader = ({ onOpenMethods }: VaxHeaderProps) => {
         <div className="w-px h-5 bg-foreground/10 mx-1 hidden sm:block" aria-hidden="true" />
         <img src={logo} alt="" width={28} height={28} className="w-7 h-7 rounded-lg shrink-0 object-contain" />
         <div className="min-w-0 flex flex-col justify-center">
-          <p className="text-[15px] font-bold text-foreground tracking-tight truncate leading-tight" style={{ fontFamily: "'IBM Plex Serif', Georgia, serif" }}>
+          <p className="text-[15px] font-bold text-foreground tracking-tight truncate leading-tight">
             OncoSync
           </p>
           <p className="text-[11px] text-muted-foreground font-medium tracking-wide hidden md:block leading-tight">
