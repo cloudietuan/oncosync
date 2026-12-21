@@ -689,3 +689,16 @@ tr:hover td { background: hsl(var(--background)); }
 /* Observed GEO badge: solid accent, the one place the accent fills a chip */
 .rd-badge-observed { background: #3451D1 !important; color: #fff !important; }
 .dark .rd-badge-observed { background: #8FA2F0 !important; color: #0F1B2D !important; }
+
+/* Redesign round 2: Rondesignlab-style card grid primitives */
+.rd-panel { background: hsl(var(--card)); border: 1px solid hsl(var(--border) / .6); border-radius: 28px; box-shadow: var(--rd-shadow-md); padding: 24px; }
+@media (max-width: 639px) { .rd-panel { border-radius: 22px; padding: 20px; } }
+.rd-tag { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; box-shadow: var(--rd-shadow-sm); }
+.rd-icon-dot { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--muted-foreground)); }
+.rd-round-btn { display: inline-flex; flex-shrink: 0; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 999px; background: hsl(var(--foreground)); color: hsl(var(--background)); transition: transform .18s var(--rd-ease); }
+.group:hover .rd-round-btn, .rd-round-btn:hover { transform: rotate(45deg); }
+.rd-pill-dark, .rd-pill-light { display: inline-flex; min-height: 46px; align-items: center; gap: 8px; border-radius: 999px; padding: 0 20px; font-size: 14px; font-weight: 600; transition: box-shadow .18s var(--rd-ease); }
+.rd-pill-dark { background: hsl(var(--foreground)); color: hsl(var(--background)); }
+.rd-pill-light { background: hsl(var(--card)); color: hsl(var(--foreground)); box-shadow: var(--rd-shadow-sm); }
+.rd-pill-light:hover, .rd-pill-dark:hover { box-shadow: var(--rd-shadow-md); }
+@media (prefers-reduced-motion: reduce) { .rd-round-btn { transition: none; } .group:hover .rd-round-btn { transform: none; } }
