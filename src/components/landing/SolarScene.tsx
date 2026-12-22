@@ -12,8 +12,8 @@ const project = ([x, y, z]: V3): [number, number] => [CX + x * S, FLOOR - (y * M
 const pts = (vs: V3[]) => vs.map(v => project(v).map(n => n.toFixed(1)).join(',')).join(' ');
 const spin = ([x, y, z]: V3, a: number): V3 => [x * Math.cos(a) + z * Math.sin(a), y, z * Math.cos(a) - x * Math.sin(a)];
 
-/** The sun sits in the sky where the pointer is. That spot also sets the direction it shines from. */
-const sunSpot = (p: Pose) => ({ x: CX + (p.turn / 0.95) * 160, y: 118 - ((p.tilt - 0.35) / 0.8) * 86 });
+/** The sun sits in the sky near the pointer, high enough to stay off the labels. That spot also sets the direction it shines from. */
+const sunSpot = (p: Pose) => ({ x: CX + (p.turn / 0.95) * 160, y: 92 - ((p.tilt - 0.35) / 0.8) * 60 });
 const sunAt = (fx: number, fy: number): Pose => ({ turn: (fx - 0.5) * 1.9, tilt: 1.15 - clamp(fy / 0.6, 0, 1) * 0.8 });
 
 const MINI_AT: Record<Mini, V3> = { left: [-1.2, 0, 0], right: [1.2, 0, 0], top: [0, 0.98, 0], bottom: [0, -0.98, 0] };

@@ -69,7 +69,7 @@ export function CarScene() {
           {cup.current && (
             <g transform={`translate(${cup.current.x} ${cup.current.y})`} data-cup>
               <circle r="13" cx="2" cy="3" fill="#000" opacity=".35" />
-              <circle r="13" fill="#D9432F" stroke={INK} strokeWidth="1.5" /><circle r="9" fill="#fff" />
+              <circle r="13" fill="#fff" stroke={INK} strokeWidth="1.5" /><circle r="9" fill="#E9E4DF" stroke="#BDB5AE" />
             </g>
           )}
 

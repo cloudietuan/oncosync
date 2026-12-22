@@ -134,7 +134,7 @@ export function Capsid() {
         </div>
         <figcaption className="text-[13.5px] leading-relaxed text-white/75">
           The shell is the real Qβ structure, one bead per amino acid, {COATS} copies of one protein. The green pieces show our idea. We never built it.{' '}
-          <a href="https://www.rcsb.org/structure/1QBE" target="_blank" rel="noreferrer" className="text-white underline underline-offset-2">PDB 1QBE, Golmohammadi 1996</a>
+          <a href="https://www.rcsb.org/structure/1QBE" target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center text-white underline underline-offset-2">PDB 1QBE, Golmohammadi 1996</a>
         </figcaption>
       </div>
     </figure>
