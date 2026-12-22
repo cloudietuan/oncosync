@@ -2,7 +2,7 @@ import { isGeo } from '@/data/gse62452';
 import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { TriangleAlert, BookOpen, Info } from 'lucide-react';
+import { BookOpen, Info } from 'lucide-react';
 import Overview from '@/components/vax/Overview';
 import DataBadge, { KIND_TO_DATASET, type DataKind } from '@/components/vax/DataBadge';
 import ProvenanceLabel from '@/components/vax/ProvenanceLabel';
@@ -74,10 +74,6 @@ const Index = () => {
   return (
     <div className="rd-stage min-h-screen text-foreground">
       <a href="#main-content" className="sr-only-focusable fixed left-2 top-2 z-[200] rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background">Skip to content</a>
-      <div role="note" className="rd-proto-banner sticky top-0 z-30 gap-2 px-4 py-1.5 text-[12.5px] sm:text-[13px] text-center">
-        <TriangleAlert size={15} aria-hidden="true" className="shrink-0" /><span><strong>Research prototype. Not for clinical use.</strong> Do not enter patient data.{' '}
-        <Link to="/access" className="underline underline-offset-2">Production access</Link></span>
-      </div>
 
       <div className="mx-auto max-w-[1440px] flex gap-5 lg:gap-7 px-3 sm:px-5 lg:px-7 pt-4">
         <Rail tab={tab} setTab={setTab} />
@@ -123,7 +119,7 @@ const Index = () => {
           </AnimatePresence>
 
           <footer className="mt-12 pt-5 border-t border-foreground/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[12.5px] text-muted-foreground">
-            <p>© 2026 OncoSync · Research prototype, not for clinical use</p>
+            <p>© 2026 OncoSync · Built by John Vu · Not for clinical use</p>
             <p>
               <button type="button" onClick={() => setTab(METHODS_TAB)} className="underline underline-offset-2 hover:text-foreground min-h-[44px] px-1">Methods &amp; sources</button>
               {' · '}

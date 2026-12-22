@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { Object3D } from '@/components/rd/Clay';
 
 /**
@@ -42,11 +42,7 @@ const ProductionAccess = () => (
   <div className="min-h-screen bg-background">
     <header className="h-14 px-4 sm:px-6 flex items-center gap-3 border-b border-foreground/5 sticky top-0 bg-background/95 backdrop-blur z-10">
       <Link to="/?tab=11" className="vax-btn-ghost min-h-[44px] -ml-2"><ArrowLeft size={16} aria-hidden="true" /> Sample workspace</Link>
-      <span className="vax-badge-amber ml-auto">Research prototype</span>
     </header>
-    <div role="note" className="rd-proto-banner sticky top-14 z-10 gap-2 px-4 text-[13px] text-center">
-      <TriangleAlert size={15} aria-hidden="true" className="shrink-0" /><span><strong>Research prototype. Not for clinical use.</strong> Nothing on this page is built yet.</span>
-    </div>
     <main id="main-content" className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
       <div className="rd-hero">
         <div className="flex items-start gap-5">

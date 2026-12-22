@@ -154,7 +154,7 @@ const MethodsSources = () => {
             <span className="rd-dot-label text-[11px] text-white/60">Read this first</span>
           </div>
           <div>
-            <p className="rd-display text-[28px] md:text-[34px] leading-[1.1] text-white">Research prototype. Not for clinical use.</p>
+            <p className="rd-display text-[28px] md:text-[34px] leading-[1.1] text-white">Educational project. Not for clinical use.</p>
             <p className="text-[13.5px] text-white/70 mt-3 max-w-[60ch] leading-relaxed">
               OncoSync is an educational, hypothesis-generating tool. It is not a medical device, has not been validated, and must not be used to diagnose, treat or make decisions about any patient.
               The Qβ–APOC1 vaccine is a research concept; no efficacy or safety data for it exist in this app.

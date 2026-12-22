@@ -392,7 +392,6 @@ const StartHere = ({ onOpenWorkspace }: { onOpenWorkspace?: () => void }) => {
           </ol>
         </section>
       </div>
-      <PrototypeNotice />
 
       {resumed && role && (
         <div className="flex flex-wrap items-center gap-2 text-[13px] rounded-full bg-white/70 border border-white px-5 py-3" role="status">

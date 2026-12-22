@@ -62,9 +62,8 @@ describe('sample exports', () => {
 });
 
 describe('Start here', () => {
-  it('opens with the prototype notice and three roles, no sign-in', () => {
+  it('opens with three roles and no sign-in', () => {
     renderStart();
-    expect(screen.getAllByText(/Research prototype\. Not for clinical use\./).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('radio')).toHaveLength(3);
     expect(screen.queryByLabelText(/password|NPI/i)).toBeNull();
   });
