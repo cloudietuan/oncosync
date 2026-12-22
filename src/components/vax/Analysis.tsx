@@ -16,6 +16,7 @@ import ReproducePanel from './ReproducePanel';
 import ProvenanceLabel from './ProvenanceLabel';
 import { StaggerGrid, StaggerItem, FadeSection } from './MotionWrappers';
 import { SectionHead } from '@/components/rd/Section';
+import { PatientStrip } from '@/components/rd/PatientStrip';
 import { jStat, coxPH, coxMultivariate, welchTTest, type MultiCoxResult } from '@/lib/statistics';
 import { computeKMFigure, kmFigureCsv } from '@/lib/kmAnalysis';
 import { formatP as fmtP } from '@/lib/format';
@@ -287,6 +288,11 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
             <StaggerItem><StatCard label="Median OS (low)" value={fmtDays(r.medianLow)} /></StaggerItem>
           </StaggerGrid>
 
+          <div className="rd-solid p-4 sm:p-5">
+            <p className="text-[13px] font-medium mb-3">Each patient at this cutoff <span className="font-normal text-muted-foreground">· drag the cutoff above and watch them switch sides</span></p>
+            <PatientStrip cohort={r.cohort} threshold={r.threshold} gene={targetGene} />
+          </div>
+
           <SectionHead num="03" title="Charts and tests" sub="switch views below" />
           <div className="vax-tab-bar overflow-x-auto !flex-nowrap max-w-full" role="tablist" aria-label="Analysis views">
             {visibleTabs.map(t => (
@@ -331,12 +337,18 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
                   isDefault={isDefaultKM(kmConfig)}
                   onReproduce={applyKMDefaults}
                 />
-                <div className="vax-card-compact flex flex-col justify-center gap-2 lg:w-56">
-                  <p className="text-[13px] font-semibold">Figure data</p>
-                  <button type="button" onClick={downloadKM} className="vax-btn-secondary min-h-[44px] text-[13px]">
-                    <Download size={14} aria-hidden="true" /> Download CSV
+                <div className="rd-ink rd-tilt flex flex-col gap-3 p-5 lg:w-64">
+                  <p className="text-[12px] uppercase tracking-[.14em] text-white/55">At a glance</p>
+                  <dl className="grid grid-cols-2 gap-2">
+                    {[[r.n, 'patients'], [r.events, 'deaths'], [r.highN, 'high group'], [r.lowN, 'low group']].map(([v, l]) => (
+                      <div key={l as string} className="rounded-2xl bg-white/10 px-3 py-2.5"><dd className="rd-dot text-[24px] text-white">{v}</dd><dt className="text-[11px] text-white/65 mt-0.5">{l}</dt></div>
+                    ))}
+                  </dl>
+                  <p className="rounded-full bg-white/10 px-3 py-1.5 text-center font-mono text-[11.5px] text-white/85">p = {r.logRank.p.toFixed(3)}{r.logRank.p >= 0.05 ? ' · not significant' : ''}</p>
+                  <button type="button" onClick={downloadKM} className="mt-auto inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[var(--rd-lime)] px-4 text-[13px] font-semibold text-[#1E1C1B]">
+                    <Download size={14} aria-hidden="true" /> Download figure data
                   </button>
-                  <p className="text-[11.5px] text-muted-foreground">Curve values with 95% CI, at-risk counts and a provenance header.</p>
+                  <p className="text-[11px] text-white/55">CSV with curve values, 95% CI, at-risk counts and a provenance header.</p>
                 </div>
               </div>
             </FadeSection>
