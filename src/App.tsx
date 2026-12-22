@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { MotionConfig } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -26,6 +26,12 @@ const AppInner = () => {
   return null;
 };
 
+/** Sits inside Suspense, so its effect only runs once the first page has loaded. Tells the loading screen (public/boot.js) to leave. */
+const BootReady = () => {
+  useEffect(() => { window.dispatchEvent(new Event("oncosync:ready")); }, []);
+  return null;
+};
+
 const RouteFallback = () => (
   <div className="min-h-screen bg-background" role="status" aria-live="polite">
     <span className="sr-only">Loading…</span>
@@ -42,6 +48,7 @@ const App = () => (
         <AppInner />
         <BrowserRouter>
           <Suspense fallback={<RouteFallback />}>
+            <BootReady />
             <Routes>
               <Route path="/" element={<HomeOrApp />} />
               <Route path="/about" element={<Landing />} />

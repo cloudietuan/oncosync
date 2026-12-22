@@ -14,11 +14,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Doto:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" />
     <title>OncoSync · Does APOC1 predict pancreatic cancer survival?</title>
-    <meta name="description" content="OncoSync: an open look at whether APOC1 predicts pancreatic cancer survival, using real public patient data (NCBI GEO GSE62452). Research prototype." />
+    <meta name="description" content="Comparing survival for pancreatic cancer patients with high and low APOC1, using public data from NCBI GEO. A student research project by John Vu. Not for clinical use." />
     <meta name="author" content="OncoSync" />
 
     <meta property="og:title" content="OncoSync · Does APOC1 predict pancreatic cancer survival?" />
-    <meta property="og:description" content="An open look at whether one gene predicts pancreatic cancer survival, using real public patient data. Research prototype, not for clinical use." />
+    <meta property="og:description" content="Comparing survival for pancreatic cancer patients with high and low APOC1, using public data from NCBI GEO. A student research project, not for clinical use." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/og-image.png" />
 
@@ -27,6 +27,20 @@
   </head>
 
   <body>
+    <!-- Loading screen. 65 dots, one per patient in the analysis: 33 high APOC1 (blue), 32 low (orange). Removed by the app once the first page is ready. -->
+    <div id="boot" data-high="33" data-low="32" role="status" aria-label="Loading OncoSync">
+      <style>
+        #boot{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;background:#1E1C1B;color:#F6F2EE;font-family:Outfit,system-ui,sans-serif;transition:clip-path .65s cubic-bezier(.7,0,.2,1);clip-path:inset(0 0 0 0)}
+        #boot.out{clip-path:inset(0 0 100% 0);pointer-events:none}
+        #boot canvas{width:min(86vw,560px);height:220px}
+        #boot b{font:700 54px/1 Doto,'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;margin-top:20px}
+        #boot p{margin:10px 0 0;font-size:14px;color:rgba(246,242,238,.75)}
+        @media (prefers-reduced-motion:reduce){#boot{transition:none}}
+      </style>
+      <canvas aria-hidden="true"></canvas><b aria-hidden="true">0</b><p aria-hidden="true">patients loaded</p>
+    </div>
+    <noscript><style>#boot{display:none!important}</style></noscript>
+    <script src="/boot.js"></script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
