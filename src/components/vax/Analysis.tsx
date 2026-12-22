@@ -279,7 +279,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
 
           <StaggerGrid className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <StaggerItem><StatCard tone="ink" label="High expression" value={r.highN} sub={`${targetGene} ≥ ${r.threshold.toFixed(2)}`} /></StaggerItem>
-            <StaggerItem><StatCard label="Low expression" value={r.lowN} sub={`${targetGene} < ${r.threshold.toFixed(2)}`} /></StaggerItem>
+            <StaggerItem><StatCard tone="blob" label="Low expression" value={r.lowN} sub={`${targetGene} < ${r.threshold.toFixed(2)}`} /></StaggerItem>
             <StaggerItem><StatCard label="Median OS (high)" value={fmtDays(r.medianHigh)} tooltip={{ term: 'Median overall survival', definition: 'Earliest time at which the Kaplan-Meier estimate falls to 50% or below. "Not reached" means it never does in follow-up.' }} /></StaggerItem>
             <StaggerItem><StatCard label="Median OS (low)" value={fmtDays(r.medianLow)} /></StaggerItem>
           </StaggerGrid>
