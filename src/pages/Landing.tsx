@@ -12,6 +12,7 @@ import { DATASETS } from '@/data/provenance';
 import { LogoMark, Wordmark, HelixOrb } from '@/components/rd/Logo';
 import { usePointerFX, ScrollProgress } from '@/components/rd/Interact';
 import { VlpClay } from '@/components/rd/Clay';
+import { PosterPaper } from '@/components/landing/PosterPaper';
 
 const LandingKMFigure = lazy(() => import('@/components/landing/LandingKM'));
 
@@ -166,11 +167,9 @@ const Landing = () => {
                 </motion.li>
               ))}
             </ol>
-            <motion.p {...reveal} className="rd-tag self-start text-[12.5px]">
-              I also started my school's Science Fair Club to help younger students get their first project going.
-            </motion.p>
           </div>
         </div>
+        <motion.div {...reveal}><PosterPaper /></motion.div>
       </section>
 
       {/* Study brief: question, one result, limitations, methods */}
