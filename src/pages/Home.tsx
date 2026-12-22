@@ -3,9 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, LayoutGrid, ChartSpline, BookOpen, Sparkles, Trophy, type LucideIcon } from 'lucide-react';
 import { LogoMark, Wordmark, Helix } from '@/components/rd/Logo';
 import { usePointerFX, ScrollProgress } from '@/components/rd/Interact';
-import { PatientStrip } from '@/components/rd/PatientStrip';
-import { CountUp } from '@/components/rd/Clay';
-import { KMSpark } from '@/components/vax/Overview';
+import { CohortPlayer } from '@/components/landing/CohortPlayer';
 import { useDefaultKM } from '@/components/landing/LandingKMText';
 import { geoSummary as geo } from '@/data/gse62452';
 
@@ -37,7 +35,7 @@ const Home = () => {
   ];
 
   return (
-    <div className="rd-stage min-h-screen overflow-x-hidden text-foreground">
+    <div className="rd-stage min-h-screen overflow-x-clip text-foreground">
       <ScrollProgress />
       <a href="#main-content" className="sr-only-focusable fixed left-2 top-2 z-[200] rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background">Skip to content</a>
 
@@ -45,7 +43,7 @@ const Home = () => {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 rounded-full border border-white/70 bg-white/55 pl-3 pr-2 shadow-[var(--rd-shadow-md)] backdrop-blur-xl">
           <Link to="/" className="rd-brand flex min-h-[44px] items-center gap-2.5" aria-label="OncoSync home"><LogoMark size={36} /><Wordmark /></Link>
           <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-1.5">
-            <a href="#how" className="rd-row !hidden !px-3.5 md:!inline-flex">How it works</a>
+            <a href="#how" className="rd-row !hidden !px-3.5 md:!inline-flex">Try it</a>
             <Link to="/about" className="rd-row !hidden !px-3.5 sm:!inline-flex">The story</Link>
             <Link to="/app?tab=0" className="rd-pill-dark !min-h-[44px] !px-4 text-[14px]">Open app <ArrowUpRight size={15} aria-hidden="true" /></Link>
           </nav>
@@ -56,12 +54,12 @@ const Home = () => {
         {/* Hero: a big spinning helix and the question in one line. */}
         <section aria-labelledby="home-title" className="relative mx-auto grid max-w-6xl items-center gap-6 px-4 pt-10 sm:px-6 sm:pt-16 lg:grid-cols-[1.1fr_.9fr]">
           <motion.div {...rise()}>
-            <p className="rd-chip"><span className="rd-chip-dot">↳</span>A student cancer-data project</p>
-            <h1 id="home-title" className="rd-display mt-6 text-[44px] sm:text-[68px] lg:text-[84px]">
-              One gene.<br />{geo.eligible} patients.<br /><span className="text-foreground/40">An honest answer.</span>
+            <p className="rd-chip"><span className="rd-chip-dot">↳</span>A student project by John Vu</p>
+            <h1 id="home-title" className="rd-display mt-6 text-[42px] sm:text-[60px] lg:text-[70px]">
+              Does APOC1 matter in pancreatic cancer? <span className="text-foreground/50">I checked {geo.eligible} patients.</span>
             </h1>
             <p className="mt-6 max-w-[48ch] text-[16px] leading-relaxed text-muted-foreground">
-              OncoSync asks whether pancreatic tumours with more APOC1 mean shorter survival, using real public data. You can rerun every test yourself, right in the browser.
+              APOC1 was the target in my senior science fair project, a vaccine idea for pancreatic cancer. So I took a public dataset and looked at whether patients with more of it had shorter survival. You can rerun it all here.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link to="/app?tab=0" className="vax-btn-primary justify-center min-h-[52px] px-7 text-[15px]">Open the dashboard <ArrowRight size={17} aria-hidden="true" /></Link>
@@ -90,43 +88,20 @@ const Home = () => {
           </div>
         </div>
 
-        {/* How it works: three steps, each with the real visual. */}
-        <section id="how" aria-labelledby="how-title" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-20 sm:px-6 sm:pt-28">
-          <motion.div {...rise()} className="rd-section-head"><span className="rd-num" aria-hidden="true">01</span><h2 id="how-title">How it works <span className="rd-section-sub">three steps, real data</span></h2><span className="rd-rule" aria-hidden="true" /></motion.div>
-          <div className="mt-6 grid gap-4 sm:gap-5 lg:grid-cols-12">
-            <motion.article {...rise()} className="rd-blob rd-blob-ocean rd-tilt flex min-h-[260px] flex-col p-6 sm:p-8 lg:col-span-4">
-              <span className="rd-dot text-[40px]">1</span>
-              <h3 className="mt-auto text-[24px] font-light">Measure one gene</h3>
-              <p className="mt-2 text-[14px] text-white/80">APOC1 levels from tumour arrays in GSE62452, a public NCBI dataset of {geo.tumors} pancreatic tumours.</p>
-              <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-                {[[geo.tumors, 'tumours'], [geo.eligible, 'followed'], [geo.events, 'deaths']].map(([v, l]) => (
-                  <div key={l as string} className="rounded-2xl bg-white/15 py-2.5"><p className="rd-dot text-[22px]"><CountUp value={v as number} /></p><p className="text-[11px] text-white/75">{l}</p></div>
-                ))}
-              </div>
-            </motion.article>
-            <motion.article {...rise(0.08)} className="rd-solid flex flex-col p-6 sm:p-8 lg:col-span-8">
-              <div className="flex items-start gap-4"><span className="rd-dot text-[40px]">2</span><div><h3 className="text-[24px] font-light">Split patients by level</h3><p className="mt-1 text-[14px] text-muted-foreground">Every stalk is a real patient. Hover or tap one to read it.</p></div></div>
-              <div className="mt-auto pt-6">{r && <PatientStrip cohort={r.cohort} threshold={r.threshold} gene={r.gene} />}</div>
-            </motion.article>
-            <motion.article {...rise()} className="rd-solid flex flex-col p-6 sm:p-8 lg:col-span-7">
-              <div className="flex items-start gap-4"><span className="rd-dot text-[40px]">3</span><div><h3 className="text-[24px] font-light">Compare survival</h3><p className="mt-1 text-[14px] text-muted-foreground">Kaplan-Meier curves for the high (blue) and low (orange) groups. Drag across to read them.</p></div></div>
-              <div className="mt-auto pt-6">{r && <KMSpark chart={r.chart} tall />}</div>
-            </motion.article>
-            <motion.article {...rise(0.08)} className="rd-ink rd-tilt flex flex-col p-6 sm:p-8 lg:col-span-5">
-              <p className="text-[12px] uppercase tracking-[.14em] text-white/55">The honest answer</p>
-              <p className="mt-4 text-[26px] font-light leading-snug">No clear survival difference in this cohort.</p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                <span className="rounded-full bg-white/10 px-3 py-1.5 font-mono text-[12px] text-white/85">p = {p != null ? p.toFixed(3) : '…'} · not significant</span>
-                {r && <span className="rounded-full bg-white/10 px-3 py-1.5 font-mono text-[12px] text-white/85">HR {r.hrGroup.toFixed(2)} · CI {r.hrGroupCI[0].toFixed(2)}–{r.hrGroupCI[1].toFixed(2)}</span>}
-              </div>
-              <p className="mt-auto pt-6 text-[13px] text-white/65">A small cohort and one cutpoint. The next step is a second, independent dataset.</p>
-            </motion.article>
-          </div>
+        {/* The analysis itself, playable. */}
+        <section id="how" aria-labelledby="how-title" className="mx-auto max-w-6xl scroll-mt-24 px-3 pt-20 sm:px-6 sm:pt-28">
+          <motion.div {...rise()} className="px-1">
+            <h2 id="how-title" className="rd-display max-w-[16ch] text-[38px] sm:text-[60px]">Watch it happen, then try to break it.</h2>
+            <p className="mt-4 max-w-[56ch] text-[16px] leading-relaxed text-muted-foreground">
+              These are {geo.eligible} real people from GSE62452, a public NCBI dataset. Press play to follow them through the study. Then drag the cutoff between high and low APOC1 and see if you can make the difference look real.
+            </p>
+          </motion.div>
+          <div className="mt-8">{r && <CohortPlayer r={r} />}</div>
         </section>
 
         {/* The four screens. */}
         <section aria-labelledby="screens-title" className="mx-auto max-w-6xl px-4 pt-20 sm:px-6 sm:pt-28">
-          <motion.div {...rise()} className="rd-section-head"><span className="rd-num" aria-hidden="true">02</span><h2 id="screens-title">Inside the app <span className="rd-section-sub">four screens</span></h2><span className="rd-rule" aria-hidden="true" /></motion.div>
+          <motion.div {...rise()} className="rd-section-head"><span className="rd-num" aria-hidden="true">+</span><h2 id="screens-title">Inside the app <span className="rd-section-sub">four screens</span></h2><span className="rd-rule" aria-hidden="true" /></motion.div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
             {[
               { to: '/app?tab=0', num: '01', icon: LayoutGrid, title: 'Dashboard', desc: 'The question and the answer on one screen.', tone: 'rd-glass' },
@@ -142,8 +117,8 @@ const Home = () => {
           <motion.div {...rise()} className="rd-blob rd-blob-ember relative grid gap-6 overflow-hidden p-7 sm:p-12 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
               <p className="rd-chip !border-white/30 !bg-white/20 !text-white"><Trophy size={13} aria-hidden="true" />Where it started</p>
-              <h2 id="story-title" className="rd-display mt-5 max-w-[20ch] text-[34px] sm:text-[52px]">A science fair idea, rebuilt with real data.</h2>
-              <p className="mt-4 max-w-[52ch] text-[15px] text-white/85">It began as a vaccine concept for my senior science fair. This site is the follow-up: checking the biology against real patients before anyone builds anything.</p>
+              <h2 id="story-title" className="rd-display mt-5 max-w-[20ch] text-[34px] sm:text-[52px]">This started at my high school science fair.</h2>
+              <p className="mt-4 max-w-[52ch] text-[15px] text-white/85">My senior project was a vaccine idea that was never built or tested. This site is me going back to check if the target even makes sense.</p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
               <Link to="/about" className="rd-pill-dark justify-center !bg-white !text-[var(--rd-ink)] min-h-[52px] px-7 text-[15px]">Read the full story <ArrowRight size={16} aria-hidden="true" /></Link>

@@ -25,7 +25,7 @@ const LAST_TAB_KEY = 'oncosync-last-tab';
 
 /** Four screens. IDs match the old app so links like ?tab=3 keep working. */
 const TABS: Record<number, { title: string; lead?: string; desc: string; data?: DataKind[] }> = {
-  0: { title: 'Does APOC1', lead: 'predict survival?', desc: 'An open look at whether one gene predicts pancreatic cancer survival, using real patient data.', data: ['geo'] },
+  0: { title: 'Does APOC1', lead: 'predict survival?', desc: 'Comparing survival for pancreatic cancer patients with high and low APOC1, using public data from NCBI GEO.', data: ['geo'] },
   3: { title: 'Survival by', lead: 'APOC1 level', desc: 'Kaplan-Meier, log-rank and Cox models on 65 tumours from GSE62452.', data: ['geo'] },
   10: { title: 'Methods', lead: '& sources', desc: 'Where the data come from, how the statistics work, and what this cannot tell you.' },
   11: { title: 'Practice', lead: 'workspace', desc: 'A practice workspace with made-up records. Pick a role and finish one task in about a minute.' },
