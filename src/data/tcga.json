@@ -1,0 +1,913 @@
+{
+ "curated": 151,
+ "profiled": 177,
+ "dropped": [],
+ "samples": [
+  {
+   "id": "TCGA-2J-AAB1-01",
+   "months": 2.169839235,
+   "status": 1,
+   "apoc1": 10.14867
+  },
+  {
+   "id": "TCGA-2J-AAB4-01",
+   "months": 23.96686064,
+   "status": 0,
+   "apoc1": 10.4838
+  },
+  {
+   "id": "TCGA-2J-AAB6-01",
+   "months": 9.632771148,
+   "status": 1,
+   "apoc1": 9.61908
+  },
+  {
+   "id": "TCGA-2J-AAB8-01",
+   "months": 2.630108163,
+   "status": 0,
+   "apoc1": 10.71503
+  },
+  {
+   "id": "TCGA-2J-AAB9-01",
+   "months": 20.61347273,
+   "status": 1,
+   "apoc1": 10.52729
+  },
+  {
+   "id": "TCGA-2J-AABA-01",
+   "months": 19.95594569,
+   "status": 1,
+   "apoc1": 9.52649
+  },
+  {
+   "id": "TCGA-2J-AABE-01",
+   "months": 22.22441398,
+   "status": 0,
+   "apoc1": 9.22818
+  },
+  {
+   "id": "TCGA-2J-AABF-01",
+   "months": 22.71755926,
+   "status": 1,
+   "apoc1": 11.07607
+  },
+  {
+   "id": "TCGA-2J-AABH-01",
+   "months": 42.31186508,
+   "status": 0,
+   "apoc1": 10.56587
+  },
+  {
+   "id": "TCGA-2J-AABI-01",
+   "months": 31.85718513,
+   "status": 0,
+   "apoc1": 7.514
+  },
+  {
+   "id": "TCGA-2J-AABK-01",
+   "months": 15.91215439,
+   "status": 0,
+   "apoc1": 11.37164
+  },
+  {
+   "id": "TCGA-2J-AABO-01",
+   "months": 14.4655949,
+   "status": 0,
+   "apoc1": 9.60408
+  },
+  {
+   "id": "TCGA-2J-AABR-01",
+   "months": 14.39984219,
+   "status": 0,
+   "apoc1": 10.82416
+  },
+  {
+   "id": "TCGA-2J-AABT-01",
+   "months": 10.4875563,
+   "status": 0,
+   "apoc1": 11.32429
+  },
+  {
+   "id": "TCGA-2J-AABU-01",
+   "months": 9.106749515,
+   "status": 1,
+   "apoc1": 8.71872
+  },
+  {
+   "id": "TCGA-2J-AABV-01",
+   "months": 21.43538153,
+   "status": 1,
+   "apoc1": 10.46194
+  },
+  {
+   "id": "TCGA-2L-AAQA-01",
+   "months": 4.701318342,
+   "status": 1,
+   "apoc1": 9.76369
+  },
+  {
+   "id": "TCGA-2L-AAQE-01",
+   "months": 22.4874248,
+   "status": 1,
+   "apoc1": 9.40911
+  },
+  {
+   "id": "TCGA-2L-AAQI-01",
+   "months": 3.38626426,
+   "status": 1,
+   "apoc1": 10.07822
+  },
+  {
+   "id": "TCGA-2L-AAQJ-01",
+   "months": 12.9532827,
+   "status": 1,
+   "apoc1": 10.90041
+  },
+  {
+   "id": "TCGA-2L-AAQL-01",
+   "months": 9.599894796,
+   "status": 1,
+   "apoc1": 12.6649
+  },
+  {
+   "id": "TCGA-3A-A9I5-01",
+   "months": 58.98017556,
+   "status": 0,
+   "apoc1": 9.29933
+  },
+  {
+   "id": "TCGA-3A-A9I7-01",
+   "months": 43.49541375,
+   "status": 0,
+   "apoc1": 10.15221
+  },
+  {
+   "id": "TCGA-3A-A9I9-01",
+   "months": 20.84360719,
+   "status": 1,
+   "apoc1": 12.35444
+  },
+  {
+   "id": "TCGA-3A-A9IB-01",
+   "months": 7.364302857,
+   "status": 1,
+   "apoc1": 10.82956
+  },
+  {
+   "id": "TCGA-3A-A9IC-01",
+   "months": 24.26274781,
+   "status": 1,
+   "apoc1": 11.12132
+  },
+  {
+   "id": "TCGA-3A-A9IH-01",
+   "months": 33.56675543,
+   "status": 0,
+   "apoc1": 10.06342
+  },
+  {
+   "id": "TCGA-3A-A9IU-01",
+   "months": 15.05736923,
+   "status": 1,
+   "apoc1": 10.30649
+  },
+  {
+   "id": "TCGA-3A-A9IX-01",
+   "months": 34.09277707,
+   "status": 0,
+   "apoc1": 9.87063
+  },
+  {
+   "id": "TCGA-3A-A9IZ-01",
+   "months": 10.12591643,
+   "status": 1,
+   "apoc1": 8.32509
+  },
+  {
+   "id": "TCGA-3A-A9J0-01",
+   "months": 24.42712957,
+   "status": 0,
+   "apoc1": 10.05687
+  },
+  {
+   "id": "TCGA-3E-AAAY-01",
+   "months": 75.12246441,
+   "status": 0,
+   "apoc1": 12.1973
+  },
+  {
+   "id": "TCGA-3E-AAAZ-01",
+   "months": 71.73620015,
+   "status": 1,
+   "apoc1": 10.0767
+  },
+  {
+   "id": "TCGA-F2-6879-01",
+   "months": 10.98070158,
+   "status": 1,
+   "apoc1": 9.02683
+  },
+  {
+   "id": "TCGA-F2-A44G-01",
+   "months": 7.660190025,
+   "status": 1,
+   "apoc1": 9.85736
+  },
+  {
+   "id": "TCGA-F2-A44H-01",
+   "months": 19.2655423,
+   "status": 0,
+   "apoc1": 11.43597
+  },
+  {
+   "id": "TCGA-F2-A7TX-01",
+   "months": 3.123253444,
+   "status": 1,
+   "apoc1": 10.24379
+  },
+  {
+   "id": "TCGA-F2-A8YN-01",
+   "months": 16.99707401,
+   "status": 0,
+   "apoc1": 11.00376
+  },
+  {
+   "id": "TCGA-FB-A4P5-01",
+   "months": 5.884867015,
+   "status": 1,
+   "apoc1": 10.39078
+  },
+  {
+   "id": "TCGA-FB-A4P6-01",
+   "months": 25.21616202,
+   "status": 0,
+   "apoc1": 9.2955
+  },
+  {
+   "id": "TCGA-FB-A545-01",
+   "months": 24.06548969,
+   "status": 1,
+   "apoc1": 7.45213
+  },
+  {
+   "id": "TCGA-FB-A5VM-01",
+   "months": 16.37242332,
+   "status": 1,
+   "apoc1": 11.14792
+  },
+  {
+   "id": "TCGA-FB-A78T-01",
+   "months": 12.32863202,
+   "status": 1,
+   "apoc1": 11.4941
+  },
+  {
+   "id": "TCGA-FB-AAPQ-01",
+   "months": 37.15027781,
+   "status": 1,
+   "apoc1": 8.65804
+  },
+  {
+   "id": "TCGA-FB-AAPS-01",
+   "months": 7.495808265,
+   "status": 0,
+   "apoc1": 12.0544
+  },
+  {
+   "id": "TCGA-FB-AAPU-01",
+   "months": 12.52589013,
+   "status": 1,
+   "apoc1": 8.52728
+  },
+  {
+   "id": "TCGA-FB-AAPY-01",
+   "months": 34.81605681,
+   "status": 1,
+   "apoc1": 12.10692
+  },
+  {
+   "id": "TCGA-FB-AAPZ-01",
+   "months": 23.53946806,
+   "status": 0,
+   "apoc1": 10.79307
+  },
+  {
+   "id": "TCGA-FB-AAQ0-01",
+   "months": 15.55051452,
+   "status": 1,
+   "apoc1": 7.31365
+  },
+  {
+   "id": "TCGA-FB-AAQ1-01",
+   "months": 4.043791301,
+   "status": 1,
+   "apoc1": 10.59464
+  },
+  {
+   "id": "TCGA-FB-AAQ2-01",
+   "months": 5.030081862,
+   "status": 1,
+   "apoc1": 8.02342
+  },
+  {
+   "id": "TCGA-FB-AAQ3-01",
+   "months": 1.019166913,
+   "status": 1,
+   "apoc1": 12.03932
+  },
+  {
+   "id": "TCGA-FB-AAQ6-01",
+   "months": 8.021829898,
+   "status": 1,
+   "apoc1": 9.23572
+  },
+  {
+   "id": "TCGA-H6-8124-01",
+   "months": 12.88753,
+   "status": 0,
+   "apoc1": 9.16484
+  },
+  {
+   "id": "TCGA-H6-A45N-01",
+   "months": 13.84094421,
+   "status": 1,
+   "apoc1": 10.26187
+  },
+  {
+   "id": "TCGA-HV-A5A3-01",
+   "months": 4.208173061,
+   "status": 1,
+   "apoc1": 9.21325
+  },
+  {
+   "id": "TCGA-HV-A5A4-01",
+   "months": 7.627313673,
+   "status": 0,
+   "apoc1": 10.56328
+  },
+  {
+   "id": "TCGA-HV-A5A5-01",
+   "months": 9.50126574,
+   "status": 0,
+   "apoc1": 11.182
+  },
+  {
+   "id": "TCGA-HV-A5A6-01",
+   "months": 66.93625275,
+   "status": 1,
+   "apoc1": 8.25804
+  },
+  {
+   "id": "TCGA-HV-A7OL-01",
+   "months": 8.284840714,
+   "status": 0,
+   "apoc1": 13.53852
+  },
+  {
+   "id": "TCGA-HV-AA8V-01",
+   "months": 30.24624388,
+   "status": 0,
+   "apoc1": 11.70311
+  },
+  {
+   "id": "TCGA-HV-AA8X-01",
+   "months": 17.49021929,
+   "status": 1,
+   "apoc1": 9.59108
+  },
+  {
+   "id": "TCGA-HZ-7919-01",
+   "months": 19.49567676,
+   "status": 1,
+   "apoc1": 9.5324
+  },
+  {
+   "id": "TCGA-HZ-7922-01",
+   "months": 0.131505408,
+   "status": 0,
+   "apoc1": 9.99836
+  },
+  {
+   "id": "TCGA-HZ-7925-01",
+   "months": 20.18608015,
+   "status": 1,
+   "apoc1": 10.08693
+  },
+  {
+   "id": "TCGA-HZ-7926-01",
+   "months": 17.02995036,
+   "status": 1,
+   "apoc1": 8.54616
+  },
+  {
+   "id": "TCGA-HZ-8001-01",
+   "months": 23.21070454,
+   "status": 0,
+   "apoc1": 10.65687
+  },
+  {
+   "id": "TCGA-HZ-8002-01",
+   "months": 12.03274485,
+   "status": 1,
+   "apoc1": 10.23472
+  },
+  {
+   "id": "TCGA-HZ-8003-01",
+   "months": 19.59430582,
+   "status": 1,
+   "apoc1": 11.80571
+  },
+  {
+   "id": "TCGA-HZ-8005-01",
+   "months": 3.945162245,
+   "status": 1,
+   "apoc1": 9.66249
+  },
+  {
+   "id": "TCGA-HZ-8315-01",
+   "months": 9.83002926,
+   "status": 1,
+   "apoc1": 11.0459
+  },
+  {
+   "id": "TCGA-HZ-8317-01",
+   "months": 12.42726107,
+   "status": 1,
+   "apoc1": 6.16702
+  },
+  {
+   "id": "TCGA-HZ-8519-01",
+   "months": 14.92586383,
+   "status": 0,
+   "apoc1": 10.18279
+  },
+  {
+   "id": "TCGA-HZ-8636-01",
+   "months": 17.91761186,
+   "status": 1,
+   "apoc1": 8.87899
+  },
+  {
+   "id": "TCGA-HZ-8637-01",
+   "months": 16.99707401,
+   "status": 1,
+   "apoc1": 12.15424
+  },
+  {
+   "id": "TCGA-HZ-A49G-01",
+   "months": 21.69839235,
+   "status": 0,
+   "apoc1": 10.35604
+  },
+  {
+   "id": "TCGA-HZ-A49H-01",
+   "months": 16.14228885,
+   "status": 0,
+   "apoc1": 7.53988
+  },
+  {
+   "id": "TCGA-HZ-A49I-01",
+   "months": 10.12591643,
+   "status": 1,
+   "apoc1": 9.23564
+  },
+  {
+   "id": "TCGA-HZ-A4BH-01",
+   "months": 6.378012296,
+   "status": 0,
+   "apoc1": 10.56583
+  },
+  {
+   "id": "TCGA-HZ-A4BK-01",
+   "months": 21.59976329,
+   "status": 0,
+   "apoc1": 11.01336
+  },
+  {
+   "id": "TCGA-HZ-A77O-01",
+   "months": 5.260216326,
+   "status": 1,
+   "apoc1": 11.21252
+  },
+  {
+   "id": "TCGA-HZ-A77P-01",
+   "months": 10.84919617,
+   "status": 0,
+   "apoc1": 9.30846
+  },
+  {
+   "id": "TCGA-HZ-A77Q-01",
+   "months": 1.084919617,
+   "status": 0,
+   "apoc1": 10.61036
+  },
+  {
+   "id": "TCGA-HZ-A8P0-01",
+   "months": 0.0,
+   "status": 0,
+   "apoc1": 9.42595
+  },
+  {
+   "id": "TCGA-HZ-A8P1-01",
+   "months": 0.230134464,
+   "status": 0,
+   "apoc1": 8.9124
+  },
+  {
+   "id": "TCGA-HZ-A9TJ-01",
+   "months": 19.82444028,
+   "status": 0,
+   "apoc1": 10.41622
+  },
+  {
+   "id": "TCGA-IB-7644-01",
+   "months": 12.9532827,
+   "status": 1,
+   "apoc1": 8.93018
+  },
+  {
+   "id": "TCGA-IB-7645-01",
+   "months": 49.38028076,
+   "status": 1,
+   "apoc1": 12.32202
+  },
+  {
+   "id": "TCGA-IB-7646-01",
+   "months": 4.767071046,
+   "status": 1,
+   "apoc1": 10.13227
+  },
+  {
+   "id": "TCGA-IB-7647-01",
+   "months": 21.89565046,
+   "status": 1,
+   "apoc1": 10.842
+  },
+  {
+   "id": "TCGA-IB-7649-01",
+   "months": 15.3532564,
+   "status": 1,
+   "apoc1": 12.20577
+  },
+  {
+   "id": "TCGA-IB-7651-01",
+   "months": 19.82444028,
+   "status": 1,
+   "apoc1": 11.24674
+  },
+  {
+   "id": "TCGA-IB-7652-01",
+   "months": 36.69000888,
+   "status": 0,
+   "apoc1": 11.78177
+  },
+  {
+   "id": "TCGA-IB-7885-01",
+   "months": 41.32557451,
+   "status": 0,
+   "apoc1": 11.20353
+  },
+  {
+   "id": "TCGA-IB-7886-01",
+   "months": 4.043791301,
+   "status": 1,
+   "apoc1": 9.67611
+  },
+  {
+   "id": "TCGA-IB-7887-01",
+   "months": 3.616398724,
+   "status": 1,
+   "apoc1": 9.16095
+  },
+  {
+   "id": "TCGA-IB-7888-01",
+   "months": 43.79130092,
+   "status": 1,
+   "apoc1": 10.56985
+  },
+  {
+   "id": "TCGA-IB-7889-01",
+   "months": 15.81352533,
+   "status": 1,
+   "apoc1": 11.6946
+  },
+  {
+   "id": "TCGA-IB-7890-01",
+   "months": 19.66005852,
+   "status": 1,
+   "apoc1": 9.90425
+  },
+  {
+   "id": "TCGA-IB-7891-01",
+   "months": 30.01610941,
+   "status": 1,
+   "apoc1": 11.72317
+  },
+  {
+   "id": "TCGA-IB-7893-01",
+   "months": 3.846533189,
+   "status": 1,
+   "apoc1": 9.23499
+  },
+  {
+   "id": "TCGA-IB-7897-01",
+   "months": 15.97790709,
+   "status": 1,
+   "apoc1": 10.15316
+  },
+  {
+   "id": "TCGA-IB-8126-01",
+   "months": 15.18887464,
+   "status": 0,
+   "apoc1": 9.55525
+  },
+  {
+   "id": "TCGA-IB-8127-01",
+   "months": 17.16145577,
+   "status": 0,
+   "apoc1": 10.5059
+  },
+  {
+   "id": "TCGA-IB-A5SO-01",
+   "months": 11.9998685,
+   "status": 1,
+   "apoc1": 12.04273
+  },
+  {
+   "id": "TCGA-IB-A5SP-01",
+   "months": 15.84640168,
+   "status": 0,
+   "apoc1": 10.35504
+  },
+  {
+   "id": "TCGA-IB-A5SQ-01",
+   "months": 7.199921097,
+   "status": 1,
+   "apoc1": 11.60043
+  },
+  {
+   "id": "TCGA-IB-A5SS-01",
+   "months": 15.12312194,
+   "status": 1,
+   "apoc1": 11.31907
+  },
+  {
+   "id": "TCGA-IB-A5ST-01",
+   "months": 20.87648355,
+   "status": 0,
+   "apoc1": 10.50585
+  },
+  {
+   "id": "TCGA-IB-A6UF-01",
+   "months": 21.89565046,
+   "status": 0,
+   "apoc1": 9.95159
+  },
+  {
+   "id": "TCGA-IB-A6UG-01",
+   "months": 1.347930434,
+   "status": 1,
+   "apoc1": 8.16546
+  },
+  {
+   "id": "TCGA-IB-A7LX-01",
+   "months": 8.21908801,
+   "status": 1,
+   "apoc1": 7.81438
+  },
+  {
+   "id": "TCGA-IB-A7M4-01",
+   "months": 15.87927804,
+   "status": 0,
+   "apoc1": 9.35159
+  },
+  {
+   "id": "TCGA-IB-AAUM-01",
+   "months": 0.263010816,
+   "status": 0,
+   "apoc1": 9.13149
+  },
+  {
+   "id": "TCGA-IB-AAUN-01",
+   "months": 4.734194694,
+   "status": 1,
+   "apoc1": 9.67155
+  },
+  {
+   "id": "TCGA-IB-AAUO-01",
+   "months": 7.857448138,
+   "status": 1,
+   "apoc1": 10.51602
+  },
+  {
+   "id": "TCGA-IB-AAUP-01",
+   "months": 14.16970773,
+   "status": 0,
+   "apoc1": 9.37328
+  },
+  {
+   "id": "TCGA-IB-AAUQ-01",
+   "months": 6.016372423,
+   "status": 1,
+   "apoc1": 10.2372
+  },
+  {
+   "id": "TCGA-IB-AAUR-01",
+   "months": 11.11220699,
+   "status": 0,
+   "apoc1": 9.52336
+  },
+  {
+   "id": "TCGA-IB-AAUS-01",
+   "months": 7.397179209,
+   "status": 0,
+   "apoc1": 14.57093
+  },
+  {
+   "id": "TCGA-IB-AAUT-01",
+   "months": 9.435513036,
+   "status": 0,
+   "apoc1": 11.88086
+  },
+  {
+   "id": "TCGA-IB-AAUU-01",
+   "months": 8.05470625,
+   "status": 0,
+   "apoc1": 10.37435
+  },
+  {
+   "id": "TCGA-L1-A7W4-01",
+   "months": 9.139625867,
+   "status": 1,
+   "apoc1": 8.2815
+  },
+  {
+   "id": "TCGA-LB-A7SX-01",
+   "months": 12.92040635,
+   "status": 1,
+   "apoc1": 8.58557
+  },
+  {
+   "id": "TCGA-LB-A8F3-01",
+   "months": 12.46013742,
+   "status": 0,
+   "apoc1": 9.87976
+  },
+  {
+   "id": "TCGA-LB-A9Q5-01",
+   "months": 10.29029819,
+   "status": 1,
+   "apoc1": 10.62687
+  },
+  {
+   "id": "TCGA-M8-A5N4-01",
+   "months": 19.19978959,
+   "status": 0,
+   "apoc1": 10.81053
+  },
+  {
+   "id": "TCGA-OE-A75W-01",
+   "months": 8.777985995,
+   "status": 1,
+   "apoc1": 11.34832
+  },
+  {
+   "id": "TCGA-PZ-A5RE-01",
+   "months": 15.45188546,
+   "status": 1,
+   "apoc1": 12.58424
+  },
+  {
+   "id": "TCGA-Q3-A5QY-01",
+   "months": 13.67656245,
+   "status": 0,
+   "apoc1": 11.83071
+  },
+  {
+   "id": "TCGA-Q3-AA2A-01",
+   "months": 3.123253444,
+   "status": 0,
+   "apoc1": 12.33708
+  },
+  {
+   "id": "TCGA-RB-A7B8-01",
+   "months": 15.32038005,
+   "status": 1,
+   "apoc1": 11.85537
+  },
+  {
+   "id": "TCGA-RB-AA9M-01",
+   "months": 9.402636683,
+   "status": 0,
+   "apoc1": 8.10908
+  },
+  {
+   "id": "TCGA-S4-A8RM-01",
+   "months": 24.22987145,
+   "status": 0,
+   "apoc1": 8.04322
+  },
+  {
+   "id": "TCGA-S4-A8RO-01",
+   "months": 17.26008482,
+   "status": 0,
+   "apoc1": 11.30608
+  },
+  {
+   "id": "TCGA-S4-A8RP-01",
+   "months": 23.07919913,
+   "status": 1,
+   "apoc1": 10.66823
+  },
+  {
+   "id": "TCGA-US-A774-01",
+   "months": 22.84906467,
+   "status": 1,
+   "apoc1": 10.78252
+  },
+  {
+   "id": "TCGA-US-A776-01",
+   "months": 39.97764408,
+   "status": 0,
+   "apoc1": 6.57094
+  },
+  {
+   "id": "TCGA-US-A779-01",
+   "months": 16.79981589,
+   "status": 1,
+   "apoc1": 10.54521
+  },
+  {
+   "id": "TCGA-US-A77E-01",
+   "months": 14.13683138,
+   "status": 1,
+   "apoc1": 9.51829
+  },
+  {
+   "id": "TCGA-US-A77G-01",
+   "months": 0.394516225,
+   "status": 1,
+   "apoc1": 10.29057
+  },
+  {
+   "id": "TCGA-XD-AAUG-01",
+   "months": 13.80806786,
+   "status": 0,
+   "apoc1": 8.84481
+  },
+  {
+   "id": "TCGA-XD-AAUH-01",
+   "months": 12.98615906,
+   "status": 0,
+   "apoc1": 10.70826
+  },
+  {
+   "id": "TCGA-XD-AAUI-01",
+   "months": 12.03274485,
+   "status": 1,
+   "apoc1": 10.03349
+  },
+  {
+   "id": "TCGA-XD-AAUL-01",
+   "months": 16.37242332,
+   "status": 0,
+   "apoc1": 10.94354
+  },
+  {
+   "id": "TCGA-XN-A8T3-01",
+   "months": 31.26541079,
+   "status": 0,
+   "apoc1": 11.08683
+  },
+  {
+   "id": "TCGA-XN-A8T5-01",
+   "months": 23.67097347,
+   "status": 0,
+   "apoc1": 8.46679
+  },
+  {
+   "id": "TCGA-YB-A89D-01",
+   "months": 11.50672321,
+   "status": 0,
+   "apoc1": 10.42424
+  },
+  {
+   "id": "TCGA-YH-A8SY-01",
+   "months": 12.75602459,
+   "status": 0,
+   "apoc1": 9.72984
+  },
+  {
+   "id": "TCGA-YY-A8LH-01",
+   "months": 66.27872571,
+   "status": 0,
+   "apoc1": 8.22232
+  },
+  {
+   "id": "TCGA-Z5-AAPL-01",
+   "months": 15.3532564,
+   "status": 0,
+   "apoc1": 10.04554
+  }
+ ]
+}

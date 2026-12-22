@@ -1,12 +1,16 @@
-"""Independent default survival check using only Python's standard library."""
-import json, math, statistics
+"""Independent default survival check using only Python's standard library. Add "tcga" to check the second cohort."""
+import json, math, statistics, sys
 from pathlib import Path
 
-raw = json.loads(Path("src/data/geo.json").read_text())
-xs = next(g["values"] for g in raw["genes"] if g["symbol"] == "APOC1")
-rows = [(math.floor(s["months"] * 365.25/12 + .5), s["status"], x)
-        for s, x in zip(raw["samples"], xs)
-        if s["tissue"] == "Pancreatic tumor" and s["months"] is not None and s["status"] is not None]
+days = lambda months: math.floor(months * 365.25/12 + .5)
+if "tcga" in sys.argv:
+    rows = [(days(s["months"]), s["status"], s["apoc1"]) for s in json.loads(Path("src/data/tcga.json").read_text())["samples"]]
+else:
+    raw = json.loads(Path("src/data/geo.json").read_text())
+    xs = next(g["values"] for g in raw["genes"] if g["symbol"] == "APOC1")
+    rows = [(days(s["months"]), s["status"], x)
+            for s, x in zip(raw["samples"], xs)
+            if s["tissue"] == "Pancreatic tumor" and s["months"] is not None and s["status"] is not None]
 cut = statistics.median(x for _, _, x in rows)
 risk = []
 survival = [1., 1.]

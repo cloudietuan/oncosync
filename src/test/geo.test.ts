@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
 import geo from '@/data/geo.json';
 import { GSE62452_GENES as genes, GSE62452_SAMPLES as samples, GSE62452_EXPR as values, GSE62452_CLIN as clinical, geoSummary } from '@/data/gse62452';
+import { TCGA_CLIN, TCGA_EXPR, tcgaSummary } from '@/data/tcga';
+import { analyseGroup } from '@/components/landing/groups';
 import { computeKMFigure } from '@/lib/kmAnalysis';
 import { DEFAULT_KM_CONFIG } from '@/lib/figureConfig';
 
@@ -18,4 +20,16 @@ it('reproduces the default Kaplan-Meier and log-rank analysis', () => {
   expect(r).toMatchObject({threshold:4.77572,highN:33,lowN:32,medianHigh:594,medianLow:432});
   expect(r.logRank.p).toBeCloseTo(0.22085194,6);
   expect(r.hrGroup).toBeCloseTo(1.453428,5);
+});
+
+it('analyses the TCGA group on its own and matches the independent Python check', () => {
+  expect(tcgaSummary).toEqual({ profiled:177, eligible:151, events:83, censored:68 });
+  expect(new Set(TCGA_CLIN.map(c => c.sample_id.slice(0,12))).size).toBe(151);
+  expect(TCGA_EXPR.samples.some(s => samples.includes(s))).toBe(false);
+  const r = analyseGroup('tcga')!;
+  expect(r).toMatchObject({n:151,medianHigh:652,medianLow:532});
+  expect(r.logRank.p).toBeCloseTo(0.27654059,6);
+  expect(r.hrGroup).toBeCloseTo(0.78698961,5);
+  expect(r.hrGroupCI[0]).toBeCloseTo(0.51056711,4);
+  expect(r.hrGroupCI[1]).toBeCloseTo(1.21306804,4);
 });

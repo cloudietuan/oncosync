@@ -12,3 +12,9 @@ Of 69 tumour arrays, GSM1527113, GSM1527119 and GSM1527121 have unknown outcomes
 Run `python3 scripts/check_geo.py` for a second implementation of the median split, product-limit medians, log-rank test and Breslow Cox group comparison. Run `npm test` for regression checks. The high group includes the median. Compare the entire survival curves before interpreting a difference between medians.
 
 Correlations describe all tissues, including paired samples. The exploratory 500-day benchmark excludes records censored by day 500. Its scores are computed proxies. The GEO data contain no vaccine response, dose, batch or safety measurements. Simulations and demo modules have separate provenance.
+
+## Second group: TCGA-PAAD
+
+`python3 scripts/tcga.py` rebuilds `src/data/tcga.json` from the public [cBioPortal study](https://www.cbioportal.org/study/summary?id=paad_tcga_pan_can_atlas_2018). `scripts/tcga_pdac_ids.txt` holds the 151 samples marked PDAC with RNA data in Table S1 of [Nicolle et al. 2019](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6357157/). The paper's text counts 150.
+
+The cohort, median split and tests were fixed before the survival result was computed. Run `python3 scripts/check_geo.py tcga` for the independent check. Never pool the two groups. Their expression scales differ.

@@ -3,6 +3,7 @@ import { useId, type ReactNode } from 'react';
 import { ExternalLink, ShieldAlert } from 'lucide-react';
 import DataBadge, { type DataKind } from './DataBadge';
 import { DATASETS, GSE62452_CHANGELOG } from '@/data/provenance';
+import { tcgaSummary as tcga } from '@/data/tcga';
 import { DEFAULT_KM_CONFIG, buildShareUrl, kmToParams } from '@/lib/figureConfig';
 
 interface SectionProps {
@@ -108,6 +109,8 @@ const methods: Method[] = [
 const references = [
   { text: 'Yang S, He P, Wang J, Schetter A, Tang W, et al. A novel MIF signaling pathway drives the malignant character of pancreatic cancer by targeting NR3C2. Cancer Res. 2016;76(13):3838–50.', href: 'https://doi.org/10.1158/0008-5472.CAN-15-2841', label: 'doi:10.1158/0008-5472.CAN-15-2841' },
   { text: 'NCBI Gene Expression Omnibus, series GSE62452.', href: 'https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE62452', label: 'GEO GSE62452' },
+  { text: 'Nicolle R, Raffenne J, Paradis V, et al. Prognostic Biomarkers in Pancreatic Cancer: Avoiding Errata When Using the TCGA Dataset. Cancers. 2019;11(1):126.', href: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6357157/', label: 'PMC6357157' },
+  { text: 'TCGA-PAAD, PanCancer Atlas 2018, accessed through cBioPortal.', href: 'https://www.cbioportal.org/study/summary?id=paad_tcga_pan_can_atlas_2018', label: 'cBioPortal study' },
   { text: 'Kaplan EL, Meier P. Nonparametric estimation from incomplete observations. J Am Stat Assoc. 1958;53(282):457–81.' },
   { text: 'Greenwood M. The natural duration of cancer. Reports on Public Health and Medical Subjects, No. 33. London: HMSO; 1926.' },
   { text: 'Mantel N. Evaluation of survival data and two new rank order statistics arising in its consideration. Cancer Chemother Rep. 1966;50(3):163–70.' },
@@ -208,6 +211,9 @@ const MethodsSources = () => {
           <p>We matched each of the {geo.genes} panel genes to a unique exact symbol in <a className="underline" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL6244">GPL6244</a>. Correlations pool all arrays, including paired tissues. Treat them as descriptive. The <a className="underline" href="https://ftp.ncbi.nlm.nih.gov/geo/series/GSE62nnn/GSE62452/matrix/GSE62452_series_matrix.txt.gz">series matrix</a> supplies the RMA expression values without further normalization.</p>
           <p>Survival and high versus low comparisons use {geo.eligible} tumours with time and status on the same GSM record. Status 1 is interpreted as death and 0 as censored. Months are converted to days using 365.25 / 12 and rounded. Age and sex are unavailable.</p>
           <p>{geo.missing} tumour arrays lack complete outcomes. For E138 the outcome is on adjacent array GSM1527154. We did not transfer it to tumour GSM1527153.</p>
+          <h3 className="pt-2 font-semibold">Second group: TCGA-PAAD</h3>
+          <p>To check the APOC1 result on different patients, we used <a className="underline" href={DATASETS.tcga.source}>TCGA-PAAD from the PanCancer Atlas</a> through cBioPortal. Of {tcga.profiled} tumours with RNA data we kept the {tcga.eligible} that Nicolle et al. (2019) list as ductal adenocarcinoma. That removes neuroendocrine tumours, normal pancreas and tumours that did not start in the pancreas.</p>
+          <p>The group, the median split and the tests were fixed before we computed the survival result. It has {tcga.events} deaths and {tcga.censored} censored patients. APOC1 is batch-normalized RSEM shown as log2(x + 1), a different scale from GSE62452, so the two groups are never pooled. It appears on the home and story pages, not in the workspace.</p>
         </Section>
 
         <Section id={ids.releases} n="03" title="Releases" lead="and change log">
@@ -218,7 +224,7 @@ const MethodsSources = () => {
             <table className="text-[13px]">
               <thead><tr><th scope="col">Dataset</th><th scope="col">Release</th><th scope="col">Date</th></tr></thead>
               <tbody>
-                {Object.values(DATASETS).filter(d => d.key === 'gse62452' || d.key === 'user' || d.key === 'fictional').map(d => (
+                {Object.values(DATASETS).filter(d => d.key === 'gse62452' || d.key === 'tcga' || d.key === 'user' || d.key === 'fictional').map(d => (
                   <tr key={d.key}>
                     <td className="font-medium align-top">{d.name}</td>
                     <td className="align-top whitespace-nowrap">{d.release}</td>

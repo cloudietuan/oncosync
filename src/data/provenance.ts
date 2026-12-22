@@ -6,7 +6,7 @@
  * (src/data/gse62452.ts, src/data/immuneData.ts). Bump the release and add a
  * changelog entry whenever bundled values change.
  */
-export type DatasetKey = 'gse62452' | 'simulated' | 'hypothetical' | 'user' | 'fictional';
+export type DatasetKey = 'gse62452' | 'tcga' | 'simulated' | 'hypothetical' | 'user' | 'fictional';
 
 export interface DatasetRelease {
   key: DatasetKey;
@@ -35,6 +35,14 @@ export const DATASETS: Record<DatasetKey, DatasetRelease> = {
     date: '2026-12-15',
     status: 'public',
     source: 'https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE62452',
+  },
+  tcga: {
+    key: 'tcga',
+    name: 'TCGA-PAAD (PanCancer Atlas)',
+    release: 'cBioPortal r1',
+    date: '2026-12-22',
+    status: 'public',
+    source: 'https://www.cbioportal.org/study/summary?id=paad_tcga_pan_can_atlas_2018',
   },
   simulated: {
     key: 'simulated',
