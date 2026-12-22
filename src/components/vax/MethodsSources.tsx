@@ -3,23 +3,32 @@ import { useId, type ReactNode } from 'react';
 import { ExternalLink, ShieldAlert } from 'lucide-react';
 import DataBadge, { type DataKind } from './DataBadge';
 import { DATASETS, GSE62452_CHANGELOG } from '@/data/provenance';
-import { DEFAULT_KM_CONFIG, DEFAULT_SIM_CONFIG, buildShareUrl, kmToParams, simToParams } from '@/lib/figureConfig';
+import { DEFAULT_KM_CONFIG, buildShareUrl, kmToParams } from '@/lib/figureConfig';
 
 interface SectionProps {
   id: string;
+  n: string;
   title: string;
+  lead?: string;
   children: ReactNode;
+  className?: string;
 }
 
-const Section = ({ id, title, children }: SectionProps) => (
-  <section aria-labelledby={id} className="vax-card space-y-3 scroll-mt-20">
-    <h2 id={id} className="text-[20px] font-bold tracking-tight">{title}</h2>
+const Section = ({ id, n, title, lead, children, className = '' }: SectionProps) => (
+  <section aria-labelledby={id} className={`rd-glass rounded-[28px] p-6 md:p-7 space-y-3 scroll-mt-24 min-w-0 ${className}`}>
+    <div className="flex items-center gap-2">
+      <span className="rd-dot-label text-[11px] text-muted-foreground">{n}</span>
+      <span className="h-px flex-1 bg-black/10" aria-hidden="true" />
+    </div>
+    <h2 id={id} className="rd-display text-[26px] md:text-[30px] leading-[1.1] tracking-tight">
+      {title}{lead && <span className="text-foreground/40"> {lead}</span>}
+    </h2>
     {children}
   </section>
 );
 
 const Ext = ({ href, children }: { href: string; children: ReactNode }) => (
-  <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-primary underline underline-offset-2 hover:no-underline">
+  <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-foreground underline decoration-black/30 underline-offset-2 hover:no-underline">
     {children}
     <ExternalLink size={11} aria-hidden="true" />
     <span className="sr-only"> (opens in a new tab)</span>
@@ -32,42 +41,21 @@ const datasets: { name: string; kind: DataKind; what: string; n: string; where: 
     kind: 'geo',
     what: 'RMA expression, tumour stage and overall survival where recorded.',
     n: `${geo.genes} genes × ${geo.samples} arrays · ${geo.eligible} survival records (${geo.events} deaths, ${geo.censored} censored)`,
-    where: 'Dashboard, Expression Analysis, VLP Simulation, Validation benchmark',
+    where: 'Dashboard, Survival',
   },
   {
-    name: 'VLP production batches',
-    kind: 'simulated',
-    what: 'Example Qβ batch records (volume, IPTG, induction time, SDS-PAGE, linker, peptide version).',
-    n: '3 batches',
-    where: 'Lab Records, Dashboard, Reports',
+    name: 'Practice records',
+    kind: 'fictional',
+    what: 'Made-up patients, visits and safety notes for the role walkthroughs. Every record is labelled FICT and drawn with a dashed border.',
+    n: 'A handful per role',
+    where: 'Start here',
   },
   {
-    name: 'Adverse events',
-    kind: 'simulated',
-    what: 'Example post-dose symptoms for three invented profiles (SIM-001 to SIM-003), with mild / moderate / severe labels.',
-    n: '12 events',
-    where: 'Safety Monitoring, Immune Tracking, Dashboard, Reports',
-  },
-  {
-    name: 'Immune markers',
-    kind: 'simulated',
-    what: 'Example IgG, CD8+ count, IFN-γ and CA 19-9 time courses written to illustrate strong, weak and delayed responders.',
-    n: '23 entries, 3 profiles',
-    where: 'Immune Tracking, Dashboard, Reports',
-  },
-  {
-    name: 'T-cell proxy sample set and demo IHC image',
-    kind: 'simulated',
-    what: 'Synthetic assay rows for the ROC demo, and a procedurally generated IHC-like image for Tissue Analysis.',
-    n: 'Generated in the browser',
-    where: 'Validation, Tissue Analysis',
-  },
-  {
-    name: 'VLP vaccine effect',
+    name: 'Qβ–APOC1 vaccine',
     kind: 'hypothetical',
-    what: 'Hazard ratio and response rates are user-set assumptions. No Qβ–APOC1 vaccine effect has been measured.',
+    what: 'A research concept only. It has never been built or tested, and nothing in OncoSync measures a vaccine effect.',
     n: '—',
-    where: 'VLP Simulation',
+    where: 'Dashboard (concept card)',
   },
 ];
 
@@ -106,7 +94,7 @@ const methods: Method[] = [
     used: 'Volcano / differential view',
     how: 'Difference in mean expression between high and low groups (log₂ fold change, assuming log₂-scale input such as RMA-normalised arrays) with Welch’s unequal-variance t-test.',
     assumptions: 'Approximately normal group means; independent samples.',
-    limits: 'p-values are unadjusted for multiple testing. The target gene differs between groups by construction.',
+    limits: 'p-values are unadjusted. The app prints the Bonferroni threshold (0.05 divided by the number of genes tested) under the table. The target gene differs between groups by construction.',
   },
   {
     name: 'Pearson correlation',
@@ -114,13 +102,6 @@ const methods: Method[] = [
     how: 'r with a two-sided p-value from t = r√((n − 2)/(1 − r²)) on n − 2 df.',
     assumptions: 'Linear relationship; approximately bivariate normal data.',
     limits: 'Sensitive to outliers; unadjusted for multiple comparisons; correlation is not causation.',
-  },
-  {
-    name: 'Non-parametric bootstrap',
-    used: 'VLP Simulation',
-    how: 'Patients are resampled with replacement (seeded mulberry32 PRNG for reproducibility); the assumed effect is applied; the statistic is recomputed per replicate; 95% percentile interval reported.',
-    assumptions: 'The loaded cohort is representative of the population of interest.',
-    limits: 'The bootstrap only describes sampling variability under the assumed model. It cannot create evidence that a treatment works. Percentile intervals can under-cover in small samples.',
   },
 ];
 
@@ -133,15 +114,12 @@ const references = [
   { text: 'Cox DR. Regression models and life-tables. J R Stat Soc Series B. 1972;34(2):187–220.' },
   { text: 'Breslow N. Covariance analysis of censored survival data. Biometrics. 1974;30(1):89–99.' },
   { text: 'Welch BL. The generalization of “Student’s” problem when several different population variances are involved. Biometrika. 1947;34(1–2):28–35.' },
-  { text: 'Efron B. Bootstrap methods: another look at the jackknife. Ann Stat. 1979;7(1):1–26.' },
-  { text: 'Ruifrok AC, Johnston DA. Quantification of histochemical staining by color deconvolution. Anal Quant Cytol Histol. 2001;23(4):291–9.' },
   { text: 'U.S. Department of Health and Human Services, National Cancer Institute. Common Terminology Criteria for Adverse Events (CTCAE) Version 5.0. 2017.', href: 'https://ctep.cancer.gov/protocoldevelopment/electronic_applications/ctc.htm', label: 'NCI CTEP' },
 ];
 
 const MethodsSources = () => {
   const uid = useId();
   const ids = {
-    status: `${uid}-status`,
     data: `${uid}-data`,
     geo: `${uid}-geo`,
     stats: `${uid}-stats`,
@@ -151,110 +129,132 @@ const MethodsSources = () => {
     defaults: `${uid}-defaults`,
     refs: `${uid}-refs`,
   };
+  const toc: [string, string][] = [
+    [ids.data, 'Data provenance'],
+    [ids.geo, 'About GSE62452'],
+    [ids.stats, 'Statistical methods'],
+    [ids.releases, 'Releases'],
+    [ids.defaults, 'Figure defaults'],
+    [ids.clinical, 'Clinical scales'],
+    [ids.verify, 'How it is checked'],
+    [ids.refs, 'References'],
+  ];
+  const glance: [string | number, string][] = [
+    [geo.genes, 'genes'],
+    [geo.samples, 'arrays'],
+    [geo.eligible, 'survival records'],
+    [methods.length, 'methods'],
+  ];
   return (
-    <div className="space-y-5 vax-prose">
-      <div role="note" className="flex gap-3 rounded-xl border-2 border-amber-600/40 bg-amber-50 p-4 dark:bg-amber-950/40">
-        <ShieldAlert size={22} aria-hidden="true" className="shrink-0 text-amber-700 dark:text-amber-400" />
-        <div>
-          <p className="font-semibold text-foreground">Research prototype. Not for clinical use.</p>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            OncoSync is an educational, hypothesis-generating tool. It is not a medical device, has not been validated, and must not be used to diagnose, treat or make decisions about any patient.
-            The Qβ–APOC1 vaccine is a research concept; no efficacy or safety data for it exist in this app.
-          </p>
+    <div className="space-y-4 vax-prose">
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div role="note" className="rd-ink rounded-[28px] p-6 md:p-7 lg:col-span-7 flex flex-col justify-between gap-6 min-h-[220px]">
+          <div className="flex items-center gap-2">
+            <span className="inline-grid h-9 w-9 place-items-center rounded-full bg-[var(--rd-lime)] text-[var(--rd-ink)]"><ShieldAlert size={18} aria-hidden="true" /></span>
+            <span className="rd-dot-label text-[11px] text-white/60">Read this first</span>
+          </div>
+          <div>
+            <p className="rd-display text-[28px] md:text-[34px] leading-[1.1] text-white">Research prototype. Not for clinical use.</p>
+            <p className="text-[13.5px] text-white/70 mt-3 max-w-[60ch] leading-relaxed">
+              OncoSync is an educational, hypothesis-generating tool. It is not a medical device, has not been validated, and must not be used to diagnose, treat or make decisions about any patient.
+              The Qβ–APOC1 vaccine is a research concept; no efficacy or safety data for it exist in this app.
+            </p>
+          </div>
+        </div>
+        <div className="rd-blob rd-blob-aurora rounded-[28px] p-6 md:p-7 lg:col-span-5 text-white flex flex-col justify-between gap-6 min-h-[220px]">
+          <span className="rd-chip self-start"><span className="rd-chip-dot" aria-hidden="true">G</span> GSE62452 at a glance</span>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
+            {glance.map(([v, l]) => (
+              <div key={l}>
+                <dt className="sr-only">{l}</dt>
+                <dd className="rd-dot text-[40px] leading-none">{v}</dd>
+                <dd className="text-[12.5px] text-white/80 mt-1" aria-hidden="true">{l}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
 
-      <nav aria-label="On this page" className="vax-card-compact">
-        <p className="vax-label">On this page</p>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
-          {[
-            [ids.data, 'Data provenance'],
-            [ids.releases, 'Releases & change log'],
-            [ids.geo, 'About GSE62452'],
-            [ids.stats, 'Statistical methods'],
-            [ids.defaults, 'Figure defaults'],
-            [ids.clinical, 'Clinical scales'],
-            [ids.verify, 'How the code is checked'],
-            [ids.refs, 'References'],
-          ].map(([id, label]) => (
-            <li key={id}><a href={`#${id}`} className="inline-flex min-h-[44px] items-center text-primary underline underline-offset-2">{label}</a></li>
-          ))}
-        </ul>
+      <nav aria-label="On this page" className="flex flex-wrap gap-2">
+        {toc.map(([id, label], i) => (
+          <a key={id} href={`#${id}`} className="rd-row inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[13px] font-medium !no-underline">
+            <span className="rd-dot-label text-[10px] text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>{label}
+          </a>
+        ))}
       </nav>
 
-      <Section id={ids.data} title="Data provenance: what is real and what is not">
+      <Section id={ids.data} n="01" title="Data provenance:" lead="what is real and what is not">
         <p className="text-[13px] text-muted-foreground">
-          Every module shows a badge saying where its numbers come from. Nothing below has been collected from a patient receiving a Qβ–APOC1 vaccine.
+          Every screen shows a badge saying where its numbers come from. Nothing here has been collected from a patient receiving a Qβ–APOC1 vaccine.
         </p>
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Data provenance table, scrollable">
-          <table className="text-[13px]">
-            <thead>
-              <tr><th scope="col">Dataset</th><th scope="col">Status</th><th scope="col" className="min-w-[220px]">Contents</th><th scope="col">Size</th><th scope="col" className="min-w-[160px]">Used in</th></tr>
-            </thead>
-            <tbody>
-              {datasets.map(d => (
-                <tr key={d.name}>
-                  <td className="font-medium align-top">{d.name}</td>
-                  <td className="align-top"><DataBadge kind={d.kind} /></td>
-                  <td className="align-top">{d.what}</td>
-                  <td className="align-top whitespace-nowrap">{d.n}</td>
-                  <td className="align-top">{d.where}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
-
-      <Section id={ids.releases} title="Data releases and change log">
-        <p className="text-[13px] text-muted-foreground">
-          Every figure, metric group and export carries a release label (in the style of DepMap releases such as “DepMap Public 24Q2”) so results can be traced to the exact data version.
-        </p>
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Data releases table, scrollable">
-          <table className="text-[13px]">
-            <thead><tr><th scope="col">Dataset</th><th scope="col">Release</th><th scope="col">Date</th><th scope="col" className="min-w-[220px]">Source</th></tr></thead>
-            <tbody>
-              {Object.values(DATASETS).map(d => (
-                <tr key={d.key}>
-                  <td className="font-medium align-top">{d.name}</td>
-                  <td className="align-top whitespace-nowrap">{d.release}</td>
-                  <td className="align-top whitespace-nowrap">{d.date}</td>
-                  <td className="align-top">{d.source}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <h3 className="text-[14px] font-semibold pt-2">Change log: GSE62452 panel</h3>
-        <ol className="space-y-2 text-[13px]">
-          {GSE62452_CHANGELOG.map(c => (
-            <li key={c.release} className="rounded-lg bg-background/60 p-3">
-              <p className="font-medium">{c.release} · {c.date} <span className="font-normal text-muted-foreground">(commit {c.commit})</span></p>
-              <p className="mt-1 text-muted-foreground">{c.summary}</p>
-            </li>
+        <div className="grid gap-3 md:grid-cols-3">
+          {datasets.map(d => (
+            <div key={d.name} className={`rounded-[22px] p-4 space-y-2 min-w-0 ${d.kind === 'fictional' ? 'fiction-frame' : 'bg-white/70 border border-white'}`}>
+              <DataBadge kind={d.kind} />
+              <p className="font-semibold text-[14px]">{d.name}</p>
+              <p className="text-[13px] text-muted-foreground leading-relaxed">{d.what}</p>
+              <dl className="grid grid-cols-[4.5rem_1fr] gap-1 text-[12px] pt-1">
+                <dt className="text-muted-foreground">Size</dt><dd>{d.n}</dd>
+                <dt className="text-muted-foreground">Used in</dt><dd>{d.where}</dd>
+              </dl>
+            </div>
           ))}
-        </ol>
+        </div>
       </Section>
 
-      <Section id={ids.geo} title="GSE62452 tissue and follow-up">
-        <p><a className="underline" href={DATASETS.gse62452.source}>NCBI GEO GSE62452</a> contains {geo.samples} pancreatic tissue arrays, including {geo.tumors} tumours and {geo.adjacent} adjacent non-tumour tissues. These are samples, not independent patients.</p>
-        <p>We matched each of the {geo.genes} panel genes to a unique exact symbol in <a className="underline" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL6244">GPL6244</a>. Correlations pool all arrays, including paired tissues. Treat them as descriptive. The <a className="underline" href="https://ftp.ncbi.nlm.nih.gov/geo/series/GSE62nnn/GSE62452/matrix/GSE62452_series_matrix.txt.gz">series matrix</a> supplies the RMA expression values without further normalization.</p>
-        <p>Survival and high versus low comparisons use {geo.eligible} tumours with time and status on the same GSM record. Status 1 is interpreted as death and 0 as censored. Months are converted to days using 365.25 / 12 and rounded. Age and sex are unavailable.</p>
-        <p>{geo.missing} tumour arrays lack complete outcomes. For E138 the outcome is on adjacent array GSM1527154. We did not transfer it to tumour GSM1527153.</p>
-      </Section>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Section id={ids.geo} n="02" title="GSE62452" lead="tissue and follow-up">
+          <p><a className="underline" href={DATASETS.gse62452.source}>NCBI GEO GSE62452</a> contains {geo.samples} pancreatic tissue arrays, including {geo.tumors} tumours and {geo.adjacent} adjacent non-tumour tissues. These are samples, not independent patients.</p>
+          <p>We matched each of the {geo.genes} panel genes to a unique exact symbol in <a className="underline" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL6244">GPL6244</a>. Correlations pool all arrays, including paired tissues. Treat them as descriptive. The <a className="underline" href="https://ftp.ncbi.nlm.nih.gov/geo/series/GSE62nnn/GSE62452/matrix/GSE62452_series_matrix.txt.gz">series matrix</a> supplies the RMA expression values without further normalization.</p>
+          <p>Survival and high versus low comparisons use {geo.eligible} tumours with time and status on the same GSM record. Status 1 is interpreted as death and 0 as censored. Months are converted to days using 365.25 / 12 and rounded. Age and sex are unavailable.</p>
+          <p>{geo.missing} tumour arrays lack complete outcomes. For E138 the outcome is on adjacent array GSM1527154. We did not transfer it to tumour GSM1527153.</p>
+        </Section>
 
-      <Section id={ids.stats} title="Statistical methods, assumptions and limitations">
+        <Section id={ids.releases} n="03" title="Releases" lead="and change log">
+          <p className="text-[13px] text-muted-foreground">
+            Every figure and export carries a release label so results can be traced to the exact data version.
+          </p>
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Data releases table, scrollable">
+            <table className="text-[13px]">
+              <thead><tr><th scope="col">Dataset</th><th scope="col">Release</th><th scope="col">Date</th></tr></thead>
+              <tbody>
+                {Object.values(DATASETS).filter(d => d.key === 'gse62452' || d.key === 'user' || d.key === 'fictional').map(d => (
+                  <tr key={d.key}>
+                    <td className="font-medium align-top">{d.name}</td>
+                    <td className="align-top whitespace-nowrap">{d.release}</td>
+                    <td className="align-top whitespace-nowrap">{d.date}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ol className="space-y-2 text-[13px]">
+            {GSE62452_CHANGELOG.map(c => (
+              <li key={c.release} className="rounded-[18px] bg-white/70 p-3">
+                <p className="font-medium">{c.release} · {c.date} <span className="font-normal text-muted-foreground">(commit {c.commit})</span></p>
+                <p className="mt-1 text-muted-foreground">{c.summary}</p>
+              </li>
+            ))}
+          </ol>
+        </Section>
+      </div>
+
+      <Section id={ids.stats} n="04" title="Statistical methods," lead="assumptions and limits">
         <p className="text-[13px] text-muted-foreground">
           All computations run in your browser (src/lib/statistics.ts). Unless stated, tests are two-sided, α = 0.05, and p-values are not adjusted for multiple comparisons.
         </p>
-        <div className="space-y-3">
-          {methods.map(m => (
-            <details key={m.name} className="rounded-lg bg-background/60 p-3 group">
-              <summary className="cursor-pointer font-semibold min-h-[44px] flex items-center justify-between gap-2">
-                <span>{m.name}</span>
-                <span className="text-[12px] font-normal text-muted-foreground text-right">{m.used}</span>
+        <div className="grid gap-3 md:grid-cols-2">
+          {methods.map((m, i) => (
+            <details key={m.name} className="rounded-[22px] bg-white/70 border border-white p-4 group min-w-0">
+              <summary className="cursor-pointer min-h-[44px] flex items-center gap-3 list-none">
+                <span className="rd-dot text-[22px] leading-none text-foreground/40 w-8 shrink-0">{String(i + 1).padStart(2, '0')}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold text-[14px]">{m.name}</span>
+                  <span className="block text-[12px] text-muted-foreground">{m.used}</span>
+                </span>
+                <span className="rd-round h-9 w-9 shrink-0 grid place-items-center text-[16px] transition-transform group-open:rotate-45" aria-hidden="true">+</span>
               </summary>
-              <dl className="mt-2 grid gap-2 text-[13px] sm:grid-cols-[9rem_1fr]">
+              <dl className="mt-3 grid gap-2 text-[13px] sm:grid-cols-[7rem_1fr]">
                 <dt className="font-medium text-muted-foreground">Method</dt><dd>{m.how}</dd>
                 <dt className="font-medium text-muted-foreground">Assumptions</dt><dd>{m.assumptions}</dd>
                 <dt className="font-medium text-muted-foreground">Limitations</dt><dd>{m.limits}</dd>
@@ -263,51 +263,45 @@ const MethodsSources = () => {
           ))}
         </div>
         <p className="text-[13px]">
-          <strong>Sample size.</strong> Estimates from a single retrospective cohort are uncertain. Explore confidence intervals and avoid causal conclusions.
+          <strong>Sample size.</strong> Estimates from a single retrospective cohort are uncertain. Look at the confidence intervals and avoid causal conclusions.
         </p>
       </Section>
 
-      <Section id={ids.defaults} title="Documented figure defaults">
-        <p className="text-[13px] text-muted-foreground">
-          These are the reference configurations. “Use documented defaults” in each module restores them, and the links below open them directly.
-        </p>
-        <div className="grid gap-3 md:grid-cols-2">
-          <div className="rounded-lg bg-background/60 p-3 min-w-0">
-            <p className="font-semibold text-[13px]">Kaplan-Meier figure</p>
-            <pre className="mt-2 overflow-auto text-[12px] font-mono">{JSON.stringify(DEFAULT_KM_CONFIG, null, 2)}</pre>
-            <a className="mt-2 inline-flex min-h-[44px] items-center text-[13px] text-primary underline underline-offset-2" href={buildShareUrl(3, kmToParams(DEFAULT_KM_CONFIG), '')}>Open with these settings</a>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Section id={ids.defaults} n="05" title="Figure" lead="defaults">
+          <p className="text-[13px] text-muted-foreground">
+            The reference configuration. “Use documented defaults” on the Survival screen restores it.
+          </p>
+          <div className="rd-ink rounded-[22px] p-4 min-w-0">
+            <p className="rd-dot-label text-[10.5px] text-white/60">Kaplan-Meier figure</p>
+            <pre className="mt-2 overflow-auto text-[12px] font-mono text-white/85">{JSON.stringify(DEFAULT_KM_CONFIG, null, 2)}</pre>
+            <a className="rd-pill-dark mt-3 inline-flex min-h-[44px] items-center rounded-full bg-white px-4 text-[13px] font-medium text-[var(--rd-ink)]" href={buildShareUrl(3, kmToParams(DEFAULT_KM_CONFIG), '')}>Open with these settings</a>
           </div>
-          <div className="rounded-lg bg-background/60 p-3 min-w-0">
-            <p className="font-semibold text-[13px]">VLP bootstrap figure</p>
-            <pre className="mt-2 overflow-auto text-[12px] font-mono">{JSON.stringify(DEFAULT_SIM_CONFIG, null, 2)}</pre>
-            <a className="mt-2 inline-flex min-h-[44px] items-center text-[13px] text-primary underline underline-offset-2" href={buildShareUrl(4, simToParams(DEFAULT_SIM_CONFIG), '')}>Open with these settings</a>
-          </div>
-        </div>
-      </Section>
+        </Section>
 
-      <Section id={ids.clinical} title="Clinical scales and thresholds">
-        <ul className="list-disc pl-5 space-y-1 text-[13px]">
-          <li>
-            <strong>CTCAE v5.0.</strong> The Safety module labels events Grade 1–3 from a mild / moderate / severe choice. Real CTCAE grading is term-specific (Grades 1–5, with defined criteria per adverse event), so this mapping is a simplification for demonstration.
-          </li>
-          <li><strong>CA 19-9 &gt; 37 U/mL</strong> is used as an alert cutoff; it is the commonly used upper reference limit, but CA 19-9 is not a diagnostic test and is not expressed by patients who are Lewis-antigen negative.</li>
-          <li><strong>IgG “protective threshold” (20 AU/mL)</strong>, responder classes and T-cell proxy weights are illustrative choices made for this prototype. They are not derived from published data.</li>
-          <li><strong>Tissue Analysis</strong> uses Ruifrok &amp; Johnston colour-deconvolution vectors for haematoxylin/DAB. Results depend on staining, scanning and white balance and are not calibrated against a pathologist.</li>
-        </ul>
-      </Section>
+        <Section id={ids.clinical} n="06" title="Clinical scales" lead="and thresholds">
+          <ul className="list-disc pl-5 space-y-2 text-[13px]">
+            <li>
+              <strong>CTCAE v5.0.</strong> The practice safety notes in Start here use Grade 1–3 labels. Real CTCAE grading is term-specific (Grades 1–5, with defined criteria per adverse event), so this is a simplification for demonstration.
+            </li>
+            <li><strong>Median split.</strong> The Survival screen splits at the median by default because it is pre-specified. Other cutoffs are for exploring and their p-values are not adjusted for cutpoint selection.</li>
+            <li><strong>Stage</strong> is coded as an ordinal 1–4 trend in Cox models, which is a simplification.</li>
+          </ul>
+        </Section>
+      </div>
 
-      <Section id={ids.verify} title="How the code is checked">
+      <Section id={ids.verify} n="07" title="How the code" lead="is checked">
         <p className="text-[13px]">
-          Unit tests (Vitest; src/lib/statistics.test.ts and simulation.test.ts) check the statistics against hand-worked examples, chi-square / t / normal critical values,
+          Unit tests (Vitest; src/lib/statistics.test.ts) check the statistics against hand-worked examples, chi-square / t / normal critical values,
           and published reference results for the classic AML maintenance-chemotherapy dataset (log-rank χ² ≈ 3.4, p ≈ 0.065; Breslow Cox coefficient ≈ 0.90, SE ≈ 0.51, matching R’s survival package).
-          Run <code className="rounded bg-background px-1">npm test</code> to reproduce.
+          Run <code className="rounded bg-white/70 px-1">npm test</code> to reproduce.
         </p>
         <p className="text-[13px]">
-          <strong>Privacy.</strong> The app has no backend. Uploaded files and saved sessions stay in this browser (localStorage) and are never transmitted.
+          <strong>Privacy.</strong> The app has no backend. Uploaded files stay in this browser tab and are never transmitted. Only your last screen and Start here role are saved, in localStorage.
         </p>
       </Section>
 
-      <Section id={ids.refs} title="References">
+      <Section id={ids.refs} n="08" title="References">
         <ol className="list-decimal pl-5 space-y-1.5 text-[13px]">
           {references.map(r => (
             <li key={r.text}>
@@ -316,7 +310,7 @@ const MethodsSources = () => {
           ))}
         </ol>
         <p className="text-[12.5px] text-muted-foreground mt-3">
-          3D object icons: <Ext href="https://github.com/microsoft/fluentui-emoji">Microsoft Fluent Emoji</Ext> (MIT licence). VLP and DNA illustrations drawn for OncoSync. Line icons: Lucide (ISC licence).
+          3D object icons: <Ext href="https://github.com/microsoft/fluentui-emoji">Microsoft Fluent Emoji</Ext> (MIT licence). Glass and particle illustrations are drawn in code for OncoSync. Line icons: Lucide (ISC licence).
         </p>
       </Section>
     </div>
