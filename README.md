@@ -1,4 +1,8 @@
-# Oncosync Patient Database
+# OncoSync
+
+An open look at whether APOC1 predicts pancreatic cancer survival, using real public patient data. Research prototype, not for clinical use.
+
+Four screens: Start here (practice tasks on made-up records), Dashboard, Survival (Kaplan-Meier, log-rank, Cox) and Methods & sources.
 
 Expression and survival analyses use the public NCBI GEO series GSE62452. See [GEO.md](GEO.md) for the source, ingestion and checks.
 

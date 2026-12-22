@@ -1,243 +1,145 @@
-import { geoSummary as geo, isGeo } from '@/data/gse62452';
-import {
-  BarChart3, FlaskConical, Shield, Syringe, ArrowUpRight, TestTubes, Microscope, Dna,
-  CheckCircle2, BookOpenText, Target, Layers, Users, Sparkles, Database, type LucideIcon,
-} from 'lucide-react';
-import DataBadge, { type DataKind } from './DataBadge';
-import ProvenanceLabel from './ProvenanceLabel';
-import { StaggerGrid, StaggerItem, FadeSection } from './MotionWrappers';
-import type { ExpressionData, ClinicalRecord, Batch, SafetyLog } from '@/data/gse62452';
-import type { ImmuneMarkerEntry } from '@/data/immuneData';
-import { CountUp, HelixClay, Object3D, VlpClay } from '@/components/rd/Clay';
+import { geoSummary as geo } from '@/data/gse62452';
+import { ArrowUpRight, ChartSpline, BookOpen, Sparkles, Database, type LucideIcon } from 'lucide-react';
+import { VlpClay, CountUp } from '@/components/rd/Clay';
+import { GlassOrb } from '@/components/rd/Glass';
 import { useDefaultKM } from '@/components/landing/LandingKMText';
 
-interface OverviewProps {
-  expr: ExpressionData | null;
-  clin: ClinicalRecord[] | null;
-  batches: Batch[];
-  logs: SafetyLog[];
-  immuneData: ImmuneMarkerEntry[];
-  setTab: (tab: number) => void;
-}
-
-const studyViews: { tab: number; icon: LucideIcon; title: string; desc: string; data: DataKind }[] = [
-  { tab: 3, icon: BarChart3, title: 'Expression Analysis', desc: 'Kaplan-Meier by APOC1 with adjustable cutoff, log-rank test, Cox models and a reproducible default figure.', data: 'geo' },
-  { tab: 4, icon: FlaskConical, title: 'VLP Simulation', desc: 'What-if bootstrap: how an assumed effect size would vary across cohorts of this size.', data: 'hypothetical' },
-  { tab: 10, icon: BookOpenText, title: 'Methods & Sources', desc: 'Data provenance and change log, statistical methods, limitations, references.', data: 'geo' },
-];
-
-const moreTools: { tab: number; icon: LucideIcon; title: string; desc: string }[] = [
-  { tab: 1, icon: TestTubes, title: 'Lab Records', desc: 'Example VLP batch log' },
-  { tab: 2, icon: Microscope, title: 'Tissue Analysis', desc: 'IHC colour deconvolution of your images' },
-  { tab: 5, icon: Syringe, title: 'Immune Tracking', desc: 'Example antibody kinetics' },
-  { tab: 6, icon: Shield, title: 'Safety Monitoring', desc: 'Example adverse-event log' },
-  { tab: 8, icon: Dna, title: 'T-Cell Proxy', desc: 'Heuristic score calculator' },
-  { tab: 9, icon: CheckCircle2, title: 'Validation', desc: 'ROC / calibration on example data' },
-];
+interface OverviewProps { setTab: (tab: number) => void }
 
 const KMSpark = ({ chart }: { chart: { t: number; high: number; low: number }[] }) => {
   if (!chart.length) return null;
-  const W = 320, H = 72, tMax = chart[chart.length - 1].t || 1;
+  const W = 320, H = 96, tMax = chart[chart.length - 1].t || 1;
   const path = (k: 'high' | 'low') => chart.map((d, i) => {
-    const x = (d.t / tMax) * W, y = (1 - d[k]) * H;
+    const x = (d.t / tMax) * W, y = 4 + (1 - d[k]) * (H - 8);
     return `${i ? 'H' : 'M'}${x.toFixed(1)}${i ? ` V${y.toFixed(1)}` : ` ${y.toFixed(1)}`}`;
   }).join(' ');
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="w-full h-[72px]" aria-hidden="true">
-      <line x1="0" y1={H - 0.5} x2={W} y2={H - 0.5} stroke="hsl(var(--border))" />
-      <path d={path('low')} fill="none" stroke="hsl(var(--muted-foreground))" strokeOpacity=".55" strokeWidth="1.75" vectorEffect="non-scaling-stroke" />
-      <path d={path('high')} fill="none" stroke="var(--rd-s1)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="w-full h-[96px]" aria-hidden="true">
+      {[0.25, 0.5, 0.75].map(f => <line key={f} x1="0" x2={W} y1={4 + f * (H - 8)} y2={4 + f * (H - 8)} stroke="rgba(30,28,27,.12)" strokeDasharray="1 5" strokeLinecap="round" />)}
+      <path d={path('low')} fill="none" stroke="rgba(30,28,27,.35)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+      <path d={path('high')} fill="none" stroke="var(--rd-s1)" strokeWidth="2.25" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 };
 
-/** Headline result. No decorative art in this card: the number needs its own space. */
+const days = (d: number | null) => (d == null ? 'not reached' : `${Math.round(d / 30.44)} mo`);
+
+/** Secondary to the question: the p-value sits on a neutral chip and is smaller than the cohort size. */
 const ResultCard = ({ onOpen }: { onOpen: () => void }) => {
   const r = useDefaultKM();
   const ns = r ? r.logRank.p >= 0.05 : true;
   return (
-    <article aria-labelledby="ov-result" className="rd-panel flex h-full flex-col">
+    <article aria-labelledby="ov-result" className="rd-solid flex h-full flex-col p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 id="ov-result" className="text-[15px] font-semibold">APOC1 high vs low</h2>
-          <p className="text-[12px] text-muted-foreground">Overall survival · median split · GSE62452</p>
+          <h2 id="ov-result" className="rd-dot-label text-[22px] leading-[1.05]">Result<br />so far</h2>
+          <p className="text-[12.5px] text-muted-foreground mt-2">High vs low APOC1 · median split</p>
         </div>
-        <button type="button" onClick={onOpen} aria-label="Open Expression Analysis" className="rd-round-btn"><ArrowUpRight size={16} aria-hidden="true" /></button>
+        <button type="button" onClick={onOpen} aria-label="Open the survival analysis" className="rd-round-btn"><ArrowUpRight size={17} aria-hidden="true" /></button>
       </div>
-      <p className="mt-5 flex items-baseline gap-2">
-        <span className="text-[18px] text-muted-foreground">p</span>
-        <span className="text-[56px] sm:text-[64px] font-bold leading-none tracking-[-0.04em] tabular-nums">{r ? r.logRank.p.toFixed(3) : '…'}</span>
-      </p>
-      <p className="mt-3 flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
-        <span className="rd-pchip">{ns ? 'Log-rank · not significant' : 'Log-rank'}</span>
-        {r && <span>HR {r.hrGroup.toFixed(2)} (95% CI {r.hrGroupCI[0].toFixed(2)}–{r.hrGroupCI[1].toFixed(2)})</span>}
-      </p>
-      {r && <div className="mt-5"><KMSpark chart={r.chart} /></div>}
+      {r && <div className="mt-4"><KMSpark chart={r.chart} /></div>}
       {r && (
-        <p className="mt-2 flex gap-4 text-[11px] text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5"><i className="h-0.5 w-3 bg-[var(--rd-s1)]" />High APOC1 (n {r.highN})</span>
-          <span className="inline-flex items-center gap-1.5"><i className="h-0.5 w-3 bg-muted-foreground/60" />Low APOC1 (n {r.lowN})</span>
+        <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5"><i className="h-0.5 w-3 bg-[var(--rd-s1)]" />High (n {r.highN}) · median {days(r.medianHigh)}</span>
+          <span className="inline-flex items-center gap-1.5"><i className="h-0.5 w-3 bg-foreground/35" />Low (n {r.lowN}) · median {days(r.medianLow)}</span>
         </p>
       )}
-      <p className="mt-auto pt-4 text-[12px] leading-relaxed text-muted-foreground">
-        This cohort does not show that APOC1 expression predicts survival. One exploratory cutpoint, no covariate adjustment. Not vaccine, safety or trial evidence.
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <span className="rd-pchip">p = {r ? r.logRank.p.toFixed(3) : '…'}{ns ? ' · not significant' : ''}</span>
+        {r && <span className="rd-pchip">HR {r.hrGroup.toFixed(2)} · 95% CI {r.hrGroupCI[0].toFixed(2)}–{r.hrGroupCI[1].toFixed(2)}</span>}
+      </div>
+      <p className="mt-auto pt-4 text-[12.5px] leading-relaxed text-muted-foreground">
+        {ns ? 'No clear survival difference in this cohort. ' : ''}One exploratory cutpoint, no covariate adjustment. Not vaccine, safety or trial evidence.
       </p>
     </article>
   );
 };
 
-const Stat = ({ icon: Icon, label, value, note, children }: { icon: LucideIcon; label: string; value: number | string; note: string; children?: React.ReactNode }) => (
-  <article className="rd-panel flex min-h-[164px] flex-col">
-    <p className="flex items-center gap-2.5 text-[13px] font-semibold">
-      <span className="rd-icon-dot"><Icon size={15} strokeWidth={1.75} aria-hidden="true" /></span>{label}
-    </p>
-    <div className="mt-auto flex items-end justify-between gap-3 pt-4">
-      <div>
-        <p className={`${typeof value === 'number' ? 'text-[36px] sm:text-[40px]' : 'text-[22px] sm:text-[30px]'} font-bold leading-none tracking-[-0.03em] tabular-nums`}>{typeof value === 'number' ? <CountUp value={value} /> : value}</p>
-        <p className="mt-2 text-[12px] text-muted-foreground">{note}</p>
-      </div>
-      {children}
-    </div>
+const Note = ({ title, items, tone }: { title: string; items: string[]; tone: 'glass' | 'ink' }) => (
+  <article className={`${tone === 'ink' ? 'rd-ink' : 'rd-glass'} h-full p-5 sm:p-6`}>
+    <h2 className="rd-dot-label text-[20px]">{title}</h2>
+    <ol className="mt-4 space-y-3">
+      {items.map((t, i) => (
+        <li key={i} className="flex gap-3 text-[14px] leading-relaxed">
+          <span className={`mt-0.5 grid h-6 min-w-6 place-items-center rounded-full text-[11px] font-semibold ${tone === 'ink' ? 'bg-white/15' : 'bg-[var(--rd-lime)] text-[#1E1C1B]'}`}>{i + 1}</span>
+          <span className={tone === 'ink' ? 'text-white/85' : ''}>{t}</span>
+        </li>
+      ))}
+    </ol>
   </article>
 );
 
-const viewArt: Record<number, { bg: string; art: React.ReactNode }> = {
-  3: { bg: 'linear-gradient(160deg,var(--rd-tint-sky),hsl(var(--card)) 75%)', art: <HelixClay width={150} /> },
-  4: { bg: 'linear-gradient(160deg,var(--rd-tint-lilac),hsl(var(--card)) 75%)', art: <Object3D name="microscope" tint="transparent" size={110} /> },
-  10: { bg: 'linear-gradient(160deg,var(--rd-tint-peach),hsl(var(--card)) 75%)', art: <Object3D name="clipboard" tint="transparent" size={110} /> },
-};
+const ScreenRow = ({ icon: Icon, title, desc, onClick }: { icon: LucideIcon; title: string; desc: string; onClick: () => void }) => (
+  <button type="button" onClick={onClick} className="group rd-glass !rounded-full flex w-full items-center gap-3 p-2 pr-2.5 text-left min-h-[64px] transition-shadow hover:!shadow-[var(--rd-shadow-lg)]">
+    <span className="grid place-items-center h-12 w-12 shrink-0 rounded-full bg-white/80"><Icon size={18} strokeWidth={1.75} aria-hidden="true" /></span>
+    <span className="min-w-0 flex-1"><span className="block text-[15px] font-medium">{title}</span><span className="block truncate text-[12.5px] text-muted-foreground">{desc}</span></span>
+    <span className="rd-round-btn transition-transform group-hover:rotate-45"><ArrowUpRight size={17} aria-hidden="true" /></span>
+  </button>
+);
 
-const Overview = ({ expr, clin, batches, logs, immuneData, setTab }: OverviewProps) => {
-  const withSurvival = clin?.filter(c => c.time_to_event_days != null).length ?? 0;
-  const profiles = new Set(immuneData.map(e => e.profile_id)).size;
-  const geoLoaded = isGeo(expr, clin);
-
+const Overview = ({ setTab }: OverviewProps) => {
+  const r = useDefaultKM();
   return (
-    <div className="space-y-10">
-      {/* Row 1: question (wide) + headline result (narrow), equal height */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <FadeSection className="lg:col-span-7">
-          <section aria-labelledby="ov-question" className="rd-hero relative flex h-full flex-col overflow-hidden !p-6 sm:!p-9">
-            <div className="flex flex-wrap gap-2">
-              <span className="rd-tag bg-card"><Target size={12} aria-hidden="true" /> Research question</span>
-              <span className="rd-tag bg-[#FFF3E0] text-[#6B4500] dark:bg-amber-950/40 dark:text-amber-200">Exploratory stage</span>
+    <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
+      {/* The question and the cohort size lead. */}
+      <section aria-labelledby="ov-question" className="rd-blob rd-blob-aurora lg:col-span-8 p-6 sm:p-9 flex flex-col min-h-[360px]">
+        <div className="flex items-start justify-between gap-4">
+          <p className="rd-chip !bg-white/20 !border-white/30 !text-white"><span className="rd-chip-dot">?</span>The study question</p>
+          <GlassOrb size={92} className="hidden sm:block -mt-2 -mr-1" />
+        </div>
+        <h2 id="ov-question" className="rd-display mt-6 text-[30px] sm:text-[42px] max-w-[18ch]">
+          Do pancreatic tumours with more APOC1 <span className="text-white/75">mean shorter survival?</span>
+        </h2>
+        <div className="mt-auto pt-8 grid grid-cols-3 gap-3 sm:gap-6 max-w-[560px]">
+          {[[geo.eligible, 'tumours with follow-up'], [geo.events, 'deaths observed'], [geo.censored, 'still alive at last check']].map(([v, l]) => (
+            <div key={l as string}>
+              <p className="rd-dot text-[44px] sm:text-[64px]"><CountUp value={v as number} /></p>
+              <p className="mt-2 text-[12px] sm:text-[13px] text-white/85 leading-snug">{l}</p>
             </div>
-            <div className="mt-6 flex items-start gap-4">
-              <h2 id="ov-question" className="min-w-0 flex-1 text-[22px] sm:text-[30px] font-bold leading-[1.18] tracking-[-0.025em]">
-                Is APOC1 expression in pancreatic ductal adenocarcinoma associated with survival, and is it worth exploring as a target for a Qβ virus-like particle vaccine?
-              </h2>
-              <VlpClay size={170} className="hidden xl:block shrink-0 -mt-4 -mr-2" />
-            </div>
-            <p className="mt-5 max-w-prose text-[14px] leading-relaxed text-muted-foreground">
-              This observational analysis cannot establish a vaccine effect. Simulation results are hypothetical.
-            </p>
-            <div className="mt-auto flex flex-wrap gap-3 pt-8">
-              <button type="button" onClick={() => setTab(3)} className="rd-pill-dark">Open survival analysis <ArrowUpRight size={15} aria-hidden="true" /></button>
-              <button type="button" onClick={() => setTab(10)} className="rd-pill-light">Read the methods</button>
-            </div>
-          </section>
-        </FadeSection>
-        <FadeSection className="lg:col-span-5" delay={0.05}>
-          {geoLoaded ? <ResultCard onOpen={() => setTab(3)} /> : (
-            <article className="rd-panel h-full text-[13px] text-muted-foreground">Load GSE62452 to see the default survival result.</article>
-          )}
-        </FadeSection>
-      </div>
-
-      {/* Row 2: observed facts as a 4-up card grid */}
-      {geoLoaded && (
-        <section aria-label="GSE62452 at a glance" className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-          <Stat icon={Layers} label="Tumour arrays" value={geo.tumors} note={`plus ${geo.adjacent} adjacent tissues`} />
-          <Stat icon={Users} label="Survival records" value={geo.eligible} note={`${geo.events} events · ${geo.censored} censored`} />
-          <Stat icon={Sparkles} label="Genes loaded" value={expr?.genes.length ?? 0} note="HuGene 1.0 ST array" />
-          <Stat icon={Database} label="Source" value="GSE62452" note="NCBI GEO · public, observed" />
-        </section>
-      )}
-
-      {/* Row 3: study views as large tiles */}
-      <section aria-labelledby="ov-views" className="space-y-4">
-        <h2 id="ov-views" className="text-[24px] sm:text-[28px] font-bold tracking-[-0.02em]">Study views</h2>
-        <StaggerGrid className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {studyViews.map(({ tab: t, title, desc, data }) => (
-            <StaggerItem key={t}>
-              <button
-                type="button"
-                onClick={() => setTab(t)}
-                style={{ background: viewArt[t].bg }}
-                className="rd-panel rd-lift group relative flex h-full min-h-[240px] w-full flex-col text-left active:scale-[.98]"
-              >
-                <div className="flex w-full items-start justify-between gap-2">
-                  {t !== 10 ? <DataBadge kind={data} /> : <span className="rd-tag bg-card">Reference</span>}
-                  <span className="rd-round-btn" aria-hidden="true"><ArrowUpRight size={16} /></span>
-                </div>
-                <div className="pointer-events-none absolute right-5 top-16" aria-hidden="true">{viewArt[t].art}</div>
-                <div className="relative mt-auto pt-24">
-                  <h3 className="text-[20px] font-bold tracking-[-0.01em]">{title}</h3>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{desc}</p>
-                </div>
-              </button>
-            </StaggerItem>
           ))}
-        </StaggerGrid>
+        </div>
       </section>
 
-      {/* Row 4: provenance list (wide) + more tools (narrow), both always visible */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <section aria-labelledby="ov-data" className="rd-panel lg:col-span-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="ov-data" className="text-[20px] font-bold tracking-[-0.01em]">What the data are</h2>
-            <button type="button" onClick={() => setTab(10)} className="rd-pill-light !min-h-[40px] text-[13px]">
-              Provenance and change log <ArrowUpRight size={14} aria-hidden="true" />
-            </button>
-          </div>
-          <dl className="mt-4 divide-y divide-border">
-            <div className="grid gap-2 py-5 sm:grid-cols-[220px_1fr] sm:gap-6">
-              <dt className="space-y-2"><span className="block text-[14px] font-semibold">Expression dataset</span><DataBadge kind={geoLoaded ? 'geo' : 'user'} /></dt>
-              <dd className="space-y-2">
-                <p className="text-[13px] leading-relaxed text-muted-foreground">
-                  {expr?.genes.length} genes across {expr?.samples.length} arrays. {withSurvival} survival records.
-                  {geoLoaded && <> {geo.tumors} tumours and {geo.adjacent} adjacent tissues. <a className="underline" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE62452">NCBI GEO GSE62452</a></>}
-                </p>
-                <ProvenanceLabel dataset={geoLoaded ? 'gse62452' : 'user'} />
-              </dd>
-            </div>
-            <div className="grid gap-2 py-5 sm:grid-cols-[220px_1fr] sm:gap-6">
-              <dt className="space-y-2"><span className="block text-[14px] font-semibold">Simulated demo records</span><DataBadge kind="simulated" /></dt>
-              <dd className="space-y-2">
-                <p className="text-[13px] leading-relaxed text-muted-foreground">
-                  Invented examples that show how the lab, immune and safety tools work ({batches.length} batch records, {logs.length} adverse-event entries,
-                  {' '}{immuneData.length} immune-marker entries across {profiles} simulated profiles). They are not measurements.
-                </p>
-                <ProvenanceLabel dataset="simulated" />
-              </dd>
-            </div>
-            <div className="grid gap-2 pt-5 sm:grid-cols-[220px_1fr] sm:gap-6">
-              <dt className="space-y-2"><span className="block text-[14px] font-semibold">Hypothetical effects</span><DataBadge kind="hypothetical" /></dt>
-              <dd className="space-y-2">
-                <p className="text-[13px] leading-relaxed text-muted-foreground">
-                  Any vaccine benefit appears only in VLP Simulation and comes entirely from the hazard ratio and response rates you set there.
-                </p>
-                <ProvenanceLabel dataset="hypothetical" />
-              </dd>
-            </div>
-          </dl>
-        </section>
+      <div className="lg:col-span-4"><ResultCard onOpen={() => setTab(3)} /></div>
 
-        <section aria-labelledby="ov-tools" className="rd-panel lg:col-span-4" style={{ background: 'linear-gradient(170deg,var(--rd-tint-mint),hsl(var(--card)) 80%)' }}>
-          <h2 id="ov-tools" className="text-[20px] font-bold tracking-[-0.01em]">More tools</h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">Demonstrations on simulated or your own data</p>
-          <ul className="mt-5 grid grid-cols-2 gap-2.5">
-            {moreTools.map(({ tab: t, icon: Icon, title, desc }) => (
-              <li key={t}>
-                <button type="button" onClick={() => setTab(t)} title={desc} className="flex w-full min-h-[48px] items-center gap-2 rounded-2xl bg-card px-3.5 py-2 text-left text-[12.5px] leading-tight font-semibold shadow-[var(--rd-shadow-sm)] hover:shadow-[var(--rd-shadow-md)]">
-                  <Icon size={14} aria-hidden="true" className="shrink-0 text-muted-foreground" />
-                  <span className="min-w-0">{title}</span>
-                </button>
-              </li>
+      <div className="lg:col-span-4 sm:grid sm:grid-cols-2 lg:block gap-4 space-y-4 sm:space-y-0 lg:space-y-4">
+        <article className="rd-ink p-5 sm:p-6 relative overflow-hidden">
+          <p className="rd-eyebrow flex items-center gap-2"><Database size={14} aria-hidden="true" />Dataset</p>
+          <p className="rd-dot-label text-[26px] mt-3">GSE62452</p>
+          <p className="text-[13px] text-white/75 mt-2 leading-relaxed">Pancreatic tumour and adjacent tissue arrays from NCBI GEO. Public, de-identified, real.</p>
+          <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
+            {[[geo.tumors, 'tumours'], [geo.adjacent, 'adjacent'], [geo.genes, 'genes']].map(([v, l]) => (
+              <div key={l as string} className="rounded-2xl bg-white/10 py-3"><dd className="rd-dot text-[24px]">{v}</dd><dt className="text-[11px] text-white/70 mt-1">{l}</dt></div>
             ))}
-          </ul>
+          </dl>
+        </article>
+        <section aria-labelledby="ov-concept" className="rd-blob rd-blob-dusk p-5 sm:p-6 relative min-h-[220px]">
+          <p className="rd-chip !bg-white/15 !border-white/25 !text-white"><span className="rd-chip-dot">!</span>Concept only</p>
+          <h2 id="ov-concept" className="mt-4 text-[20px] font-medium leading-snug max-w-[16ch]">Why APOC1: a vaccine idea</h2>
+          <p className="mt-2 text-[13px] text-white/80 leading-relaxed max-w-[30ch]">A Qβ virus-like particle that trains the immune system against APOC1. Never built or tested. Nothing here measures a vaccine effect.</p>
+          <VlpClay size={110} className="absolute -right-3 -bottom-2 opacity-95" />
         </section>
       </div>
+
+      <div className="lg:col-span-4"><Note tone="glass" title="What I found" items={[
+        r && r.logRank.p >= 0.05 ? `At the median split the curves do not separate clearly (log-rank p ${r.logRank.p.toFixed(2)}).` : 'See the survival screen for the current split.',
+        r ? `High APOC1 had a hazard ratio of ${r.hrGroup.toFixed(2)}, but the 95% interval runs from ${r.hrGroupCI[0].toFixed(2)} to ${r.hrGroupCI[1].toFixed(2)}, so it could be no effect.` : 'Hazard ratio loading.',
+        `${geo.eligible} patients is a small cohort. One dataset cannot settle this either way.`,
+      ]} /></div>
+
+      <div className="lg:col-span-4 flex flex-col gap-4">
+        <Note tone="ink" title="What's next" items={[
+          'Repeat the test in a second, independent cohort.',
+          'Fix the cutpoint before looking, not after.',
+          'Adjust for stage and age where the data have them.',
+        ]} />
+      </div>
+
+      <section aria-label="Screens" className="lg:col-span-12 grid gap-3 sm:grid-cols-3">
+        <ScreenRow icon={ChartSpline} title="Survival analysis" desc="Curves, log-rank, Cox, cutoffs" onClick={() => setTab(3)} />
+        <ScreenRow icon={BookOpen} title="Methods & sources" desc="Data, statistics, limitations" onClick={() => setTab(10)} />
+        <ScreenRow icon={Sparkles} title="Start here" desc="Practice tasks with made-up records" onClick={() => setTab(11)} />
+      </section>
     </div>
   );
 };

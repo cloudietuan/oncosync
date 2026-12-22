@@ -12,7 +12,7 @@ import { DATASETS } from '@/data/provenance';
 
 const LandingKMFigure = lazy(() => import('@/components/landing/LandingKM'));
 
-const serif = { fontFamily: "'Manrope', system-ui, sans-serif", letterSpacing: '-0.02em' };
+const serif = { fontFamily: "'Outfit', system-ui, sans-serif", letterSpacing: '-0.02em' };
 
 const exampleHref = `/?${new URLSearchParams({ tab: '3', ...kmToParams(DEFAULT_KM_CONFIG) }).toString()}`;
 
@@ -20,24 +20,13 @@ const limitations = [
   `Source: ${DATASETS.gse62452.name}. Of ${geo.tumors} tumours, ${geo.eligible} have complete follow-up (${geo.events} events and ${geo.censored} censored).`,
   'Adjacent tissue does not contribute to survival estimates. This observational cohort cannot measure vaccine efficacy.',
   'The median split is one exploratory cutpoint. Other cutpoints change the result and p-values are not adjusted for cutpoint selection.',
-  'The Qβ VLP vaccine is a concept. Nothing here measures a vaccine effect; the simulation only shows the consequences of assumptions you set.',
+  'The Qβ VLP vaccine is a concept that has never been built or tested. Nothing here measures a vaccine effect.',
 ];
 
 const methods = [
   ['Kaplan-Meier', 'Greenwood variance, log-log 95% CI, KM median, censor marks, number at risk'],
   ['Log-rank test', 'Mantel-Cox, hypergeometric variance, χ² on 1 df'],
   ['Cox regression', 'Newton-Raphson, Breslow ties, Wald CI; non-estimable fits reported, not clamped'],
-  ['Bootstrap', 'Seeded resampling, percentile intervals, reproducible runs'],
-];
-
-const otherTools: { tab: number; icon: typeof Dna; title: string; desc: string; data: DataKind }[] = [
-  { tab: 4, icon: FlaskConical, title: 'VLP what-if model', desc: 'Bootstrap of the cohort under a hazard ratio and response rates you set.', data: 'hypothetical' },
-  { tab: 5, icon: Activity, title: 'Immune tracking', desc: 'Antibody kinetics on invented example profiles.', data: 'simulated' },
-  { tab: 6, icon: ShieldCheck, title: 'Safety monitoring', desc: 'Adverse-event log with CTCAE-style grades, on simulated entries.', data: 'simulated' },
-  { tab: 1, icon: TestTubes, title: 'Lab records', desc: 'Example VLP batch log.', data: 'simulated' },
-  { tab: 2, icon: Microscope, title: 'Tissue analysis', desc: 'IHC colour deconvolution of your own images, in the browser.', data: 'user' },
-  { tab: 9, icon: CheckCircle2, title: 'Validation', desc: 'ROC and calibration on example data.', data: 'simulated' },
-  { tab: 7, icon: FileText, title: 'Reports & exports', desc: 'PDF, CSV and JSON exports with provenance labels.', data: 'user' },
 ];
 
 const Step = ({ n, id, title, icon: Icon, children }: { n: number; id: string; title: string; icon: typeof Dna; children: React.ReactNode }) => (
@@ -56,12 +45,12 @@ const Step = ({ n, id, title, icon: Icon, children }: { n: number; id: string; t
 );
 
 const Landing = () => (
-  <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
+  <div className="rd-stage min-h-screen text-foreground overflow-x-hidden">
     <a href="#main-content" className="sr-only-focusable fixed left-2 top-2 z-[200] rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
       Skip to content
     </a>
 
-    <header className="sticky top-0 z-50 border-b border-foreground/5 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
+    <header className="sticky top-0 z-50 border-b border-foreground/5 bg-white/40 backdrop-blur-xl">
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 h-16 px-4 sm:px-6">
         <Link to="/about" className="flex items-center gap-2.5 min-h-[44px]" aria-label="OncoSync home">
           <span className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center" aria-hidden="true">
@@ -182,34 +171,6 @@ const Landing = () => (
         </div>
       </section>
 
-      {/* Secondary modules behind an explicit disclosure */}
-      <section aria-labelledby="tools-title" className="px-4 sm:px-6 py-12 sm:py-16">
-        <div className="max-w-3xl mx-auto">
-          <details className="vax-card group">
-            <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3">
-              <span>
-                <span id="tools-title" className="block text-[16px] font-semibold">Other tools in the workspace</span>
-                <span className="block text-[13px] text-muted-foreground">Demonstrations on simulated, hypothetical or your own data</span>
-              </span>
-              <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
-            </summary>
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-              {otherTools.map(t => (
-                <li key={t.tab}>
-                  <Link to={`/?tab=${t.tab}`} className="flex min-h-[44px] items-start gap-3 rounded-lg bg-background/70 p-3 hover:bg-muted">
-                    <t.icon size={17} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
-                    <span className="min-w-0">
-                      <span className="block text-[14px] font-semibold">{t.title}</span>
-                      <span className="block text-[13px] text-muted-foreground">{t.desc}</span>
-                      <DataBadge kind={t.data} className="mt-1.5" />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </div>
-      </section>
     </main>
 
     <footer className="border-t border-foreground/5 px-4 sm:px-6 py-8">

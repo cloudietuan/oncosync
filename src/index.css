@@ -2,30 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Rondesign UI (Creative Director, Dec 18 2026): Manrope for everything, IBM Plex Mono for IDs and p-values. */
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap');
+/* Rondesign UI (Creative Director, Dec 18 2026): Round 3 (Dec 22 2026): Outfit for text, Doto dot-matrix for display numbers, IBM Plex Mono for IDs and p-values. */
 
 @layer base {
   :root {
-    --background: 220 43% 97%;
-    --foreground: 216 50% 12%;
+    --background: 30 9% 91%;
+    --foreground: 20 6% 11%;
 
     --card: 0 0% 100%;
-    --card-foreground: 216 50% 12%;
+    --card-foreground: 20 6% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 216 50% 12%;
+    --popover-foreground: 20 6% 11%;
 
-    --primary: 229 62% 51%;
+    --primary: 20 6% 11%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 221 100% 95%;
-    --secondary-foreground: 216 50% 12%;
+    --secondary: 30 12% 95%;
+    --secondary-foreground: 20 6% 11%;
 
-    --muted: 216 47% 96%;
-    --muted-foreground: 213 16% 43%;
+    --muted: 30 12% 95%;
+    --muted-foreground: 20 4% 36%;
 
-    --accent: 229 62% 51%;
+    --accent: 20 6% 11%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 353 66% 46%;
@@ -40,11 +39,11 @@
     --violet: 258 50% 57%;
     --violet-foreground: 0 0% 100%;
 
-    --border: 215 38% 93%;
-    --input: 215 38% 93%;
-    --ring: 229 62% 51%;
+    --border: 30 8% 86%;
+    --input: 30 8% 86%;
+    --ring: 20 6% 11%;
 
-    --radius: 0.875rem;
+    --radius: 1.25rem;
 
     /* Rondesign tokens */
     --rd-tint-sky: #E6EEFF; --rd-tint-mint: #E3F6EF; --rd-tint-lilac: #EEEAFE; --rd-tint-peach: #FFEDE3;
@@ -125,7 +124,7 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 15px;
     line-height: 1.6;
     letter-spacing: -0.005em;
@@ -139,7 +138,7 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Manrope', system-ui, sans-serif;
+    font-family: 'Outfit', system-ui, sans-serif;
     letter-spacing: -0.015em;
   }
 
@@ -352,7 +351,7 @@
 
   .vax-section-title {
     @apply text-lg font-bold text-foreground tracking-tight;
-    font-family: 'Manrope', system-ui, sans-serif;
+    font-family: 'Outfit', system-ui, sans-serif;
   }
 
   .vax-section-desc {
@@ -531,7 +530,7 @@ tr:hover td {
 /* Recharts tooltip styling */
 .recharts-default-tooltip {
   @apply rounded-lg border border-border bg-card text-foreground;
-  font-family: 'Manrope', sans-serif !important;
+  font-family: 'Outfit', sans-serif !important;
   font-size: 12px !important;
   box-shadow: 0 4px 12px hsl(220 20% 14% / 0.08) !important;
 }
@@ -702,3 +701,109 @@ tr:hover td { background: hsl(var(--background)); }
 .rd-pill-light { background: hsl(var(--card)); color: hsl(var(--foreground)); box-shadow: var(--rd-shadow-sm); }
 .rd-pill-light:hover, .rd-pill-dark:hover { box-shadow: var(--rd-shadow-md); }
 @media (prefers-reduced-motion: reduce) { .rd-round-btn { transition: none; } .group:hover .rd-round-btn { transform: none; } }
+
+/* ───────────────────────── Round 3: Rondesignlab-style system (Dec 22 2026) ─────────────────────────
+   Warm grey stage with a blurred colour wash and film grain, frosted cards, gradient "blob" cards,
+   thin oversized type, Doto dot-matrix numerals, dark pills and a small lime accent.
+   Rules kept: dashed borders only for fictional data; p-values sit on neutral chips, never green. */
+:root {
+  --rd-ink: #1E1C1B; --rd-lime: #DDF247; --rd-stage: #EBE8E5;
+  --rd-s1: #3F51C8; --rd-s2: #C2643A; --rd-s3: #8A5CC9; --rd-s4: #2F8F86;
+  --rd-tint-sky: rgba(214,224,255,.7); --rd-tint-lilac: rgba(232,224,255,.75); --rd-tint-peach: rgba(255,232,218,.8); --rd-tint-mint: rgba(220,240,236,.8);
+  --rd-shadow-sm: 0 1px 0 rgba(255,255,255,.9) inset, 0 6px 18px -10px rgba(60,40,30,.18);
+  --rd-shadow-md: 0 1px 0 rgba(255,255,255,.9) inset, 0 24px 48px -28px rgba(60,40,30,.28);
+  --rd-shadow-lg: 0 30px 60px -30px rgba(40,25,20,.35);
+  --rd-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html, body { background: var(--rd-stage) !important; }
+body { background-image: none !important; font-feature-settings: 'ss01'; letter-spacing: 0; }
+.rd-stage { position: relative; isolation: isolate; }
+.rd-stage::before { content: ''; position: fixed; inset: -10vmax; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(38vmax 28vmax at 52% 6%, rgba(247,196,160,.85), transparent 70%),
+    radial-gradient(30vmax 26vmax at 84% 18%, rgba(240,176,200,.6), transparent 70%),
+    radial-gradient(34vmax 30vmax at 100% 62%, rgba(196,188,246,.55), transparent 70%),
+    radial-gradient(34vmax 30vmax at 6% 34%, rgba(190,226,222,.55), transparent 70%),
+    var(--rd-stage);
+  filter: blur(30px); }
+.rd-stage::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: var(--rd-grain); opacity: .16; mix-blend-mode: multiply; }
+
+/* Type */
+.rd-display { font-weight: 300; letter-spacing: -0.035em; line-height: 1.02; }
+.rd-dot { font-family: 'Doto', 'IBM Plex Mono', monospace; font-weight: 500; letter-spacing: .02em; font-variant-numeric: tabular-nums; line-height: .9; }
+.rd-dot-label { font-family: 'Doto', 'IBM Plex Mono', monospace; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; line-height: 1; }
+.rd-eyebrow { font-size: 12px; font-weight: 500; color: hsl(var(--muted-foreground)); letter-spacing: .01em; }
+
+/* Surfaces */
+.rd-glass, .rd-panel, .vax-card, .vax-card-compact {
+  background: rgba(255,255,255,.62) !important; border: 1px solid rgba(255,255,255,.75) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.25); backdrop-filter: blur(22px) saturate(1.25);
+  box-shadow: var(--rd-shadow-md) !important; border-radius: 28px; }
+.rd-solid { background: rgba(255,255,255,.88); border: 1px solid rgba(255,255,255,.9); border-radius: 28px; box-shadow: var(--rd-shadow-md); }
+.vax-card, .vax-card-compact { border-radius: 24px !important; }
+@media (max-width: 639px) { .rd-glass, .rd-panel { border-radius: 24px; } }
+.rd-ink { background: radial-gradient(120% 90% at 100% 100%, rgba(232,128,72,.55), transparent 55%), #1F1C1B; color: #F6F2EE; border-radius: 28px; box-shadow: var(--rd-shadow-lg); }
+.rd-ink .rd-eyebrow { color: rgba(246,242,238,.7); }
+
+/* Blob cards: heavy blurred mesh gradients + grain, white text */
+.rd-blob { position: relative; overflow: hidden; isolation: isolate; border-radius: 32px; color: #fff; box-shadow: var(--rd-shadow-lg); }
+.rd-blob::before { content: ''; position: absolute; inset: -30%; z-index: -2; filter: blur(36px); background: var(--blob); }
+.rd-blob::after { content: ''; position: absolute; inset: 0; z-index: -1; background-image: var(--rd-grain); opacity: .28; mix-blend-mode: overlay; pointer-events: none; }
+.rd-blob .rd-eyebrow { color: rgba(255,255,255,.82); }
+.rd-blob-aurora { --blob: radial-gradient(40% 50% at 10% 25%, #2E9FB0, transparent 70%), radial-gradient(45% 55% at 55% 70%, #E2734A, transparent 70%), radial-gradient(45% 55% at 95% 25%, #7457D2, transparent 70%), linear-gradient(120deg, #3AA2B4, #DE7A52 55%, #7A5FD4); }
+.rd-blob-dusk { --blob: radial-gradient(50% 60% at 15% 15%, #3B2B3A, transparent 70%), radial-gradient(55% 60% at 85% 85%, #E27BB8, transparent 70%), radial-gradient(45% 45% at 70% 25%, #8C6CE0, transparent 70%), linear-gradient(160deg, #2A2230, #B567B0); }
+.rd-blob-ember { --blob: radial-gradient(50% 55% at 20% 20%, #F7C59A, transparent 70%), radial-gradient(55% 60% at 80% 80%, #E7735A, transparent 70%), linear-gradient(140deg, #F3B48D, #D9665A); }
+.rd-blob-ocean { --blob: radial-gradient(50% 60% at 15% 80%, #7FB6F0, transparent 70%), radial-gradient(50% 60% at 85% 15%, #6A63D8, transparent 70%), radial-gradient(40% 40% at 55% 50%, #9FD7E8, transparent 70%), linear-gradient(150deg, #5E7FE0, #7A6BD6); }
+
+/* Controls */
+.rd-pill-dark, .rd-pill-light, .vax-btn-primary { min-height: 46px; border-radius: 999px !important; font-weight: 600; }
+.rd-pill-dark, .vax-btn-primary { background: var(--rd-ink) !important; color: #fff !important; box-shadow: 0 10px 24px -12px rgba(30,28,27,.6) !important; }
+.rd-pill-light { background: rgba(255,255,255,.75); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.8); }
+.vax-btn-primary { padding-left: 20px; padding-right: 20px; }
+.rd-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px 0 6px; border-radius: 999px; font-size: 13px; font-weight: 500;
+  background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.75); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.rd-chip-dot { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: var(--rd-lime); color: var(--rd-ink); font-size: 11px; font-weight: 700; }
+.rd-round, .rd-round-btn { display: inline-grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 999px; }
+.rd-round { background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.8); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: var(--rd-ink); }
+.rd-round-btn { background: var(--rd-ink); color: #fff; }
+.rd-round-on-dark { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); color: #fff; }
+.rd-icon-dot { width: 36px; height: 36px; background: rgba(255,255,255,.7); border: 1px solid rgba(255,255,255,.9); color: var(--rd-ink); }
+.rd-tag { background: rgba(255,255,255,.65); border: 1px solid rgba(255,255,255,.8); box-shadow: none; font-weight: 500; }
+.rd-pchip { background: rgba(255,255,255,.7) !important; border: 1px solid rgba(30,28,27,.12) !important; color: var(--rd-ink) !important; }
+.rd-blob .rd-pchip, .rd-ink .rd-pchip { background: rgba(255,255,255,.16) !important; border-color: rgba(255,255,255,.35) !important; color: #fff !important; }
+
+/* Nav tiles (desktop rail) */
+.rd-tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1 / 1; min-height: 96px; padding: 12px; border-radius: 24px; text-align: left;
+  background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.85); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: var(--rd-shadow-sm); color: var(--rd-ink); transition: transform .2s var(--rd-ease), box-shadow .2s var(--rd-ease); }
+.rd-tile:hover { transform: translateY(-2px); box-shadow: var(--rd-shadow-md); }
+.rd-tile[aria-current='page'] { background: radial-gradient(120% 100% at 100% 100%, rgba(232,128,72,.45), transparent 60%), #1F1C1B; color: #fff; border-color: transparent; }
+.rd-tile .rd-tile-ic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; background: rgba(30,28,27,.06); }
+.rd-tile[aria-current='page'] .rd-tile-ic { background: rgba(255,255,255,.14); }
+.rd-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px 0 6px; border-radius: 999px; font-size: 13.5px; font-weight: 500;
+  background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.7); color: var(--rd-ink); }
+.rd-row:hover { background: rgba(255,255,255,.8); }
+.rd-row .rd-row-ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; background: rgba(255,255,255,.9); }
+
+/* Tabs and inputs inside the new surfaces */
+.vax-tab-bar { background: rgba(255,255,255,.45) !important; border: 1px solid rgba(255,255,255,.75) !important; border-radius: 999px !important; padding: 5px !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.vax-tab-btn { border-radius: 999px !important; min-height: 40px; font-weight: 500 !important; }
+.vax-tab-btn.active { background: var(--rd-ink) !important; color: #fff !important; }
+.vax-input { background: rgba(255,255,255,.8) !important; border-color: rgba(30,28,27,.1) !important; border-radius: 999px; }
+textarea.vax-input { border-radius: 18px; }
+.vax-label { text-transform: none !important; letter-spacing: 0 !important; font-size: 12.5px !important; font-weight: 500 !important; }
+.vax-section-title { font-weight: 400 !important; font-size: 22px !important; letter-spacing: -0.02em !important; }
+.observed-frame { background: rgba(255,255,255,.66) !important; -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); border: 1px solid rgba(255,255,255,.8) !important; border-left: 1px solid rgba(255,255,255,.8) !important; border-radius: 28px !important; box-shadow: var(--rd-shadow-md) !important; }
+.fiction-frame { border-radius: 28px !important; background: repeating-linear-gradient(45deg, rgba(253,232,240,.9) 0 8px, rgba(255,255,255,.75) 8px 16px) top / 100% 56px no-repeat, rgba(255,255,255,.7) !important; }
+.vax-alert { border-radius: 20px !important; }
+.vax-file-upload { background: rgba(255,255,255,.6) !important; border-radius: 24px !important; }
+th { background: transparent !important; }
+tr:hover td { background: rgba(255,255,255,.45) !important; }
+
+/* Research banner: kept, sticky, restyled as a frosted amber strip */
+.rd-proto-banner { background: rgba(255,240,205,.92) !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(201,148,40,.45) !important; }
+@media (prefers-reduced-motion: reduce) { .rd-tile, .rd-tile:hover { transition: none; transform: none; } }
+
+.rd-badge-observed { background: var(--rd-ink) !important; color: #fff !important; }
+.vax-badge { border-radius: 999px !important; padding: 5px 11px !important; font-weight: 500 !important; font-size: 12px !important; letter-spacing: 0 !important; }
+body { font-weight: 400; }
+.rd-display { font-weight: 300 !important; }

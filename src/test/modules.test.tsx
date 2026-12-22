@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Analysis from '@/components/vax/Analysis';
-import Simulation from '@/components/vax/Simulation';
 import MethodsSources from '@/components/vax/MethodsSources';
 import Landing from '@/pages/Landing';
 import { GSE62452_GENES, GSE62452_SAMPLES, GSE62452_EXPR, GSE62452_CLIN } from '@/data/gse62452';
@@ -37,15 +36,6 @@ describe('Expression Analysis', () => {
     render(<Analysis expr={expr} setExpr={noop} clin={GSE62452_CLIN} setClin={noop} />);
     fireEvent.click(screen.getByRole('tab', { name: 'Cox Regression' }));
     expect(screen.getByText('1.453')).toBeInTheDocument();
-  });
-});
-
-describe('VLP Simulation', () => {
-  it('runs the bootstrap immediately with labelled assumptions', () => {
-    render(<Simulation expr={expr} clin={GSE62452_CLIN} />);
-    expect(screen.getByText(/Hypothetical model, not a prediction/)).toBeInTheDocument();
-    expect(screen.getByRole('slider', { name: /Responder hazard ratio/ })).toBeInTheDocument();
-    expect(screen.getByText(/Mean Δ median OS/)).toBeInTheDocument();
   });
 });
 
