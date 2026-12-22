@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Sparkles, LayoutGrid, ChartSpline, BookOpen, Info, ShieldCheck, ArrowUpRight } from 'lucide-react';
-import logo from '@/assets/logo-icon-96.png';
+import { LogoMark, Wordmark } from '@/components/rd/Logo';
 import { geoSummary as geo } from '@/data/gse62452';
 
 /** The four screens. Numeric IDs are kept from the old 12-tab app so existing deep links still work. */
@@ -12,16 +12,16 @@ export const NAV = [
 ] as const;
 
 export const Brand = ({ compact = false }: { compact?: boolean }) => (
-  <Link to="/about" className="flex items-center gap-2.5 min-h-[44px] rounded-full pr-2" aria-label="OncoSync, about the project">
-    <span className="grid place-items-center h-9 w-9 rounded-full bg-white/80 shadow-sm"><img src={logo} alt="" width={22} height={22} className="h-[22px] w-[22px] object-contain" /></span>
-    {!compact && <span className="text-[17px] font-semibold tracking-[-0.01em]">OncoSync</span>}
+  <Link to="/about" className="rd-brand flex items-center gap-2.5 min-h-[44px] rounded-full pr-2" aria-label="OncoSync, about the project">
+    <LogoMark size={38} />
+    {!compact && <Wordmark />}
   </Link>
 );
 
 /** Desktop and tablet rail: a 2x2 grid of square tiles, pill rows and a dataset card. */
 export function Rail({ tab, setTab }: { tab: number; setTab: (t: number) => void }) {
   return (
-    <nav aria-label="Main" className="hidden md:flex flex-col gap-3 w-[212px] lg:w-[232px] shrink-0 sticky top-[60px] self-start max-h-[calc(100vh-72px)] overflow-y-auto pb-4">
+    <nav aria-label="Main" className="hidden md:flex flex-col gap-3 w-[212px] lg:w-[232px] shrink-0 sticky top-4 self-start max-h-[calc(100vh-32px)] overflow-y-auto pb-4">
       <div className="px-1 pt-1"><Brand /></div>
       <ul className="grid grid-cols-2 gap-2.5 mt-1">
         {NAV.map(({ tab: t, label, icon: Icon }) => (
