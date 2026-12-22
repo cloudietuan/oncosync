@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion';
+import { Tag } from './DiagramTag';
 import { headToWorld, miniPower, stepTracker, sunVector, type Mini, type Pose, type V3 } from './solarTracker';
 
 const W = 400, H = 350, CX = 200, FLOOR = 306, S = 74;
@@ -35,14 +36,6 @@ function Disc({ y, r, h, fill }: { y: number; r: number; h: number; fill: string
     </g>
   );
 }
-
-const Tag = ({ x, y, to, end, children }: { x: number; y: number; to: [number, number]; end?: boolean; children: string }) => (
-  <g>
-    <path d={`M${x + (end ? -children.length * 6.6 - 4 : children.length * 6.6 + 4)} ${y - 4}L${to[0].toFixed(1)} ${to[1].toFixed(1)}`} stroke={INK} strokeWidth="1.2" fill="none" />
-    <circle cx={to[0]} cy={to[1]} r="2.6" fill={INK} />
-    <text x={x} y={y} textAnchor={end ? 'end' : 'start'} fontSize="13" fontWeight="500" fill={INK}>{children}</text>
-  </g>
-);
 
 const START: Pose = { turn: -0.6, tilt: 0.6 };
 
