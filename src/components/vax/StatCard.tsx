@@ -5,16 +5,20 @@ interface StatCardProps {
   value: string | number;
   sub?: string;
   tooltip?: { term: string; definition: string };
+  tone?: 'glass' | 'ink';
 }
 
-const StatCard = ({ label, value, sub, tooltip }: StatCardProps) => (
-  <div className="vax-card text-center py-4 px-3">
-    <div className="text-xl font-semibold leading-tight text-foreground tracking-tight">{value}</div>
-    <div className="flex items-center justify-center gap-1 mt-1.5">
-      <span className="text-[10.5px] text-muted-foreground font-medium uppercase tracking-wider">{label}</span>
+const StatCard = ({ label, value, sub, tooltip, tone = 'glass' }: StatCardProps) => (
+  <div className={`${tone === 'ink' ? 'rd-ink text-white' : 'rd-glass'} rounded-[24px] px-5 py-4 h-full flex flex-col justify-between gap-3`}>
+    <div className="flex items-center gap-1.5">
+      <span className="h-2 w-2 rounded-full bg-[var(--rd-lime)] ring-1 ring-black/20" aria-hidden="true" />
+      <span className={`rd-dot-label text-[10.5px] ${tone === 'ink' ? 'text-white/65' : 'text-muted-foreground'}`}>{label}</span>
       {tooltip && <InfoTooltip term={tooltip.term} definition={tooltip.definition} />}
     </div>
-    {sub && <div className="text-[10.5px] text-muted-foreground mt-0.5 font-normal normal-case tracking-normal">{sub}</div>}
+    <div>
+      <div className={`rd-dot text-[34px] leading-none tabular-nums ${tone === 'ink' ? 'text-white' : 'text-foreground'}`}>{value}</div>
+      {sub && <div className={`text-[11.5px] mt-1.5 ${tone === 'ink' ? 'text-white/65' : 'text-muted-foreground'}`}>{sub}</div>}
+    </div>
   </div>
 );
 

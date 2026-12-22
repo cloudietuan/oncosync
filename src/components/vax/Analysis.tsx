@@ -58,6 +58,7 @@ const TABS = [
 type TabKey = (typeof TABS)[number]['key'];
 
 const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
+  const [noIdentifiers, setNoIdentifiers] = useState(false);
   const isMobile = useIsMobile();
   const uid = useId();
   // Initial figure configuration comes from the URL (shared links) or the documented defaults.
@@ -147,6 +148,9 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
   const hasAnyCovariates = Object.values(covariates).some(v => v);
   const visibleTabs = TABS.filter(t => t.key !== 'multivariate' || hasAnyCovariates);
   const r = analysisResults;
+  const availableCovariates = (['age', 'sex', 'stage'] as const).filter(c => clin?.some(row => row[c] != null));
+  const missingCovariates = (['age', 'sex', 'stage'] as const).filter(c => !availableCovariates.includes(c));
+
   const kmConfig: KMConfig = { gene: targetGene, cutoff: splitMethod, percentile, ci: showCI };
   const provenance: DatasetKey = userData ? 'user' : 'gse62452';
 
@@ -174,20 +178,14 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
 
   return (
     <div className="space-y-6">
-      <AlertBox
-        variant={userData ? 'success' : 'info'}
-        title={userData ? 'Using your uploaded data' : 'NCBI GEO GSE62452 · GPL6244'}
-        description={
-          userData
-            ? 'Analyses below use the files you uploaded in this browser session.'
-            : `${geo.genes} genes × ${geo.samples} arrays from NCBI GEO GSE62452. Correlations include all tissues. Survival and group comparisons use ${geo.eligible} of ${geo.tumors} tumours. ${geo.missing} lack follow-up. Age and sex are unavailable.`
-        }
-      />
+      {userData && (
+        <AlertBox variant="success" title="Using your uploaded data" description="Analyses below use the files you uploaded in this browser session." />
+      )}
 
-      <section aria-labelledby={`${uid}-controls`} className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+      <section aria-labelledby={`${uid}-controls`}>
         <h2 id={`${uid}-controls`} className="sr-only">Analysis settings</h2>
-        <div className="vax-card-compact lg:col-span-3 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="rd-glass rounded-[28px] p-5 grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:col-span-2">
             <div>
               <label htmlFor={`${uid}-gene`} className="vax-label flex items-center gap-1">
                 Target gene <InfoTooltip term="Target gene" definition="The gene whose expression stratifies patients into high and low groups." />
@@ -200,7 +198,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
               <legend className="vax-label flex items-center gap-1">
                 Cutoff <InfoTooltip term="Cutoff" definition="Patients with expression at or above the cutoff are 'high'. The median is the conventional, pre-specified choice." />
               </legend>
-              <div className="grid grid-cols-3 gap-1 rounded-lg bg-background/60 p-1" role="radiogroup" aria-label="Cutoff method">
+              <div className="grid grid-cols-3 gap-1 rounded-full bg-black/[0.05] p-1" role="radiogroup" aria-label="Cutoff method">
                 {(['median', 'mean', 'percentile'] as const).map(m => (
                   <button
                     key={m}
@@ -208,7 +206,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
                     role="radio"
                     aria-checked={splitMethod === m}
                     onClick={() => setSplitMethod(m)}
-                    className={`min-h-[40px] rounded-md text-[13px] font-medium capitalize ${splitMethod === m ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+                    className={`min-h-[44px] rounded-full text-[13px] font-medium capitalize transition-colors ${splitMethod === m ? 'bg-[var(--rd-ink)] text-white shadow-sm' : 'text-muted-foreground hover:text-foreground hover:bg-white/60'}`}
                   >
                     {m === 'percentile' ? 'Custom' : m}
                   </button>
@@ -223,7 +221,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
                 Custom cutoff percentile
               </label>
               <output htmlFor={`${uid}-pct`} className="text-[13px] font-semibold tabular-nums text-foreground">
-                {splitMethod === 'percentile' ? `${percentile}th` : splitMethod} {r ? `· ${targetGene} ≥ ${r.threshold.toFixed(5)}` : ''}
+                {splitMethod === 'percentile' ? `${percentile}th` : splitMethod} {r ? `· ${targetGene} ≥ ${r.threshold.toFixed(2)}` : ''}
               </output>
             </div>
             <input
@@ -253,18 +251,19 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
               Multivariable covariates <InfoTooltip term="Covariates" definition="Clinical variables fitted jointly with the gene in a multivariable Cox model, so each hazard ratio is adjusted for the others." />
             </legend>
             <div className="flex flex-wrap gap-2">
-              {(['age', 'sex', 'stage'] as const).map(c => (
-                <label key={c} className="flex min-h-[44px] items-center gap-2 rounded-lg bg-background/60 px-3 text-[13px] text-foreground cursor-pointer">
-                  <input type="checkbox" disabled={!clin?.some(row => row[c] != null)} checked={covariates[c]} onChange={e => setCovariates({ ...covariates, [c]: e.target.checked })} className="w-4 h-4 accent-[hsl(var(--primary))]" />
+              {availableCovariates.map(c => (
+                <label key={c} className="flex min-h-[44px] items-center gap-2 rounded-full bg-white/70 border border-black/[0.06] px-4 text-[13px] text-foreground cursor-pointer">
+                  <input type="checkbox" checked={covariates[c]} onChange={e => setCovariates({ ...covariates, [c]: e.target.checked })} className="w-4 h-4 accent-[var(--rd-ink)]" />
                   {c.charAt(0).toUpperCase() + c.slice(1)}
                 </label>
               ))}
             </div>
+            {missingCovariates.length > 0 && (
+              <p className="mt-2 text-[12px] text-muted-foreground">
+                {missingCovariates.map(c => c.charAt(0).toUpperCase() + c.slice(1)).join(' and ')} {missingCovariates.length > 1 ? "aren't" : "isn't"} in {userData ? 'your clinical file' : 'GSE62452'}, so {missingCovariates.length > 1 ? 'they' : 'it'} can't be adjusted for.
+              </p>
+            )}
           </fieldset>
-        </div>
-        <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 content-start">
-          <FileUpload label="Upload Expression CSV" onLoad={handleExprUpload} hint="Rows = genes (column 'gene'), columns = sample IDs" />
-          <FileUpload label="Upload Clinical CSV" onLoad={handleClinUpload} hint="sample_id, time_to_event_days, event (1 = death)" />
         </div>
       </section>
 
@@ -273,14 +272,14 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
-            <DataBadge kind={userData ? 'user' : 'geo'} />
-            <span>n = {r.n} with follow-up · {r.events} deaths · {r.censored} censored{r.excluded > 0 ? ` · ${r.excluded} excluded (missing survival time)` : ''}</span>
+            {userData && <DataBadge kind="user" />}
+            <span className="rd-tag">n = {r.n} with follow-up · {r.events} deaths · {r.censored} censored{r.excluded > 0 ? ` · ${r.excluded} excluded (missing survival time)` : ''}</span>
+            {!userData && <span>{geo.missing} of {geo.tumors} tumours lack follow-up. Age and sex are not in this dataset.</span>}
           </div>
-          <ProvenanceLabel dataset={provenance} className="-mt-3" />
 
           <StaggerGrid className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <StaggerItem><StatCard label="High expression" value={r.highN} sub={`${targetGene} ≥ ${r.threshold.toFixed(5)}`} /></StaggerItem>
-            <StaggerItem><StatCard label="Low expression" value={r.lowN} sub={`${targetGene} < ${r.threshold.toFixed(5)}`} /></StaggerItem>
+            <StaggerItem><StatCard tone="ink" label="High expression" value={r.highN} sub={`${targetGene} ≥ ${r.threshold.toFixed(2)}`} /></StaggerItem>
+            <StaggerItem><StatCard label="Low expression" value={r.lowN} sub={`${targetGene} < ${r.threshold.toFixed(2)}`} /></StaggerItem>
             <StaggerItem><StatCard label="Median OS (high)" value={fmtDays(r.medianHigh)} tooltip={{ term: 'Median overall survival', definition: 'Earliest time at which the Kaplan-Meier estimate falls to 50% or below. "Not reached" means it never does in follow-up.' }} /></StaggerItem>
             <StaggerItem><StatCard label="Median OS (low)" value={fmtDays(r.medianLow)} /></StaggerItem>
           </StaggerGrid>
@@ -363,7 +362,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
                         <td>{r.groupConverged ? fmtNum(r.hrGroup, 3) : 'n.e.'}</td>
                         <td className="whitespace-nowrap">{r.groupConverged ? `${fmtNum(r.hrGroupCI[0])} – ${fmtNum(r.hrGroupCI[1])}` : 'n.e.'}</td>
                         <td>{r.groupConverged ? fmtP(r.hrGroupP) : 'n.e.'}</td>
-                        <td className="text-muted-foreground">Dichotomised at {r.threshold.toFixed(5)} (Wald p)</td>
+                        <td className="text-muted-foreground">Dichotomised at {r.threshold.toFixed(2)} (Wald p)</td>
                       </tr>
                     </tbody>
                   </table>
@@ -443,6 +442,15 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
                     ))}
                   </tbody>
                 </table>
+                <p className="mt-3 text-[12px] text-muted-foreground leading-relaxed">
+                  {(() => {
+                    const m = r.volcanoData.filter(d => !d.isTarget).length;
+                    const alpha = 0.05 / Math.max(m, 1);
+                    const survivors = r.volcanoData.filter(d => !d.isTarget && d.p < alpha);
+                    return `Multiple comparisons: ${m} genes tested, so the Bonferroni threshold is p < ${alpha.toFixed(4).replace(/0+$/, '')}. ` +
+                      (survivors.length ? `Passing it: ${survivors.map(d => d.gene).join(', ')}.` : 'No gene passes it, so treat any p < 0.05 here as a lead, not a finding.');
+                  })()}
+                </p>
               </div>
             </FadeSection>
           )}
@@ -532,6 +540,19 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
           </div>
         </>
       )}
+
+      <section aria-label="Upload your own data" className="rd-solid rounded-[28px] p-5 space-y-3">
+        <p className="rd-dot-label text-[11px] text-muted-foreground">Bring your own data</p>
+        <p className="text-[13px] text-muted-foreground leading-relaxed">Files stay in this browser. Nothing is uploaded to a server.</p>
+        <label className="flex min-h-[44px] items-start gap-3 rounded-2xl bg-[var(--rd-ink)] px-4 py-3 text-[13px] text-white cursor-pointer">
+          <input type="checkbox" checked={noIdentifiers} onChange={e => setNoIdentifiers(e.target.checked)} className="mt-0.5 w-4 h-4 accent-[var(--rd-lime)]" />
+          <span>I confirm these files contain no patient identifiers (names, record numbers, dates of birth).</span>
+        </label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <FileUpload label="Upload Expression CSV" onLoad={handleExprUpload} disabled={!noIdentifiers} hint="Rows = genes (column 'gene'), columns = sample IDs" />
+          <FileUpload label="Upload Clinical CSV" onLoad={handleClinUpload} disabled={!noIdentifiers} hint="sample_id, time_to_event_days, event (1 = death)" />
+        </div>
+      </section>
     </div>
   );
 };

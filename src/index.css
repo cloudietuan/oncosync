@@ -807,3 +807,8 @@ tr:hover td { background: rgba(255,255,255,.45) !important; }
 .vax-badge { border-radius: 999px !important; padding: 5px 11px !important; font-weight: 500 !important; font-size: 12px !important; letter-spacing: 0 !important; }
 body { font-weight: 400; }
 .rd-display { font-weight: 300 !important; }
+
+/* Round 3: frosted alerts instead of pastel slabs */
+.vax-alert-info, .vax-alert-success { background: rgba(255,255,255,.55) !important; border: 1px solid rgba(255,255,255,.7) !important; backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); }
+.vax-alert-info svg, .vax-alert-success svg { color: var(--rd-ink) !important; }
+.vax-alert-warning { background: rgba(255,243,224,.75) !important; border: 1px solid rgba(255,255,255,.7) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
