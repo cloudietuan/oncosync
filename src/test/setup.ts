@@ -32,3 +32,6 @@ class IntersectionObserverStub {
 }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 (globalThis as any).IntersectionObserver = (globalThis as any).IntersectionObserver ?? IntersectionObserverStub;
+
+// jsdom has no canvas; the DNA logo just draws nothing in tests.
+Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null, configurable: true });
