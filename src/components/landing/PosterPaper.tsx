@@ -8,13 +8,17 @@ const DATA_BOOK = `${BASE}science-fair/oncosync-data-book.pdf`;
 const POSTER_ALT =
   'Science fair poster: A Novel Vaccine Against Pancreatic Cancer and the OncoSync tracking platform, project TMED550.';
 
-/** Team photo with the poster. Set src and alt to show it; stays hidden while null. */
-export const TEAM_PHOTO: { src: string; alt: string } | null = null;
+/** Team photo. Set to null to hide it. */
+export const TEAM_PHOTO: { src: string; alt: string; caption: string } | null = {
+  src: `${BASE}science-fair/team-isef-2023.webp`,
+  alt: 'Anthony, Joshua and John at their ISEF 2023 booth in Dallas holding their project sign, EGSD053T.',
+  caption: 'Our team at ISEF 2023 in Dallas, project EGSD053T.',
+};
 
 export function PosterPaper() {
   return (
-    <div className="mt-4 sm:mt-5 grid gap-4 sm:gap-5 lg:grid-cols-[1.4fr_1fr]">
-      <figure className="rd-glass !rounded-[28px] p-3 sm:p-4">
+    <div className="mt-4 sm:mt-5 grid gap-4 sm:gap-5 lg:grid-cols-[1.6fr_1fr]">
+      <figure className="rd-glass !rounded-[28px] p-3 sm:p-4 flex flex-col justify-center">
         <Dialog>
           <DialogTrigger asChild>
             <button
@@ -51,7 +55,7 @@ export function PosterPaper() {
 
       <div className="flex flex-col gap-4 sm:gap-5">
         <div className="rd-solid p-5 sm:p-6 flex flex-1 flex-col gap-3">
-          <p className="rd-dot-label text-[18px]">Poster<br />and paper</p>
+          <p className="rd-dot-label text-[18px]">Poster and paper</p>
           <p className="text-[13.5px] text-muted-foreground">
             The full data book covers the background, vaccine design, methods and results for the fair. 77 pages, PDF, about 6 MB.
           </p>
@@ -84,8 +88,8 @@ export function PosterPaper() {
         </div>
         {TEAM_PHOTO && (
           <figure className="rd-glass !rounded-[28px] p-3">
-            <img src={TEAM_PHOTO.src} alt={TEAM_PHOTO.alt} loading="lazy" decoding="async" className="block h-auto w-full rounded-[20px]" />
-            <figcaption className="mt-2 px-1 text-[13px] text-muted-foreground">Our team with the poster.</figcaption>
+            <img src={TEAM_PHOTO.src} alt={TEAM_PHOTO.alt} width={1400} height={1050} loading="lazy" decoding="async" className="block h-auto w-full rounded-[20px]" />
+            <figcaption className="mt-2 px-1 text-[13px] text-muted-foreground">{TEAM_PHOTO.caption}</figcaption>
           </figure>
         )}
       </div>

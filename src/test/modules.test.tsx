@@ -67,6 +67,7 @@ describe('Landing', () => {
     expect(screen.queryByText(/Science Fair Club/)).toBeNull();
     expect(screen.getByRole('link', { name: /Read the data book/ }).getAttribute('href')).toMatch(/science-fair\/oncosync-data-book\.pdf$/);
     expect(screen.getByRole('button', { name: /poster full size/ })).toBeInTheDocument();
+    expect(screen.getByAltText(/ISEF 2023 booth/)).toBeInTheDocument();
     expect(screen.getByText(/log-rank χ²/)).toBeInTheDocument();
     // Hero KM figure (lazy) renders its legend and risk table
     expect(await screen.findByTestId('km-legend')).toBeInTheDocument();
