@@ -8,13 +8,6 @@ const DATA_BOOK = `${BASE}science-fair/oncosync-data-book.pdf`;
 const POSTER_ALT =
   'Science fair poster: A Novel Vaccine Against Pancreatic Cancer and the OncoSync tracking platform, project TMED550.';
 
-/** Team photo. Set to null to hide it. */
-export const TEAM_PHOTO: { src: string; alt: string; caption: string } | null = {
-  src: `${BASE}science-fair/team-isef-2023.webp`,
-  alt: 'Anthony, Joshua and John at their ISEF 2023 booth in Dallas holding their project sign, EGSD053T.',
-  caption: 'Our team at ISEF 2023 in Dallas, project EGSD053T.',
-};
-
 export function PosterPaper() {
   return (
     <div className="mt-4 sm:mt-5 grid gap-4 sm:gap-5 lg:grid-cols-[1.6fr_1fr]">
@@ -86,12 +79,6 @@ export function PosterPaper() {
             ))}
           </dl>
         </div>
-        {TEAM_PHOTO && (
-          <figure className="rd-glass !rounded-[28px] p-3">
-            <img src={TEAM_PHOTO.src} alt={TEAM_PHOTO.alt} width={1400} height={1050} loading="lazy" decoding="async" className="block h-auto w-full rounded-[20px]" />
-            <figcaption className="mt-2 px-1 text-[13px] text-muted-foreground">{TEAM_PHOTO.caption}</figcaption>
-          </figure>
-        )}
       </div>
     </div>
   );

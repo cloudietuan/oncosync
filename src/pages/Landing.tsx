@@ -1,9 +1,8 @@
 import { geoSummary as geo } from '@/data/gse62452';
-import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  BarChart3, ArrowRight, ArrowUpRight, BookOpenText, ClipboardList, TriangleAlert, Sun, Car, Keyboard, FlaskConical, Users, Lock,
+  ArrowDown, ArrowRight, ArrowUpRight, BarChart3, BookOpenText, ClipboardList, Lock, TriangleAlert,
   type LucideIcon,
 } from 'lucide-react';
 import { LandingKMResult, LandingDownloads } from '@/components/landing/LandingKMText';
@@ -11,10 +10,7 @@ import { DEFAULT_KM_CONFIG, kmToParams } from '@/lib/figureConfig';
 import { DATASETS } from '@/data/provenance';
 import { LogoMark, Wordmark, HelixOrb } from '@/components/rd/Logo';
 import { usePointerFX, ScrollProgress } from '@/components/rd/Interact';
-import { VlpClay } from '@/components/rd/Clay';
-import { PosterPaper } from '@/components/landing/PosterPaper';
-
-const LandingKMFigure = lazy(() => import('@/components/landing/LandingKM'));
+import { Storyline } from '@/components/landing/Storyline';
 
 const exampleHref = `/app?${new URLSearchParams({ tab: '3', ...kmToParams(DEFAULT_KM_CONFIG) }).toString()}`;
 
@@ -29,14 +25,6 @@ const methods = [
   ['Kaplan-Meier', 'Greenwood variance, log-log 95% CI, KM median, censor marks, number at risk'],
   ['Log-rank test', 'Mantel-Cox, hypergeometric variance, χ² on 1 df'],
   ['Cox regression', 'Newton-Raphson, Breslow ties, Wald CI; non-estimable fits reported, not clamped'],
-];
-
-/** John's science fair run. Placings are Arizona Science & Engineering Fair (AZSEF). */
-const fairs: { grade: string; icon: LucideIcon; title: string; result: string; highlight?: boolean }[] = [
-  { grade: '09', icon: Sun, title: 'Solar panel tracking system', result: '1st at AZSEF · advanced to ISEF' },
-  { grade: '10', icon: Car, title: 'Autonomous car model', result: '3rd at AZSEF' },
-  { grade: '11', icon: Keyboard, title: 'Piezoelectric keyboard', result: '2nd at AZSEF' },
-  { grade: '12', icon: FlaskConical, title: 'APOC1 vaccine study + tracking app', result: 'Became OncoSync', highlight: true },
 ];
 
 const reveal = {
@@ -68,7 +56,7 @@ const Step = ({ n, id, title, icon: Icon, children, wide = false }: { n: number;
 const Landing = () => {
   usePointerFX();
   return (
-  <div className="rd-stage min-h-screen text-foreground overflow-x-hidden">
+  <div className="rd-stage min-h-screen text-foreground overflow-x-clip">
     <ScrollProgress />
     <a href="#main-content" className="sr-only-focusable fixed left-2 top-2 z-[200] rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background">
       Skip to content
@@ -90,91 +78,32 @@ const Landing = () => {
     </header>
 
     <main id="main-content" className="px-3 sm:px-5">
-      {/* Hero: the question on a gradient card, the figure beside it */}
-      <section aria-labelledby="hero-title" className="max-w-6xl mx-auto pt-8 sm:pt-12 grid lg:grid-cols-[1fr_1.05fr] gap-4 sm:gap-5 items-stretch">
-        <motion.div {...reveal} className="rd-blob rd-blob-aurora p-6 sm:p-9 flex flex-col min-h-[440px]">
+      {/* Opening */}
+      <section aria-labelledby="hero-title" className="max-w-6xl mx-auto pt-8 sm:pt-12">
+        <motion.div {...reveal} className="rd-blob rd-blob-aurora relative flex min-h-[460px] flex-col p-6 sm:min-h-[540px] sm:p-12">
           <div className="flex items-start justify-between gap-4">
-            <p className="rd-chip !bg-white/20 !border-white/30 !text-white"><span className="rd-chip-dot">?</span>Research question</p>
-            <HelixOrb size={100} className="hidden sm:grid -mt-2" />
+            <p className="rd-chip !pl-4 !bg-white/20 !border-white/30 !text-white">The story</p>
+            <HelixOrb size={130} className="hidden sm:grid" />
           </div>
-          <h1 id="hero-title" className="rd-display mt-6 text-[30px] sm:text-[40px] lg:text-[44px] max-w-[20ch]">
-            Is APOC1 in pancreatic cancer linked to survival, <span className="text-white/75">and is it worth exploring as a target for a Qβ virus-like particle vaccine?</span>
+          <h1 id="hero-title" className="rd-display mt-auto pt-10 max-w-[14ch] text-[44px] sm:text-[72px] lg:text-[84px]">
+            Four science fairs, from a solar panel to APOC1.
           </h1>
-          <p className="mt-5 text-[14.5px] text-white/85 max-w-[46ch]">
-            Started as my senior science fair project. Now an exploratory analysis of real, public tumour data.
-          </p>
-          <div className="mt-auto pt-8 flex flex-col sm:flex-row gap-3">
-            <a href="#study-brief" className="rd-pill-dark !bg-white !text-[var(--rd-ink)] min-h-[48px] px-6 text-[15px]">
-              <ClipboardList size={16} aria-hidden="true" /> Study brief
+          <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <p className="max-w-[46ch] text-[16px] leading-relaxed text-white/90">
+              I'm John. OncoSync started as my senior science fair project, but it took three other projects to get there.
+            </p>
+            <a href="#grade-9" className="rd-pill-dark !bg-white !text-[var(--rd-ink)] min-h-[48px] shrink-0 justify-center px-6 text-[15px]">
+              Start in 9th grade <ArrowDown size={16} aria-hidden="true" />
             </a>
-            <Link to={exampleHref} className="rd-pill-light !bg-white/20 !border-white/40 !text-white min-h-[48px] px-6 text-[15px]">
-              Explore example <ArrowRight size={16} aria-hidden="true" />
-            </Link>
           </div>
-        </motion.div>
-
-        <motion.div {...reveal} transition={{ ...reveal.transition, delay: 0.1 }} className="rd-solid min-w-0 p-3 sm:p-5">
-          <Suspense fallback={<div className="h-[520px] animate-pulse rounded-2xl bg-muted" aria-label="Loading figure" role="status" />}>
-            <LandingKMFigure />
-          </Suspense>
         </motion.div>
       </section>
 
-      {/* Where this started: the science fair run */}
-      <section id="story" aria-labelledby="story-title" className="scroll-mt-24 max-w-6xl mx-auto pt-16 sm:pt-24">
-        <SectionHead n="01" id="story-title" title="Where this" sub="started" />
-        <div className="grid lg:grid-cols-[1.1fr_1fr] gap-4 sm:gap-5">
-          <motion.article {...reveal} className="rd-ink relative overflow-hidden p-6 sm:p-8 flex flex-col">
-            <p className="rd-eyebrow flex items-center gap-2"><FlaskConical size={14} aria-hidden="true" />Senior science fair project · 2025–26</p>
-            <h3 className="rd-display mt-4 text-[28px] sm:text-[34px] text-white max-w-[18ch]">
-              A vaccine idea, <span className="text-white/60">and an app to track the study.</span>
-            </h3>
-            <div className="mt-5 space-y-3 text-[15px] leading-relaxed text-white/80 max-w-[52ch]">
-              <p>
-                For my last science fair at Gilbert Classical Academy, I teamed up with Joshua John and Anthony Zhu on a pancreatic cancer
-                project. The idea: display APOC1 on Qβ virus-like particles so the immune system learns to target it. Alongside it I built a
-                tracking app for a study like that. That app is OncoSync.
-              </p>
-              <p>
-                The first version ran on made-up numbers. After the fair I rebuilt it on a real public dataset, {DATASETS.gse62452.name}, so the
-                analysis means something. The honest result: at the median split, APOC1 does not clearly separate survival in this cohort.
-              </p>
-            </div>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <span className="rd-pchip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px]"><Users size={13} aria-hidden="true" />Team of 3</span>
-              <span className="rd-pchip inline-flex items-center rounded-full px-3 py-1.5 text-[12.5px]">Concept never built or tested</span>
-            </div>
-            <VlpClay size={130} className="absolute -right-6 -bottom-6 opacity-90 hidden sm:block" />
-          </motion.article>
-
-          <div className="flex flex-col gap-3">
-            <motion.div {...reveal} className="rd-solid p-5 sm:p-6">
-              <p className="rd-dot-label text-[18px]">Four years<br />of science fair</p>
-              <p className="mt-2 text-[13.5px] text-muted-foreground">Placed at the Arizona Science &amp; Engineering Fair every year I entered.</p>
-            </motion.div>
-            <ol className="flex flex-col gap-3" aria-label="Science fair projects by grade">
-              {fairs.map((f, i) => (
-                <motion.li key={f.grade} {...reveal} transition={{ ...reveal.transition, delay: 0.08 * i }}
-                  className={`${f.highlight ? 'rd-blob rd-blob-dusk' : 'rd-glass'} rd-lift !rounded-[24px] flex items-center gap-4 p-3 pr-5`}>
-                  <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-[18px] ${f.highlight ? 'bg-white/15' : 'bg-white/80'}`}>
-                    <span className="rd-dot text-[22px]">{f.grade}</span>
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-medium leading-snug">{f.title}</span>
-                    <span className={`block text-[12.5px] mt-0.5 ${f.highlight ? 'text-white/80' : 'text-muted-foreground'}`}>{f.result}</span>
-                  </span>
-                  <f.icon size={18} strokeWidth={1.75} aria-hidden="true" className={f.highlight ? 'text-white/80' : 'text-foreground/45'} />
-                </motion.li>
-              ))}
-            </ol>
-          </div>
-        </div>
-        <motion.div {...reveal}><PosterPaper /></motion.div>
-      </section>
+      <Storyline exampleHref={exampleHref} />
 
       {/* Study brief: question, one result, limitations, methods */}
-      <section id="study-brief" aria-labelledby="brief-title" className="scroll-mt-24 max-w-6xl mx-auto pt-16 sm:pt-24 pb-16">
-        <SectionHead n="02" id="brief-title" title="Study" sub="brief" />
+      <section id="study-brief" aria-labelledby="brief-title" className="scroll-mt-24 max-w-6xl mx-auto pt-24 sm:pt-36 pb-16">
+        <SectionHead n="+" id="brief-title" title="Study" sub="brief" />
         <div className="grid md:grid-cols-2 gap-4 sm:gap-5">
           <Step n={1} id="brief-question" title="Question" icon={ClipboardList}>
             <p>

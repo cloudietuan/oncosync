@@ -49,11 +49,11 @@ describe('Methods & Sources', () => {
 });
 
 describe('Landing', () => {
-  it('is a research-project page: one h1, two CTAs, the science fair story and flow sections', async () => {
+  it('is the story page: one h1, five chapters, named team photo and the study brief', async () => {
     render(<MemoryRouter><Landing /></MemoryRouter>);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/APOC1/);
-    expect(screen.getByText(/Started as my senior science fair project/)).toBeInTheDocument();
+    expect(screen.getByText(/started as my senior science fair project/)).toBeInTheDocument();
     const brief = screen.getAllByRole('link', { name: /Study brief/ });
     expect(brief.some(a => a.getAttribute('href') === '#study-brief')).toBe(true);
     const explore = screen.getByRole('link', { name: /Explore example/ });
@@ -62,7 +62,11 @@ describe('Landing', () => {
     for (const name of ['Question', 'One result', 'Limitations', 'Methods and downloads']) {
       expect(screen.getByRole('heading', { level: 3, name })).toBeInTheDocument();
     }
-    expect(screen.getByRole('list', { name: /Science fair projects/ }).children).toHaveLength(4);
+    expect(screen.getByRole('list', { name: /Science fair projects/ }).children).toHaveLength(5);
+    expect(screen.getByText(/Left to right: Anthony Zhu, Joshua John, John Vu/)).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: /Story chapters/ }).querySelectorAll('a')).toHaveLength(5);
+    fireEvent.click(screen.getByRole('button', { name: 'Key A' }));
+    expect(screen.getByRole('img', { name: '1 of 10 lights on' })).toBeInTheDocument();
     expect(screen.getByText(/advanced to ISEF/)).toBeInTheDocument();
     expect(screen.queryByText(/Science Fair Club/)).toBeNull();
     expect(screen.getByRole('link', { name: /Read the data book/ }).getAttribute('href')).toMatch(/science-fair\/oncosync-data-book\.pdf$/);
