@@ -812,3 +812,84 @@ body { font-weight: 400; }
 .vax-alert-info, .vax-alert-success { background: rgba(255,255,255,.55) !important; border: 1px solid rgba(255,255,255,.7) !important; backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); }
 .vax-alert-info svg, .vax-alert-success svg { color: var(--rd-ink) !important; }
 .vax-alert-warning { background: rgba(255,243,224,.75) !important; border: 1px solid rgba(255,255,255,.7) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+
+/* ── Round 4: logo, motion and micro-interactions ─────────────────────────── */
+.rd-logo { flex-shrink: 0; border-radius: 30%; box-shadow: 0 8px 18px -10px rgba(30,28,27,.55); }
+.rd-logo-curve { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.rd-logo-glow { transform-origin: 86% 8%; }
+
+/* Lift and press for every clickable surface */
+.rd-press { transition: transform .22s var(--rd-ease), box-shadow .22s var(--rd-ease); }
+.rd-lift { transition: transform .3s var(--rd-ease), box-shadow .3s var(--rd-ease); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Logo: the survival curve draws in, the dot pops, the glow breathes. Hover replays it. */
+  .rd-logo-curve { animation: rdDraw 1.1s .15s var(--rd-ease) both; }
+  .rd-logo-dot { transform-box: fill-box; transform-origin: center; animation: rdPop .5s .05s cubic-bezier(.3,1.6,.5,1) both; }
+  .rd-logo-glow { animation: rdBreathe 7s ease-in-out infinite; }
+  .rd-brand:hover .rd-logo-curve { animation: rdDraw .9s var(--rd-ease) both; }
+  .rd-brand:hover .rd-logo-dot { animation: rdPop .5s cubic-bezier(.3,1.6,.5,1) both; }
+
+  /* Gradient blobs drift slowly so the colour feels alive */
+  .rd-blob::before { animation: rdDrift 16s ease-in-out infinite alternate; }
+  .rd-ink { background-size: 140% 140%; animation: rdInk 14s ease-in-out infinite alternate; }
+
+  /* Cards lift on hover */
+  .rd-lift:hover { transform: translateY(-4px); box-shadow: var(--rd-shadow-lg); }
+
+  /* Buttons: press down, arrows fly out and back in, icons nudge */
+  :is(button, a, .rd-press):not(:disabled):active { transform: scale(.965); }
+  :is(button, a):is(:hover, :focus-visible) .lucide-arrow-up-right { animation: rdArrowUR .5s var(--rd-ease); }
+  :is(button, a):is(:hover, :focus-visible) .lucide-arrow-right { animation: rdArrowR .5s var(--rd-ease); }
+  :is(button, a):is(:hover, :focus-visible) .lucide-chevron-down { animation: rdNudgeY .45s var(--rd-ease); }
+  .rd-tile:hover .rd-tile-ic svg, .rd-row:hover .rd-row-ic svg, .rd-round:hover svg { animation: rdWiggle .55s var(--rd-ease); }
+  .rd-tile .rd-tile-ic { transition: background .25s, color .25s, transform .3s var(--rd-ease); }
+  .rd-tile:hover .rd-tile-ic { transform: scale(1.08); }
+  .rd-tile[aria-current="page"] .rd-tile-ic { animation: rdGlowPulse 2.8s ease-in-out infinite; }
+  .rd-round, .rd-round-btn { transition: transform .25s var(--rd-ease), background .25s, box-shadow .25s; }
+  .rd-round:hover { transform: translateY(-2px); box-shadow: var(--rd-shadow-md); }
+  .rd-round-btn:hover { transform: rotate(45deg) scale(1.06); }
+  .rd-round-btn:hover .lucide-arrow-up-right { animation: none; }
+  .rd-row { transition: background .2s, transform .25s var(--rd-ease); }
+  .rd-row:hover { transform: translateX(3px); }
+
+  /* Primary pills: a light sweep crosses on hover */
+  .vax-btn-primary, .rd-pill-dark { position: relative; overflow: hidden; isolation: isolate; transition: transform .22s var(--rd-ease), box-shadow .22s var(--rd-ease); }
+  .vax-btn-primary::after, .rd-pill-dark::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(105deg, transparent 30%, rgba(221,242,71,.35) 50%, transparent 70%); transform: translateX(-120%); }
+  .vax-btn-primary:hover::after, .rd-pill-dark:hover::after { transform: translateX(120%); transition: transform .8s var(--rd-ease); }
+  .vax-btn-primary:hover, .rd-pill-dark:hover { transform: translateY(-1px); }
+  .vax-btn-secondary { transition: transform .22s var(--rd-ease), box-shadow .22s var(--rd-ease); }
+  .vax-btn-secondary:hover { transform: translateY(-1px); }
+
+  /* Chips and tab pills */
+  .rd-chip-dot { animation: rdDotPulse 2.6s ease-in-out infinite; }
+  .vax-tab-btn { transition: background .25s var(--rd-ease), color .25s, transform .2s var(--rd-ease) !important; }
+  .vax-tab-btn:hover { transform: translateY(-1px); }
+
+  /* Survival spark and KM lines draw in */
+  .rd-draw path { stroke-dasharray: 1; animation: rdDraw 1.4s .2s var(--rd-ease) both; }
+  .rd-draw path + path { animation-delay: .45s; }
+
+  /* Floating glass orb */
+  .rd-orb-float { animation: rdFloat 6s ease-in-out infinite; }
+}
+
+@keyframes rdDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes rdPop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes rdBreathe { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .75; transform: scale(1.12); } }
+@keyframes rdDrift { 0% { transform: translate3d(0,0,0) rotate(0deg) scale(1); } 50% { transform: translate3d(4%,-3%,0) rotate(8deg) scale(1.06); } 100% { transform: translate3d(-4%,3%,0) rotate(-6deg) scale(1.03); } }
+@keyframes rdInk { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+@keyframes rdArrowUR { 0% { transform: translate(0,0); } 45% { transform: translate(9px,-9px); opacity: 0; } 46% { transform: translate(-9px,9px); opacity: 0; } 100% { transform: translate(0,0); opacity: 1; } }
+@keyframes rdArrowR { 0% { transform: translateX(0); } 45% { transform: translateX(12px); opacity: 0; } 46% { transform: translateX(-12px); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
+@keyframes rdNudgeY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@keyframes rdWiggle { 0% { transform: rotate(0) scale(1); } 30% { transform: rotate(-12deg) scale(1.15); } 60% { transform: rotate(8deg) scale(1.05); } 100% { transform: rotate(0) scale(1); } }
+@keyframes rdGlowPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(221,242,71,0); } 50% { box-shadow: 0 0 0 5px rgba(221,242,71,.35); } }
+@keyframes rdDotPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(221,242,71,.0); } 50% { box-shadow: 0 0 0 5px rgba(221,242,71,.28); } }
+
+/* Section headings used to organise each screen */
+.rd-section-head { display: flex; align-items: baseline; gap: 12px; margin: 8px 4px 2px; }
+.rd-section-head .rd-num { font-family: 'Doto', 'IBM Plex Mono', monospace; font-weight: 700; font-size: 13px; color: rgba(30,28,27,.45); }
+.rd-section-head h2, .rd-section-head h3 { font-size: 22px; font-weight: 300; letter-spacing: -.02em; }
+.rd-section-head .rd-section-sub { color: rgba(30,28,27,.45); }
+.rd-section-head .rd-rule { flex: 1; height: 1px; background: rgba(30,28,27,.1); align-self: center; }
