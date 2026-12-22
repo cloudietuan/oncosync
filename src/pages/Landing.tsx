@@ -9,13 +9,13 @@ import {
 import { LandingKMResult, LandingDownloads } from '@/components/landing/LandingKMText';
 import { DEFAULT_KM_CONFIG, kmToParams } from '@/lib/figureConfig';
 import { DATASETS } from '@/data/provenance';
-import { LogoMark, Wordmark } from '@/components/rd/Logo';
-import { GlassOrb } from '@/components/rd/Glass';
+import { LogoMark, Wordmark, HelixOrb } from '@/components/rd/Logo';
+import { usePointerFX, ScrollProgress } from '@/components/rd/Interact';
 import { VlpClay } from '@/components/rd/Clay';
 
 const LandingKMFigure = lazy(() => import('@/components/landing/LandingKM'));
 
-const exampleHref = `/?${new URLSearchParams({ tab: '3', ...kmToParams(DEFAULT_KM_CONFIG) }).toString()}`;
+const exampleHref = `/app?${new URLSearchParams({ tab: '3', ...kmToParams(DEFAULT_KM_CONFIG) }).toString()}`;
 
 const limitations = [
   `Source: ${DATASETS.gse62452.name}. Of ${geo.tumors} tumours, ${geo.eligible} have complete follow-up (${geo.events} events and ${geo.censored} censored).`,
@@ -64,15 +64,18 @@ const Step = ({ n, id, title, icon: Icon, children, wide = false }: { n: number;
   </motion.section>
 );
 
-const Landing = () => (
+const Landing = () => {
+  usePointerFX();
+  return (
   <div className="rd-stage min-h-screen text-foreground overflow-x-hidden">
+    <ScrollProgress />
     <a href="#main-content" className="sr-only-focusable fixed left-2 top-2 z-[200] rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background">
       Skip to content
     </a>
 
     <header className="sticky top-3 z-50 px-3 sm:px-5">
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 h-16 pl-3 pr-2 rounded-full bg-white/55 backdrop-blur-xl border border-white/70 shadow-[var(--rd-shadow-md)]">
-        <Link to="/about" className="rd-brand flex items-center gap-2.5 min-h-[44px]" aria-label="OncoSync home">
+        <Link to="/" className="rd-brand flex items-center gap-2.5 min-h-[44px]" aria-label="OncoSync home">
           <LogoMark size={36} />
           <Wordmark />
         </Link>
@@ -80,7 +83,7 @@ const Landing = () => (
           <a href="#story" className="!hidden md:!inline-flex rd-row !px-3.5">The story</a>
           <a href="#study-brief" className="!hidden sm:!inline-flex rd-row !px-3.5">Study brief</a>
           <Link to="/methods" className="!hidden sm:!inline-flex rd-row !px-3.5">Methods</Link>
-          <Link to="/" className="rd-pill-dark !min-h-[44px] !px-4 text-[14px]">Workspace <ArrowUpRight size={15} aria-hidden="true" /></Link>
+          <Link to="/app?tab=0" className="rd-pill-dark !min-h-[44px] !px-4 text-[14px]">Workspace <ArrowUpRight size={15} aria-hidden="true" /></Link>
         </nav>
       </div>
     </header>
@@ -91,7 +94,7 @@ const Landing = () => (
         <motion.div {...reveal} className="rd-blob rd-blob-aurora p-6 sm:p-9 flex flex-col min-h-[440px]">
           <div className="flex items-start justify-between gap-4">
             <p className="rd-chip !bg-white/20 !border-white/30 !text-white"><span className="rd-chip-dot">?</span>Research question</p>
-            <GlassOrb size={88} className="hidden sm:block rd-orb-float -mt-1" />
+            <HelixOrb size={100} className="hidden sm:grid -mt-2" />
           </div>
           <h1 id="hero-title" className="rd-display mt-6 text-[30px] sm:text-[40px] lg:text-[44px] max-w-[20ch]">
             Is APOC1 in pancreatic cancer linked to survival, <span className="text-white/75">and is it worth exploring as a target for a Qβ virus-like particle vaccine?</span>
@@ -234,5 +237,6 @@ const Landing = () => (
     </footer>
   </div>
 );
+};
 
 export default Landing;

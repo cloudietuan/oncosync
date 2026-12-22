@@ -4,12 +4,16 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Index from "./pages/Index";
 import { useAutoInstallPrompt } from "./hooks/useAutoInstallPrompt";
 
-// Secondary routes are code-split; the workspace (/) stays in the main bundle.
+// Secondary routes are code-split; the workspace (/app) stays in the main bundle.
 const Landing = lazy(() => import("./pages/Landing"));
+const Home = lazy(() => import("./pages/Home"));
+
+/** "/" is the front door. Old deep links like /?tab=3 still open the workspace directly. */
+const HomeOrApp = () => (useLocation().search ? <Index /> : <Home />);
 const Install = lazy(() => import("./pages/Install"));
 const Methods = lazy(() => import("./pages/Methods"));
 const ProductionAccess = lazy(() => import("./pages/ProductionAccess"));
@@ -39,7 +43,7 @@ const App = () => (
         <BrowserRouter>
           <Suspense fallback={<RouteFallback />}>
             <Routes>
-              <Route path="/" element={<Index />} />
+              <Route path="/" element={<HomeOrApp />} />
               <Route path="/about" element={<Landing />} />
               <Route path="/app" element={<Index />} />
               <Route path="/methods" element={<Methods />} />

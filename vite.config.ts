@@ -32,7 +32,7 @@ export default defineConfig(({ mode }) => ({
         display: "standalone",
         orientation: "any",
         scope: "/",
-        start_url: "/",
+        start_url: "/app",
         categories: ["medical", "health", "science"],
         icons: [
           {

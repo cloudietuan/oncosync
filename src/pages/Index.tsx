@@ -7,7 +7,8 @@ import Overview from '@/components/vax/Overview';
 import DataBadge, { KIND_TO_DATASET, type DataKind } from '@/components/vax/DataBadge';
 import ProvenanceLabel from '@/components/vax/ProvenanceLabel';
 import { ChartSkeleton } from '@/components/vax/ChartSkeleton';
-import { Rail, BottomBar, Brand } from '@/components/rd/Nav';
+import { Rail, BottomBar, Brand, NAV } from '@/components/rd/Nav';
+import { usePointerFX, ScrollProgress, CommandMenu, NextUp } from '@/components/rd/Interact';
 import {
   GSE62452_GENES, GSE62452_SAMPLES, GSE62452_EXPR, GSE62452_CLIN,
   type ExpressionData, type ClinicalRecord,
@@ -27,7 +28,7 @@ const TABS: Record<number, { title: string; lead?: string; desc: string; data?: 
   0: { title: 'Does APOC1', lead: 'predict survival?', desc: 'An open look at whether one gene predicts pancreatic cancer survival, using real patient data.', data: ['geo'] },
   3: { title: 'Survival by', lead: 'APOC1 level', desc: 'Kaplan-Meier, log-rank and Cox models on 65 tumours from GSE62452.', data: ['geo'] },
   10: { title: 'Methods', lead: '& sources', desc: 'Where the data come from, how the statistics work, and what this cannot tell you.' },
-  11: { title: 'Start', lead: 'here', desc: 'A practice workspace with made-up records. Pick a role and finish one task in about a minute.' },
+  11: { title: 'Practice', lead: 'workspace', desc: 'A practice workspace with made-up records. Pick a role and finish one task in about a minute.' },
 };
 
 const firstTab = () => {
@@ -35,8 +36,8 @@ const firstTab = () => {
   if (Number.isInteger(linked) && linked in TABS) return linked;
   try {
     const t = Number(localStorage.getItem(LAST_TAB_KEY));
-    return localStorage.getItem(LAST_TAB_KEY) !== null && t in TABS ? t : START_TAB;
-  } catch { return START_TAB; }
+    return localStorage.getItem(LAST_TAB_KEY) !== null && t in TABS ? t : 0;
+  } catch { return 0; }
 };
 
 const ModuleFallback = () => (
@@ -69,10 +70,12 @@ const Index = () => {
   useEffect(() => { document.documentElement.classList.remove('dark'); }, []);
 
   const meta = TABS[tab] ?? TABS[0];
-  const crumb = { 0: 'Dashboard', 3: 'Survival', 10: 'Methods', 11: 'Start here' }[tab] ?? 'Dashboard';
+  const crumb = NAV.find(n => n.tab === tab)?.label ?? 'Dashboard';
+  usePointerFX();
 
   return (
     <div className="rd-stage min-h-screen text-foreground">
+      <ScrollProgress />
       <a href="#main-content" className="sr-only-focusable fixed left-2 top-2 z-[200] rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background">Skip to content</a>
 
       <div className="mx-auto max-w-[1440px] flex gap-5 lg:gap-7 px-3 sm:px-5 lg:px-7 pt-4">
@@ -83,6 +86,7 @@ const Index = () => {
             <div className="md:hidden"><Brand /></div>
             <p className="hidden md:flex items-center gap-2 text-[13px] text-muted-foreground"><span>OncoSync</span><span aria-hidden="true">→</span><span className="text-foreground font-medium">{crumb}</span></p>
             <div className="flex items-center gap-2">
+              <CommandMenu screens={NAV} setTab={setTab} />
               <button type="button" onClick={() => setTab(METHODS_TAB)} className="rd-round" aria-label="Methods and sources"><BookOpen size={17} strokeWidth={1.75} aria-hidden="true" /></button>
               <Link to="/about" className="rd-round" aria-label="About the project"><Info size={17} strokeWidth={1.75} aria-hidden="true" /></Link>
             </div>
@@ -115,6 +119,7 @@ const Index = () => {
                 {tab === METHODS_TAB && <MethodsSources />}
                 {tab === START_TAB && <StartHere onOpenWorkspace={() => setTab(0)} />}
               </Suspense>
+              <NextUp screens={NAV} tab={tab} setTab={setTab} />
             </motion.div>
           </AnimatePresence>
 

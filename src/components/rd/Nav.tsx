@@ -1,18 +1,19 @@
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Sparkles, LayoutGrid, ChartSpline, BookOpen, Info, ShieldCheck, ArrowUpRight } from 'lucide-react';
 import { LogoMark, Wordmark } from '@/components/rd/Logo';
 import { geoSummary as geo } from '@/data/gse62452';
 
 /** The four screens. Numeric IDs are kept from the old 12-tab app so existing deep links still work. */
 export const NAV = [
-  { tab: 11, label: 'Start here', short: 'Start', icon: Sparkles },
-  { tab: 0, label: 'Dashboard', short: 'Home', icon: LayoutGrid },
-  { tab: 3, label: 'Survival', short: 'Survival', icon: ChartSpline },
-  { tab: 10, label: 'Methods', short: 'Methods', icon: BookOpen },
+  { tab: 0, num: '01', label: 'Dashboard', short: 'Home', icon: LayoutGrid, blurb: 'The question and the answer, in one screen.' },
+  { tab: 3, num: '02', label: 'Survival', short: 'Survival', icon: ChartSpline, blurb: 'Kaplan-Meier, log-rank and Cox on 65 real tumours.' },
+  { tab: 10, num: '03', label: 'Methods', short: 'Methods', icon: BookOpen, blurb: 'Where the data come from and what it cannot tell you.' },
+  { tab: 11, num: '04', label: 'Practice', short: 'Practice', icon: Sparkles, blurb: 'A practice workspace with made-up records.' },
 ] as const;
 
 export const Brand = ({ compact = false }: { compact?: boolean }) => (
-  <Link to="/about" className="rd-brand flex items-center gap-2.5 min-h-[44px] rounded-full pr-2" aria-label="OncoSync, about the project">
+  <Link to="/" className="rd-brand flex items-center gap-2.5 min-h-[44px] rounded-full pr-2" aria-label="OncoSync home">
     <LogoMark size={38} />
     {!compact && <Wordmark />}
   </Link>
@@ -24,9 +25,10 @@ export function Rail({ tab, setTab }: { tab: number; setTab: (t: number) => void
     <nav aria-label="Main" className="hidden md:flex flex-col gap-3 w-[212px] lg:w-[232px] shrink-0 sticky top-4 self-start max-h-[calc(100vh-32px)] overflow-y-auto pb-4">
       <div className="px-1 pt-1"><Brand /></div>
       <ul className="grid grid-cols-2 gap-2.5 mt-1">
-        {NAV.map(({ tab: t, label, icon: Icon }) => (
+        {NAV.map(({ tab: t, num, label, icon: Icon }) => (
           <li key={t}>
-            <button type="button" onClick={() => setTab(t)} aria-current={tab === t ? 'page' : undefined} className="rd-tile w-full">
+            <button type="button" onClick={() => setTab(t)} aria-current={tab === t ? 'page' : undefined} className="rd-tile w-full relative">
+              <span className="absolute right-3 top-3 text-[10.5px] font-mono opacity-45" aria-hidden="true">{num}</span>
               <span className="rd-tile-ic"><Icon size={16} strokeWidth={1.75} aria-hidden="true" /></span>
               <span className="text-[13.5px] font-medium leading-tight">{label}</span>
             </button>
@@ -59,9 +61,10 @@ export function BottomBar({ tab, setTab }: { tab: number; setTab: (t: number) =>
           return (
             <li key={t}>
               <button type="button" onClick={() => setTab(t)} aria-current={on ? 'page' : undefined}
-                className={`w-full flex flex-col items-center justify-center gap-0.5 min-h-[52px] rounded-full text-[11px] font-medium transition-colors ${on ? 'bg-white text-[#1E1C1B]' : 'text-white/75'}`}>
-                <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
-                {short}
+                className={`relative w-full flex flex-col items-center justify-center gap-0.5 min-h-[52px] rounded-full text-[11px] font-medium transition-colors ${on ? 'text-[#1E1C1B]' : 'text-white/75'}`}>
+                {on && <motion.span layoutId="rd-bottom-pill" className="absolute inset-0 rounded-full bg-white" transition={{ type: 'spring', stiffness: 420, damping: 34 }} aria-hidden="true" />}
+                <Icon size={18} strokeWidth={1.75} aria-hidden="true" className="relative" />
+                <span className="relative">{short}</span>
               </button>
             </li>
           );

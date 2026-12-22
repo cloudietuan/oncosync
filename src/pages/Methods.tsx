@@ -13,7 +13,7 @@ const Methods = () => (
           </span>
           OncoSync
         </Link>
-        <Link to="/" className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg text-[13px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted">
+        <Link to="/app" className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg text-[13px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted">
           <ArrowLeft size={16} aria-hidden="true" /> Open workspace
         </Link>
       </div>
