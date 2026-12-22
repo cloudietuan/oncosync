@@ -42,18 +42,18 @@ describe('Expression Analysis', () => {
 describe('Methods & Sources', () => {
   it('states the clinical-use disclaimer and cites the GEO accession', () => {
     render(<MethodsSources />);
-    expect(screen.getByText(/Research prototype. Not for clinical use./)).toBeInTheDocument();
+    expect(screen.getByText(/Educational project. Not for clinical use./)).toBeInTheDocument();
     expect(screen.getAllByText(/GSE62452/).length).toBeGreaterThan(0);
     expect(screen.getByText(/CTCAE\) Version 5.0/)).toBeInTheDocument();
   });
 });
 
 describe('Landing', () => {
-  it('is a research-project page: one h1, two CTAs, flow sections and a contribution placeholder', async () => {
+  it('is a research-project page: one h1, two CTAs, the science fair story and flow sections', async () => {
     render(<MemoryRouter><Landing /></MemoryRouter>);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/APOC1/);
-    expect(screen.getByText(/research prototype, exploratory analysis of public tumour data/)).toBeInTheDocument();
+    expect(screen.getByText(/Started as my senior science fair project/)).toBeInTheDocument();
     const brief = screen.getAllByRole('link', { name: /Study brief/ });
     expect(brief.some(a => a.getAttribute('href') === '#study-brief')).toBe(true);
     const explore = screen.getByRole('link', { name: /Explore example/ });
@@ -62,7 +62,8 @@ describe('Landing', () => {
     for (const name of ['Question', 'One result', 'Limitations', 'Methods and downloads']) {
       expect(screen.getByRole('heading', { level: 3, name })).toBeInTheDocument();
     }
-    expect(screen.getByTestId('contribution-placeholder').textContent).toMatch(/to be written by John/i);
+    expect(screen.getByRole('list', { name: /Science fair projects/ }).children).toHaveLength(4);
+    expect(screen.getByText(/advanced to ISEF/)).toBeInTheDocument();
     expect(screen.getByText(/log-rank χ²/)).toBeInTheDocument();
     // Hero KM figure (lazy) renders its legend and risk table
     expect(await screen.findByTestId('km-legend')).toBeInTheDocument();
