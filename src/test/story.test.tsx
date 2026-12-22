@@ -4,6 +4,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dot, headToWorld, miniPower, stepTracker, sunVector } from '@/components/landing/solarTracker';
 import { Clip, PosterCard } from '@/components/landing/ProjectMedia';
 import { KeyboardChart, TYPING_VOLTS } from '@/components/landing/KeyboardChart';
+import { drive, onLane, placeCup, read, START_CAR, type Car, type Pt } from '@/components/landing/carTrack';
+import { FORCE_MV, millivolts } from '@/components/landing/forceVolts';
+import { CarScene } from '@/components/landing/CarScene';
+import { KeyboardScene } from '@/components/landing/StoryScenes';
 import { TeamPhoto } from '@/components/landing/TeamPhoto';
 
 describe('solar tracker drawing', () => {
@@ -67,5 +71,53 @@ describe('older project media', () => {
     render(<KeyboardChart />);
     expect(screen.getAllByRole('listitem')).toHaveLength(8);
     expect([...TYPING_VOLTS].sort((a, b) => b.v - a.v).slice(0, 2).map(d => d.wpm)).toEqual([40, 20]);
+  });
+});
+
+describe('self-driving car drawing', () => {
+  const run = (from: Car, seconds: number, cup: Pt | null, each?: (c: Car) => void) => {
+    let c = from;
+    for (let i = 0; i < seconds * 60; i++) { c = drive(c, cup, 1 / 60); each?.(c); }
+    return c;
+  };
+
+  it('drives laps for five minutes without its middle leaving the lane', () => {
+    let off = 0, turned = 0, last = START_CAR.a;
+    run(START_CAR, 300, null, c => { if (!onLane(c)) off++; turned += c.a - last; last = c.a; });
+    expect(off).toBe(0);
+    expect(turned / (Math.PI * 2)).toBeGreaterThan(10);
+  });
+
+  it('stops before the cup wherever it is put, and goes again when it is taken away', () => {
+    for (let t = 0; t < 30; t++) {
+      const c = run(START_CAR, t, null), cup = placeCup(c);
+      let near = Infinity;
+      const end = run(c, 40, cup, p => { near = Math.min(near, Math.hypot(p.x - cup.x, p.y - cup.y)); });
+      expect(read(end, cup).cup).toBe(true);
+      expect(near).toBeGreaterThan(38);
+      expect(run(end, 1, null)).not.toEqual(end);
+    }
+  });
+
+  it('has a button for the cup', () => {
+    const { container } = render(<CarScene />);
+    fireEvent.click(screen.getByRole('button', { name: 'Put a cup in the way' }));
+    expect(container.querySelector('[data-cup]')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Take the cup away' }));
+    expect(container.querySelector('[data-cup]')).toBeNull();
+  });
+});
+
+describe('keyboard cutaway', () => {
+  it('matches the poster points and grows with force', () => {
+    for (const { n, mv } of FORCE_MV) expect(millivolts(n)).toBeCloseTo(mv, 10);
+    expect(millivolts(0.15)).toBeCloseTo(0.85, 10);
+  });
+
+  it('shows the voltage for the chosen force', () => {
+    render(<KeyboardScene />);
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '0.39' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Press key P' }));
+    expect(screen.getByText('1.47')).toBeInTheDocument();
   });
 });

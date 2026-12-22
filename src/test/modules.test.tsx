@@ -65,8 +65,8 @@ describe('Landing', () => {
     expect(screen.getByRole('list', { name: /Science fair projects/ }).children).toHaveLength(5);
     expect(screen.getByText(/Left to right: Anthony Zhu, Joshua John, John Vu/)).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: /Story chapters/ }).querySelectorAll('a')).toHaveLength(5);
-    fireEvent.click(screen.getByRole('button', { name: 'Key A' }));
-    expect(screen.getByRole('img', { name: '1 of 10 lights on' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Press key A' }));
+    expect(screen.getByText('1.00')).toBeInTheDocument();
     expect(screen.getByText(/advanced to ISEF/)).toBeInTheDocument();
     expect(screen.queryByText(/Science Fair Club/)).toBeNull();
     expect(screen.getByRole('link', { name: /Read the data book/ }).getAttribute('href')).toMatch(/science-fair\/oncosync-data-book\.pdf$/);
