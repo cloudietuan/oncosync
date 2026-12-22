@@ -15,7 +15,7 @@ interface SectionProps {
 }
 
 const Section = ({ id, n, title, lead, children, className = '' }: SectionProps) => (
-  <section aria-labelledby={id} className={`rd-glass rounded-[28px] p-6 md:p-7 space-y-3 scroll-mt-24 min-w-0 ${className}`}>
+  <section aria-labelledby={id} className={`rd-glass rd-lift rounded-[28px] p-6 md:p-7 space-y-3 scroll-mt-24 min-w-0 ${className}`}>
     <div className="flex items-center gap-2">
       <span className="rd-dot-label text-[11px] text-muted-foreground">{n}</span>
       <span className="h-px flex-1 bg-black/10" aria-hidden="true" />

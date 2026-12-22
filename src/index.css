@@ -848,7 +848,9 @@ body { font-weight: 400; }
   .rd-tile[aria-current="page"] .rd-tile-ic { animation: rdGlowPulse 2.8s ease-in-out infinite; }
   .rd-round, .rd-round-btn { transition: transform .25s var(--rd-ease), background .25s, box-shadow .25s; }
   .rd-round:hover { transform: translateY(-2px); box-shadow: var(--rd-shadow-md); }
-  .rd-round-btn:hover { transform: rotate(45deg) scale(1.06); }
+  .rd-round-btn:hover, .group:is(:hover,:focus-visible) .rd-round-btn { transform: rotate(45deg) scale(1.06); }
+  .group:is(:hover,:focus-visible) > span:first-child > svg { animation: rdWiggle .55s var(--rd-ease); }
+  .rd-section-head .rd-rule { transform-origin: left; animation: rdRule .9s .1s var(--rd-ease) both; }
   .rd-round-btn:hover .lucide-arrow-up-right { animation: none; }
   .rd-row { transition: background .2s, transform .25s var(--rd-ease); }
   .rd-row:hover { transform: translateX(3px); }
@@ -868,13 +870,14 @@ body { font-weight: 400; }
   .vax-tab-btn:hover { transform: translateY(-1px); }
 
   /* Survival spark and KM lines draw in */
-  .rd-draw path { stroke-dasharray: 1; animation: rdDraw 1.4s .2s var(--rd-ease) both; }
-  .rd-draw path + path { animation-delay: .45s; }
+  .rd-draw { animation: rdWipe 1.6s .2s var(--rd-ease) both; }
 
   /* Floating glass orb */
   .rd-orb-float { animation: rdFloat 6s ease-in-out infinite; }
 }
 
+@keyframes rdWipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes rdRule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes rdDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes rdPop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @keyframes rdBreathe { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .75; transform: scale(1.12); } }

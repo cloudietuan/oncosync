@@ -15,6 +15,7 @@ import KMFigure, { KM_HIGH_COLOR as HIGH_COLOR, KM_LOW_COLOR as LOW_COLOR } from
 import ReproducePanel from './ReproducePanel';
 import ProvenanceLabel from './ProvenanceLabel';
 import { StaggerGrid, StaggerItem, FadeSection } from './MotionWrappers';
+import { SectionHead } from '@/components/rd/Section';
 import { jStat, coxPH, coxMultivariate, welchTTest, type MultiCoxResult } from '@/lib/statistics';
 import { computeKMFigure, kmFigureCsv } from '@/lib/kmAnalysis';
 import { formatP as fmtP } from '@/lib/format';
@@ -183,7 +184,8 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
       )}
 
       <section aria-labelledby={`${uid}-controls`}>
-        <h2 id={`${uid}-controls`} className="sr-only">Analysis settings</h2>
+        <SectionHead num="01" id={`${uid}-controls`} title="Analysis settings" sub="gene, cutoff, dataset" />
+        <div className="h-3" />
         <div className="rd-glass rounded-[28px] p-5 grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:col-span-2">
             <div>
@@ -271,6 +273,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
         <AlertBox variant="warning" title="Not enough data" description="The selected gene was not found or fewer than 4 samples have matching survival data." />
       ) : (
         <>
+          <SectionHead num="02" title="Summary" sub="who is in each group" />
           <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
             {userData && <DataBadge kind="user" />}
             <span className="rd-tag">n = {r.n} with follow-up · {r.events} deaths · {r.censored} censored{r.excluded > 0 ? ` · ${r.excluded} excluded (missing survival time)` : ''}</span>
@@ -284,6 +287,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
             <StaggerItem><StatCard label="Median OS (low)" value={fmtDays(r.medianLow)} /></StaggerItem>
           </StaggerGrid>
 
+          <SectionHead num="03" title="Charts and tests" sub="switch views below" />
           <div className="vax-tab-bar overflow-x-auto !flex-nowrap max-w-full" role="tablist" aria-label="Analysis views">
             {visibleTabs.map(t => (
               <button
@@ -541,6 +545,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
         </>
       )}
 
+      <SectionHead num={r ? '04' : '02'} title="Your own data" sub="optional, stays in this browser" />
       <section aria-label="Upload your own data" className="rd-solid rounded-[28px] p-5 space-y-3">
         <p className="rd-dot-label text-[11px] text-muted-foreground">Bring your own data</p>
         <p className="text-[13px] text-muted-foreground leading-relaxed">Files stay in this browser. Nothing is uploaded to a server.</p>
