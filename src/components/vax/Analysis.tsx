@@ -284,7 +284,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
             <StaggerItem><StatCard label="Median OS (low)" value={fmtDays(r.medianLow)} /></StaggerItem>
           </StaggerGrid>
 
-          <div className="vax-tab-bar overflow-x-auto" role="tablist" aria-label="Analysis views">
+          <div className="vax-tab-bar overflow-x-auto !flex-nowrap max-w-full" role="tablist" aria-label="Analysis views">
             {visibleTabs.map(t => (
               <button
                 key={t.key}

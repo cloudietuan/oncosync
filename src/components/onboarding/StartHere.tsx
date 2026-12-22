@@ -11,6 +11,7 @@ import { useDefaultKM } from '@/components/landing/LandingKMText';
 import { geoSummary } from '@/data/gse62452';
 import { formatPInline } from '@/lib/format';
 import { Object3D, VlpClay } from '@/components/rd/Clay';
+import { GlassOrb } from '@/components/rd/Glass';
 
 const ROLE_OBJ = { physician: ['stethoscope', 'var(--rd-tint-sky)'], nurse: ['syringe', 'var(--rd-tint-mint)'], coordinator: ['clipboard', 'var(--rd-tint-peach)'] } as const;
 const time = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '');
@@ -20,7 +21,7 @@ type Update = (fn: (s: OnboardingState) => OnboardingState) => void;
 
 /** Notice shown at the top of the start screen. The slim banner on every workspace page repeats it. */
 export const PrototypeNotice = () => (
-  <div role="note" className="rounded-[20px] border border-[#E9B949] bg-[#FFF4D6] dark:bg-amber-950/30 dark:border-amber-700/50 px-4 sm:px-5 py-3.5 flex gap-3 items-start">
+  <div role="note" className="rounded-[24px] border border-white/80 bg-[rgba(255,244,214,.72)] backdrop-blur-xl px-4 sm:px-5 py-3.5 flex gap-3 items-start">
     <AlertTriangle size={18} className="text-[#8A4B00] dark:text-amber-400 mt-0.5 shrink-0" aria-hidden="true" />
     <div className="text-[13.5px] leading-relaxed">
       <p className="font-bold text-[#6B4500] dark:text-amber-200">Research prototype. Not for clinical use.</p>
@@ -38,10 +39,10 @@ function Walkthrough({ roleId, state, update }: { roleId: RoleId; state: Onboard
   const current = role.steps.find((s) => !done.includes(s.id));
   const secs = seconds(state.startedAt[roleId], state.finishedAt[roleId]);
   return (
-    <aside aria-label="Walkthrough" className="vax-card-compact h-fit">
+    <aside aria-label="Walkthrough" className="rd-ink rounded-[28px] p-5 h-fit text-white">
       <div className="flex items-center justify-between gap-2 mb-3">
-        <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Your first task</p>
-        <span className="text-[12px] font-medium text-muted-foreground" aria-live="polite">{done.length} of {role.steps.length}</span>
+        <p className="rd-dot-label text-[11px] text-white/60">Your first task</p>
+        <span className="rd-dot text-[18px] text-white" aria-live="polite">{done.length} of {role.steps.length}</span>
       </div>
       <ol className="space-y-2.5">
         {role.steps.map((s, i) => {
@@ -49,24 +50,24 @@ function Walkthrough({ roleId, state, update }: { roleId: RoleId; state: Onboard
           const isCurrent = s === current;
           return (
             <li key={s.id} className={`flex gap-2.5 ${isCurrent ? '' : 'opacity-80'}`} aria-current={isCurrent ? 'step' : undefined}>
-              <span className={`mt-0.5 h-6 w-6 shrink-0 rounded-full grid place-items-center text-[12px] font-bold ${isDone ? 'bg-emerald-600 text-white' : isCurrent ? 'bg-primary text-primary-foreground' : 'bg-background text-muted-foreground border border-foreground/10'}`}>
+              <span className={`mt-0.5 h-6 w-6 shrink-0 rounded-full grid place-items-center text-[12px] font-bold ${isDone ? 'bg-white text-[var(--rd-ink)]' : isCurrent ? 'bg-[var(--rd-lime)] text-[var(--rd-ink)]' : 'bg-white/10 text-white/60'}`}>
                 {isDone ? <Check size={13} aria-hidden="true" /> : i + 1}
               </span>
               <div className="min-w-0">
-                <p className={`text-[13.5px] leading-snug ${isCurrent ? 'font-semibold text-foreground' : 'text-foreground/85'}`}>
+                <p className={`text-[13.5px] leading-snug ${isCurrent ? 'font-semibold text-white' : 'text-white/75'}`}>
                   {s.label}{isDone && <span className="sr-only"> (done)</span>}
                 </p>
-                {isCurrent && state.walkthrough && <p className="text-[12.5px] text-muted-foreground mt-0.5 leading-snug">{s.hint}</p>}
+                {isCurrent && state.walkthrough && <p className="text-[12.5px] text-white/60 mt-0.5 leading-snug">{s.hint}</p>}
               </div>
             </li>
           );
         })}
       </ol>
       {secs != null && (
-        <p className="mt-3 text-[12.5px] font-medium text-emerald-700 dark:text-emerald-400" role="status">Done in {secs} s. Your progress is saved in this browser.</p>
+        <p className="mt-3 text-[12.5px] font-medium text-[var(--rd-lime)]" role="status">Done in {secs} s. Your progress is saved in this browser.</p>
       )}
-      <label className="mt-3 flex items-center gap-2 text-[12.5px] text-muted-foreground min-h-[32px] cursor-pointer">
-        <input type="checkbox" checked={state.walkthrough} onChange={(e) => update((s) => ({ ...s, walkthrough: e.target.checked }))} className="h-4 w-4 accent-primary" />
+      <label className="mt-3 flex items-center gap-2 text-[12.5px] text-white/65 min-h-[44px] cursor-pointer">
+        <input type="checkbox" checked={state.walkthrough} onChange={(e) => update((s) => ({ ...s, walkthrough: e.target.checked }))} className="h-4 w-4 accent-[var(--rd-lime)]" />
         Show step hints
       </label>
     </aside>
@@ -167,8 +168,8 @@ function PhysicianTask({ state, update }: { state: OnboardingState; update: Upda
         <p className="text-[13.5px] font-semibold mb-2">Your review {!showLimits && <span className="font-normal text-muted-foreground">(read the limitations first)</span>}</p>
         <div className="grid gap-2">
           {CONCLUSIONS.map((c) => (
-            <label key={c.id} className={`flex items-center gap-2.5 rounded-[14px] px-3 min-h-[44px] cursor-pointer border bg-card ${state.review.conclusion === c.id ? 'border-primary bg-primary/5' : 'border-foreground/10'}`}>
-              <input type="radio" name="conclusion" value={c.id} checked={state.review.conclusion === c.id} className="h-4 w-4 accent-primary"
+            <label key={c.id} className={`flex items-center gap-2.5 rounded-full px-4 min-h-[48px] cursor-pointer border ${state.review.conclusion === c.id ? 'border-[var(--rd-ink)] bg-[var(--rd-ink)] text-white' : 'border-white bg-white/70'}`}>
+              <input type="radio" name="conclusion" value={c.id} checked={state.review.conclusion === c.id} className="h-4 w-4 accent-[var(--rd-lime)]"
                 onChange={() => update((s) => completeStep({ ...s, review: { ...s.review, conclusion: c.id } }, 'physician', 'review', 3))} />
               <span className="text-[14px]">{c.label}</span>
             </label>
@@ -367,19 +368,34 @@ const StartHere = ({ onOpenWorkspace }: { onOpenWorkspace?: () => void }) => {
 
   return (
     <div className="space-y-6">
-      <section aria-label="Welcome" className="rd-hero flex items-center gap-6">
-        <div className="min-w-0 flex-1">
-          <p className="rd-label">Sample research workspace</p>
-          <h2 className="mt-2 text-[24px] sm:text-[28px] leading-[1.2] font-bold tracking-[-0.02em] max-w-xl">One useful task in about a minute. No sign-in.</h2>
-          <p className="mt-2 text-[15px] text-muted-foreground max-w-xl">Pick your role below. Real survival data is public NCBI GEO. Every person, dose and study record is fictional and marked that way.</p>
-        </div>
-        <VlpClay size={190} className="hidden sm:block shrink-0 -my-4" />
-        <VlpClay size={96} className="sm:hidden shrink-0 -my-2" />
-      </section>
+      <div className="grid gap-4 lg:grid-cols-12">
+        <section aria-label="Welcome" className="rd-blob rd-blob-aurora rounded-[28px] p-6 md:p-8 lg:col-span-8 text-white relative overflow-hidden min-h-[260px] flex flex-col justify-between gap-6">
+          <span className="rd-chip self-start"><span className="rd-chip-dot" aria-hidden="true">1</span> Sample research workspace</span>
+          <GlassOrb size={150} className="absolute right-6 top-6 hidden sm:block" />
+          <div className="relative max-w-xl sm:pr-40 lg:pr-24 xl:pr-0">
+            <h2 className="rd-display text-[30px] sm:text-[40px] leading-[1.08]">One useful task in about a minute. <span className="text-white/75">No sign-in.</span></h2>
+            <p className="mt-3 text-[14.5px] text-white/85 max-w-lg">Pick your role below. Real survival data is public NCBI GEO. Every person, dose and study record is fictional and marked that way.</p>
+          </div>
+        </section>
+        <section aria-label="How it works" className="rd-ink rounded-[28px] p-6 lg:col-span-4 text-white flex flex-col justify-between gap-5">
+          <div className="flex items-center justify-between">
+            <p className="rd-dot-label text-[11px] text-white/60">How it works</p>
+            <VlpClay size={64} className="shrink-0 -my-2" />
+          </div>
+          <ol className="space-y-3">
+            {['Pick the role closest to yours', 'Do one real-looking task', 'Export a watermarked sample'].map((t, i) => (
+              <li key={t} className="flex items-center gap-3">
+                <span className="rd-dot text-[26px] leading-none text-white/45 w-9">{String(i + 1).padStart(2, '0')}</span>
+                <span className="text-[14px] text-white/90">{t}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
       <PrototypeNotice />
 
       {resumed && role && (
-        <div className="flex flex-wrap items-center gap-2 text-[13px] rounded-2xl bg-[var(--rd-tint-sky)] px-4 py-3" role="status">
+        <div className="flex flex-wrap items-center gap-2 text-[13px] rounded-full bg-white/70 border border-white px-5 py-3" role="status">
           <span className="font-medium">Welcome back.</span>
           <span className="text-muted-foreground">
             Resumed {roleById(role).title.toLowerCase()}: step {Math.min(state.done[role].length + 1, 3)} of 3, saved at {time(state.updatedAt)}.
@@ -389,24 +405,26 @@ const StartHere = ({ onOpenWorkspace }: { onOpenWorkspace?: () => void }) => {
 
       <section aria-labelledby="role-title">
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-          <h2 id="role-title" className="text-[20px] font-bold tracking-tight">Pick your role</h2>
+          <h2 id="role-title" className="rd-display text-[28px] tracking-tight">Pick <span className="text-foreground/40">your role</span></h2>
           <p className="text-[12px] text-muted-foreground flex items-center gap-1"><KeyRound size={12} aria-hidden="true" /> Demo switch only. Real roles come from your institution's sign-in.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-3" role="radiogroup" aria-label="Role">
-          {ROLES.map((r) => {
+          {ROLES.map((r, idx) => {
             const active = role === r.id;
             const finished = !!state.finishedAt[r.id];
             return (
               <button key={r.id} type="button" role="radio" aria-checked={active} onClick={() => choose(r.id)}
-                className={`rd-lift text-left rounded-[24px] p-5 min-h-[44px] bg-card border transition-[transform,box-shadow,border-color] duration-200 active:scale-[.98] ${active ? 'border-primary ring-2 ring-primary/25' : 'border-border'}`}
-                style={{ boxShadow: active ? 'var(--rd-shadow-lg)' : 'var(--rd-shadow-md)' }}>
+                className={`rd-lift text-left rounded-[28px] p-5 min-h-[44px] transition-[transform,box-shadow] duration-200 active:scale-[.98] ${active ? 'rd-ink text-white' : 'rd-glass'}`}>
                 <span className="flex items-start gap-3">
-                  <Object3D name={ROLE_OBJ[r.id][0]} tint={ROLE_OBJ[r.id][1]} size={52} />
-                  {finished && <span className="vax-badge-green ml-auto">Done</span>}
+                  <Object3D name={ROLE_OBJ[r.id][0]} tint={active ? 'rgba(255,255,255,.12)' : ROLE_OBJ[r.id][1]} size={52} />
+                  <span className={`ml-auto rd-dot text-[22px] leading-none ${active ? 'text-white/50' : 'text-foreground/30'}`} aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
                 </span>
-                <span className="block text-[16px] font-bold mt-3">{r.title}</span>
-                <span className="block text-[12.5px] text-muted-foreground mt-1">{r.who}</span>
-                <span className="block text-[13.5px] mt-2">{r.task}</span>
+                <span className="flex items-center gap-2 mt-4">
+                  <span className="block text-[17px] font-semibold">{r.title}</span>
+                  {finished && <span className="rd-chip-dot !h-5 text-[10px]">Done</span>}
+                </span>
+                <span className={`block text-[12.5px] mt-1 ${active ? 'text-white/65' : 'text-muted-foreground'}`}>{r.who}</span>
+                <span className={`block text-[13.5px] mt-2 ${active ? 'text-white/90' : ''}`}>{r.task}</span>
                 <span className="block mt-2"><DataBadge kind={r.data} /></span>
               </button>
             );
@@ -415,7 +433,7 @@ const StartHere = ({ onOpenWorkspace }: { onOpenWorkspace?: () => void }) => {
       </section>
 
       {role && (
-        <section id="role-task" tabIndex={-1} aria-label={`${roleById(role).title} task`} className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px] outline-none scroll-mt-28">
+        <section id="role-task" tabIndex={-1} aria-label={`${roleById(role).title} task`} className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px] outline-none scroll-mt-28">
           <div className="min-w-0 order-2 lg:order-1">
             {role === 'physician' && <PhysicianTask state={state} update={update} />}
             {role === 'nurse' && <NurseTask state={state} update={update} />}
@@ -425,13 +443,13 @@ const StartHere = ({ onOpenWorkspace }: { onOpenWorkspace?: () => void }) => {
         </section>
       )}
 
-      <div className="flex flex-col sm:flex-row gap-2 sm:items-center pt-2">
+      <div className="flex flex-col sm:flex-row gap-2 sm:items-center rounded-[28px] sm:rounded-full bg-white/60 border border-white backdrop-blur-xl p-2 sm:pl-5">
         <span className="text-[12.5px] text-muted-foreground sm:mr-auto" aria-live="polite">
           {state.updatedAt ? `Saved in this browser at ${time(state.updatedAt)}.` : 'Progress saves automatically in this browser.'}
         </span>
         <button type="button" className="vax-btn-ghost min-h-[44px]" onClick={reset}><RotateCcw size={14} aria-hidden="true" /> Start over</button>
         <Link to="/access" className="vax-btn-secondary min-h-[44px]"><KeyRound size={14} aria-hidden="true" /> Production access</Link>
-        {onOpenWorkspace && <button type="button" className="vax-btn-secondary min-h-[44px]" onClick={onOpenWorkspace}>Go to the full workspace <ArrowRight size={14} aria-hidden="true" /></button>}
+        {onOpenWorkspace && <button type="button" className="vax-btn-primary min-h-[44px]" onClick={onOpenWorkspace}>Go to the full workspace <ArrowRight size={14} aria-hidden="true" /></button>}
       </div>
     </div>
   );
