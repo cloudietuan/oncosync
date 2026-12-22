@@ -1,11 +1,14 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, LayoutGrid, ChartSpline, BookOpen, Sparkles, Trophy, type LucideIcon } from 'lucide-react';
 import { LogoMark, Wordmark, Helix } from '@/components/rd/Logo';
 import { usePointerFX, ScrollProgress } from '@/components/rd/Interact';
 import { CohortPlayer } from '@/components/landing/CohortPlayer';
-import { useDefaultKM } from '@/components/landing/LandingKMText';
+import { GroupSwitch, TwoGroups } from '@/components/landing/TwoGroups';
+import { PATIENTS_CHECKED, useGroup, type GroupKey } from '@/components/landing/groups';
 import { geoSummary as geo } from '@/data/gse62452';
+import { tcgaSummary as tcga } from '@/data/tcga';
 
 const HERO_HELIX = { turns: 2.2, amp: 10, rungs: 16, width: 3.2, pad: 6 };
 
@@ -26,12 +29,13 @@ const Screen = ({ to, num, icon: Icon, title, desc, tone }: { to: string; num: s
 const Home = () => {
   usePointerFX();
   const reduce = useReducedMotion();
-  const r = useDefaultKM();
-  const p = r ? r.logRank.p : null;
+  const [group, setGroup] = useState<GroupKey>('gse62452');
+  const first = useGroup('gse62452'), second = useGroup('tcga');
+  const r = group === 'tcga' ? second : first;
   const ticker = [
-    `${geo.eligible} patients with follow-up`, `${geo.events} deaths observed`, `${geo.censored} still alive at last check`,
-    p != null ? `log-rank p = ${p.toFixed(3)} · not significant` : 'log-rank test', r ? `HR ${r.hrGroup.toFixed(2)} (95% CI ${r.hrGroupCI[0].toFixed(2)}–${r.hrGroupCI[1].toFixed(2)})` : 'hazard ratio',
-    'NCBI GEO GSE62452', 'Started as a science fair project', 'Runs fully in your browser',
+    `${PATIENTS_CHECKED} patients in two groups`, `${geo.events + tcga.events} deaths observed`, `${geo.censored + tcga.censored} still alive at last check`,
+    ...[first, second].flatMap((g, i) => (g ? [`Group ${i + 1} log-rank p = ${g.logRank.p.toFixed(3)}${g.logRank.p >= 0.05 ? ' · not significant' : ''}`] : [])),
+    'NCBI GEO GSE62452', 'TCGA-PAAD', 'Started as a science fair project', 'Runs fully in your browser',
   ];
 
   return (
@@ -40,7 +44,7 @@ const Home = () => {
       <a href="#main-content" className="sr-only-focusable fixed left-2 top-2 z-[200] rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background">Skip to content</a>
 
       <header className="sticky top-3 z-50 px-3 sm:px-5">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 rounded-full border border-white/70 bg-white/55 pl-3 pr-2 shadow-[var(--rd-shadow-md)] backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 rounded-full border border-white/70 bg-white/90 pl-3 pr-2 shadow-[var(--rd-shadow-md)] backdrop-blur-xl">
           <Link to="/" className="rd-brand flex min-h-[44px] items-center gap-2.5" aria-label="OncoSync home"><LogoMark size={36} /><Wordmark /></Link>
           <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-1.5">
             <a href="#how" className="rd-row !hidden !px-3.5 md:!inline-flex">Try it</a>
@@ -56,10 +60,10 @@ const Home = () => {
           <motion.div {...rise()}>
             <p className="rd-chip"><span className="rd-chip-dot">↳</span>A student project by John Vu</p>
             <h1 id="home-title" className="rd-display mt-6 text-[42px] sm:text-[60px] lg:text-[70px]">
-              Does APOC1 matter in pancreatic cancer? <span className="text-foreground/50">I checked {geo.eligible} patients.</span>
+              Does APOC1 matter in pancreatic cancer? <span className="text-foreground/50">I checked {PATIENTS_CHECKED} patients.</span>
             </h1>
             <p className="mt-6 max-w-[48ch] text-[16px] leading-relaxed text-muted-foreground">
-              APOC1 was the target in my senior science fair project, a vaccine idea for pancreatic cancer. So I took a public dataset and looked at whether patients with more of it had shorter survival. You can rerun it all here.
+              APOC1 was the target in my senior science fair project, a vaccine idea for pancreatic cancer. So I took two public datasets and looked at whether patients with more of it had shorter survival. I didn't find a clear link in either one.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link to="/app?tab=0" className="vax-btn-primary justify-center min-h-[52px] px-7 text-[15px]">Open the dashboard <ArrowRight size={17} aria-hidden="true" /></Link>
@@ -93,10 +97,12 @@ const Home = () => {
           <motion.div {...rise()} className="px-1">
             <h2 id="how-title" className="rd-display max-w-[16ch] text-[38px] sm:text-[60px]">Watch it happen, then try to break it.</h2>
             <p className="mt-4 max-w-[56ch] text-[16px] leading-relaxed text-muted-foreground">
-              These are {geo.eligible} real people from GSE62452, a public NCBI dataset. Press play to follow them through the study. Then drag the cutoff between high and low APOC1 and see if you can make the difference look real.
+              These are real people from two public studies, GSE62452 and TCGA. Press play to follow them through the study. Then drag the cutoff between high and low APOC1 and see if you can make the difference look real.
             </p>
           </motion.div>
-          <div className="mt-8">{r && <CohortPlayer r={r} />}</div>
+          <div className="mt-8"><GroupSwitch value={group} onChange={setGroup} /></div>
+          <div className="mt-4">{r && <CohortPlayer key={group} r={r} />}</div>
+          <motion.div {...rise()} className="mt-5"><TwoGroups /></motion.div>
         </section>
 
         {/* The four screens. */}

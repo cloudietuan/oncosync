@@ -2,7 +2,6 @@ import { lazy, Suspense, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion';
 import { ArrowRight, ClipboardList, Trophy } from 'lucide-react';
-import { DATASETS } from '@/data/provenance';
 import { PosterPaper } from './PosterPaper';
 import { TeamPhoto } from './TeamPhoto';
 import { KeyboardScene } from './StoryScenes';
@@ -13,6 +12,9 @@ import { InkText, Rise } from './ScrollFx';
 import { SolarScene } from './SolarScene';
 import { KeyboardChart } from './KeyboardChart';
 import { Clip, PosterCard } from './ProjectMedia';
+import { More } from './More';
+import { GroupSwitch, TwoGroups } from './TwoGroups';
+import { PATIENTS_CHECKED, type GroupKey } from './groups';
 
 const Capsid = lazy(() => import('./Capsid').then(m => ({ default: m.Capsid })));
 const LandingKMFigure = lazy(() => import('./LandingKM'));
@@ -58,6 +60,7 @@ function Chapter({ i, active, main, title, text, children }: { i: number; active
 export function Storyline({ exampleHref }: { exampleHref: string }) {
   const list = useRef<HTMLOListElement>(null);
   const [active, setActive] = useState(0);
+  const [group, setGroup] = useState<GroupKey>('gse62452');
   const { scrollYProgress } = useScroll({ target: list, offset: [`start ${READ_LINE * 100}%`, `end ${READ_LINE * 100}%`] });
   const reduce = useReducedMotion();
   useMotionValueEvent(scrollYProgress, 'change', () => {
@@ -85,49 +88,52 @@ export function Storyline({ exampleHref }: { exampleHref: string }) {
           <Chapter i={0} active={active === 0} title="A solar panel that follows the sun"
             text={<><p>Anthony, Joshua and I built a wooden tracker that keeps a solar panel pointed at the sun. There is no computer in it. Small panels on each side run the motors until both sides get the same light. It charged a phone about 21% more than a fixed panel. It won state, and we got to take it to ISEF in Dallas as freshmen.</p><Result>1st at AZSEF · advanced to ISEF</Result></>}>
             <div className="grid items-start gap-4 sm:gap-5 md:grid-cols-2">
-              <div className="grid min-w-0 gap-4 sm:gap-5">
-                <Rise tilt={-2.5}><TeamPhoto /></Rise>
-                <Rise tilt={-2}><PosterCard file="poster-solar-tracker" height={1467} smHeight={660} title="Dual Axis Solar Tracker" alt="Dual Axis Solar Tracker poster with the build steps, phone charging results and a labelled photo of the tracker." /></Rise>
-              </div>
-              <div className="grid min-w-0 gap-4 sm:gap-5">
-                <Rise tilt={2}><Clip file="solar-timelapse" width={960} height={540} label="Solar tracker time-lapse" caption="Our real tracker following the sun, sped up." /></Rise>
-                <Rise tilt={2.5}><SolarScene /></Rise>
-              </div>
+              <Rise tilt={-2.5}><TeamPhoto /></Rise>
+              <Rise tilt={2.5}><SolarScene /></Rise>
             </div>
+            <More label="See the time-lapse and poster">
+              <div className="grid items-start gap-4 sm:gap-5 md:grid-cols-2">
+                <Clip file="solar-timelapse" width={960} height={540} label="Solar tracker time-lapse" caption="Our real tracker following the sun, sped up." />
+                <PosterCard file="poster-solar-tracker" height={1467} smHeight={660} title="Dual Axis Solar Tracker" alt="Dual Axis Solar Tracker poster with the build steps, phone charging results and a labelled photo of the tracker." />
+              </div>
+            </More>
           </Chapter>
 
           <Chapter i={1} active={active === 1} title="A model car that drives itself"
-            text={<><p>Same team, new project. We built a small solar car on an Arduino. Two sensors under the front keep it on the black lane, and one on the front makes it stop when something is in the way.</p><Result>3rd at AZSEF</Result></>}>
-            <div className="grid grid-cols-2 items-start gap-4 sm:gap-5 md:grid-cols-3">
-              <Rise tilt={2}><Clip file="car-lap" width={576} height={800} label="Car driving a lap" caption="One lap with nobody steering." /></Rise>
-              <Rise tilt={2}><Clip file="car-stop" width={576} height={800} label="Car stopping for a cup" caption="It senses the cup and stops." /></Rise>
-              <div className="col-span-2 min-w-0 md:col-span-1">
-                <Rise tilt={-2}><PosterCard file="poster-solar-car" height={1467} smHeight={660} title="Autonomous Eco-Drive" alt="Autonomous Eco-Drive poster with the car's parts, sensor tests, stopping distance and solar panel results." /></Rise>
+            text={<><p>Same team, and we kept the solar panel. This time we put it on something that moves, a small car running on an Arduino. Two sensors under the front keep it on the black lane, and one on the front makes it stop when something is in the way.</p><Result>3rd at AZSEF</Result></>}>
+            <div className="grid items-start gap-4 sm:gap-5 md:grid-cols-[minmax(0,.7fr)_minmax(0,1fr)]">
+              <Rise tilt={-2}><Clip beside file="car-lap" width={576} height={800} label="Car driving a lap" caption="One lap with nobody steering." /></Rise>
+              <Rise tilt={2}><CarScene /></Rise>
+            </div>
+            <More label="Take the car apart, plus the poster">
+              <div className="grid items-start gap-4 sm:gap-5 md:grid-cols-[minmax(0,.7fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,.72fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                <Clip beside file="car-stop" width={576} height={800} label="Car stopping for a cup" caption="It senses the cup and stops." />
+                <div className="grid min-w-0 gap-4 sm:gap-5 xl:contents">
+                  <CarParts />
+                  <PosterCard file="poster-solar-car" height={1467} smHeight={660} title="Autonomous Eco-Drive" alt="Autonomous Eco-Drive poster with the car's parts, sensor tests, stopping distance and solar panel results." />
+                </div>
               </div>
-            </div>
-            <div className="mt-4 grid items-start gap-4 sm:mt-5 sm:gap-5 md:grid-cols-2">
-              <Rise tilt={-2}><CarScene /></Rise>
-              <Rise tilt={2}><CarParts /></Rise>
-            </div>
+            </More>
           </Chapter>
 
           <Chapter i={2} active={active === 2} title="A keyboard that makes electricity"
-            text={<><p>Junior year was a piezoelectric keyboard, an idea that came from how lighters spark. Each key taps a small disc that makes a bit of voltage when you press it. Springs keep the discs from cracking, and a supercapacitor stores the power.</p><Result>2nd at AZSEF</Result></>}>
-            <div className="grid items-start gap-4 sm:gap-5 md:grid-cols-2">
-              <div className="grid min-w-0 gap-4 sm:gap-5">
-                <Rise tilt={2}><Clip file="keyboard-demo" width={960} height={540} label="Typing on the keyboard" caption="Typing on the real one, with a voltmeter hooked up." /></Rise>
-                <Rise tilt={-2.5}><KeyboardChart /></Rise>
-              </div>
-              <div className="grid min-w-0 gap-4 sm:gap-5">
-                <Rise tilt={2.5}><KeyboardScene /></Rise>
-                <Rise tilt={-2}><PosterCard file="poster-piezo-keyboard" height={1200} smHeight={540} title="Sustainable EnerKey" alt="Sustainable EnerKey poster with the keyboard's parts, typing speed results and force results." /></Rise>
-              </div>
+            text={<><p>The first two projects got power from the sun. This one gets it from typing. The idea came from how lighters spark. Each key taps a small disc that makes a bit of voltage when you press it. Springs keep the discs from cracking, and a supercapacitor stores the power, same as in the car.</p><Result>2nd at AZSEF</Result></>}>
+            <div className="grid items-start gap-4 sm:gap-5 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+              <Rise tilt={-2}><Clip file="keyboard-demo" width={960} height={540} label="Typing on the keyboard" caption="Typing on the real one, with a voltmeter hooked up." /></Rise>
+              <Rise tilt={2.5}><KeyboardScene /></Rise>
             </div>
+            <More label="See the typing test and poster">
+              <div className="grid items-start gap-4 sm:gap-5 md:grid-cols-2">
+                <KeyboardChart />
+                <PosterCard file="poster-piezo-keyboard" height={1200} smHeight={540} title="Sustainable EnerKey" alt="Sustainable EnerKey poster with the keyboard's parts, typing speed results and force results." />
+              </div>
+            </More>
           </Chapter>
 
           <Chapter i={3} main active={active === 3} title="A vaccine idea for pancreatic cancer"
             text={<>
-              <p>For my last science fair at Gilbert Classical Academy I teamed up with Joshua and Anthony again. The idea was to put pieces of APOC1 on Qβ virus-like particles so the immune system learns to go after it. We only designed it on paper. It has never been built or tested.</p>
+              <p className="text-foreground">Why go from a keyboard to cancer? Anthony and Joshua wanted to do pre-med, and I wanted to keep going in business and tech. We wanted one big project that fit all of that and used what we had learned from the other three.</p>
+              <p>So for my last science fair at Gilbert Classical Academy, the idea was to put pieces of APOC1 on Qβ virus-like particles so the immune system learns to go after it. We only designed it on paper. It has never been built or tested.</p>
               <p>I also built an app to track a study like that. That app was the first OncoSync.</p>
             </>}>
             <Suspense fallback={<div className="h-[520px] rounded-[28px] bg-[#1E1C1B]" role="status" aria-label="Loading 3D model" />}><Capsid /></Suspense>
@@ -136,12 +142,14 @@ export function Storyline({ exampleHref }: { exampleHref: string }) {
 
           <Chapter i={4} main active={active === 4} title="Then I checked it on real data"
             text={<>
-              <p>The first version of the app ran on made-up numbers. After the fair I rebuilt it on {DATASETS.gse62452.name}, a public dataset of real tumours, to see if APOC1 is even linked to survival.</p>
-              <p className="text-foreground">In this group of patients, splitting them by APOC1 did not show a clear difference in survival.</p>
+              <p>The first version of the app ran on made-up numbers. After the fair I rebuilt it on real patients from a public dataset, to see if APOC1 is even linked to survival. Then I ran the same test on a second group from a different study.</p>
+              <p className="text-foreground">That's {PATIENTS_CHECKED} patients in two groups. Neither one shows a clear link.</p>
             </>}>
+            <Rise><TwoGroups /></Rise>
+            <div className="mb-4 mt-8"><GroupSwitch value={group} onChange={setGroup} /></div>
             <Rise><div className="rd-solid min-w-0 p-3 sm:p-5">
               <Suspense fallback={<div className="h-[520px] animate-pulse rounded-2xl bg-muted" aria-label="Loading figure" role="status" />}>
-                <LandingKMFigure />
+                <LandingKMFigure group={group} />
               </Suspense>
             </div></Rise>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">

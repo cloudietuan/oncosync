@@ -5,18 +5,21 @@ import {
   ArrowDown, ArrowRight, ArrowUpRight, BarChart3, BookOpenText, ClipboardList, Lock, TriangleAlert,
   type LucideIcon,
 } from 'lucide-react';
-import { LandingKMResult, LandingDownloads } from '@/components/landing/LandingKMText';
+import { LandingKMResult, LandingDownloads, SecondGroupResult } from '@/components/landing/LandingKMText';
 import { DEFAULT_KM_CONFIG, kmToParams } from '@/lib/figureConfig';
 import { DATASETS } from '@/data/provenance';
 import { LogoMark, Wordmark, HelixOrb } from '@/components/rd/Logo';
 import { usePointerFX, ScrollProgress } from '@/components/rd/Interact';
 import { Storyline } from '@/components/landing/Storyline';
+import { PATIENTS_CHECKED } from '@/components/landing/groups';
+import { tcgaSummary as tcga } from '@/data/tcga';
 
 const exampleHref = `/app?${new URLSearchParams({ tab: '3', ...kmToParams(DEFAULT_KM_CONFIG) }).toString()}`;
 
 const limitations = [
   `Source: ${DATASETS.gse62452.name}. Of ${geo.tumors} tumours, ${geo.eligible} have complete follow-up (${geo.events} events and ${geo.censored} censored).`,
-  'Adjacent tissue does not contribute to survival estimates. This observational cohort cannot measure vaccine efficacy.',
+  `Second source: ${DATASETS.tcga.name}, ${tcga.eligible} confirmed ductal tumours (${tcga.events} events and ${tcga.censored} censored). The two groups are never pooled because APOC1 was measured on different scales.`,
+  'Adjacent tissue does not contribute to survival estimates. These observational cohorts cannot measure vaccine efficacy.',
   'The median split is one exploratory cutpoint. Other cutpoints change the result and p-values are not adjusted for cutpoint selection.',
   'The Qβ VLP vaccine is a concept that has never been built or tested. Nothing here measures a vaccine effect.',
 ];
@@ -63,7 +66,7 @@ const Landing = () => {
     </a>
 
     <header className="sticky top-3 z-50 px-3 sm:px-5">
-      <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 h-16 pl-3 pr-2 rounded-full bg-white/55 backdrop-blur-xl border border-white/70 shadow-[var(--rd-shadow-md)]">
+      <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 h-16 pl-3 pr-2 rounded-full bg-white/90 backdrop-blur-xl border border-white/70 shadow-[var(--rd-shadow-md)]">
         <Link to="/" className="rd-brand flex items-center gap-2.5 min-h-[44px]" aria-label="OncoSync home">
           <LogoMark size={36} />
           <Wordmark />
@@ -91,10 +94,16 @@ const Landing = () => {
           <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <p className="max-w-[46ch] text-[16px] leading-relaxed text-white/90">
               I'm John. OncoSync started as my senior science fair project, but it took three other projects to get there.
+              <span className="mt-3 block font-medium text-white">The short answer: I checked {PATIENTS_CHECKED} patients in two groups and didn't find a clear link between APOC1 and survival.</span>
             </p>
-            <a href="#grade-9" className="rd-pill-dark !bg-white !text-[var(--rd-ink)] min-h-[48px] shrink-0 justify-center px-6 text-[15px]">
-              Start in 9th grade <ArrowDown size={16} aria-hidden="true" />
-            </a>
+            <div className="flex shrink-0 flex-col gap-3">
+              <a href="#grade-9" className="rd-pill-dark !bg-white !text-[var(--rd-ink)] min-h-[48px] justify-center px-6 text-[15px]">
+                Start in 9th grade <ArrowDown size={16} aria-hidden="true" />
+              </a>
+              <a href="#now" className="rd-pill-light !border-white/40 !bg-white/15 !text-white min-h-[48px] justify-center px-6 text-[15px]">
+                Skip to the result
+              </a>
+            </div>
           </div>
         </motion.div>
       </section>
@@ -107,18 +116,19 @@ const Landing = () => {
         <div className="grid md:grid-cols-2 gap-4 sm:gap-5">
           <Step n={1} id="brief-question" title="Question" icon={ClipboardList}>
             <p>
-              In a public pancreatic ductal adenocarcinoma cohort (NCBI GEO GSE62452), does higher APOC1 go with shorter overall survival? This is a
+              In two public pancreatic ductal adenocarcinoma cohorts (NCBI GEO GSE62452 and TCGA-PAAD), does higher APOC1 go with shorter overall survival? This is a
               first screen before considering APOC1 as a vaccine target. The vaccine itself (APOC1 epitopes on Qβ virus-like particles) has not been
               made or tested.
             </p>
           </Step>
 
-          <Step n={2} id="brief-result" title="One result" icon={BarChart3}>
+          <Step n={2} id="brief-result" title="The result" icon={BarChart3}>
             <LandingKMResult />
+            <SecondGroupResult />
             <p className="text-[14px]">
-              This is the figure above, made with the documented default settings. It is one exploratory analysis, not evidence for or against
+              Both use the same documented default settings. This is exploratory, not evidence for or against
               APOC1 as a vaccine target.{' '}
-              <Link to={exampleHref} className="font-medium text-foreground underline underline-offset-2">Open it in the workspace</Link> to change the cutoff and see the Cox model.
+              <Link to={exampleHref} className="font-medium text-foreground underline underline-offset-2">Open the first group in the workspace</Link> to change the cutoff and see the Cox model.
             </p>
           </Step>
 
@@ -159,7 +169,8 @@ const Landing = () => {
           <Lock size={13} aria-hidden="true" className="shrink-0" />
           <span>Data:{' '}
             <a className="underline underline-offset-2" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE62452" target="_blank" rel="noreferrer">NCBI GEO GSE62452</a>;
-            Yang S, et al. Cancer Res. 2016;76(13):3838–50.</span>
+            Yang S, et al. Cancer Res. 2016;76(13):3838–50. And{' '}
+            <a className="underline underline-offset-2" href={DATASETS.tcga.source} target="_blank" rel="noreferrer">TCGA-PAAD via cBioPortal</a>.</span>
         </p>
       </div>
     </footer>

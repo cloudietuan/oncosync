@@ -59,7 +59,7 @@ describe('Landing', () => {
     const explore = screen.getByRole('link', { name: /Explore example/ });
     expect(explore.getAttribute('href')).toMatch(/tab=3/);
     expect(explore.getAttribute('href')).toMatch(/gene=APOC1/);
-    for (const name of ['Question', 'One result', 'Limitations', 'Methods and downloads']) {
+    for (const name of ['Question', 'The result', 'Limitations', 'Methods and downloads']) {
       expect(screen.getByRole('heading', { level: 3, name })).toBeInTheDocument();
     }
     expect(screen.getByRole('list', { name: /Science fair projects/ }).children).toHaveLength(5);
@@ -68,6 +68,12 @@ describe('Landing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Press key A' }));
     expect(screen.getByText('1.00')).toBeInTheDocument();
     expect(screen.getByText(/advanced to ISEF/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Skip to the result' }).getAttribute('href')).toBe('#now');
+    expect(screen.getByText(/didn't find a clear link/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Eco-Drive poster/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Take the car apart/ }));
+    expect(screen.getByRole('button', { name: /Eco-Drive poster/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Group 2: hazard ratio 0.79/ })).toBeInTheDocument();
     expect(screen.queryByText(/Science Fair Club/)).toBeNull();
     expect(screen.getByRole('link', { name: /Read the data book/ }).getAttribute('href')).toMatch(/science-fair\/oncosync-data-book\.pdf$/);
     expect(screen.getByRole('button', { name: /poster full size/ })).toBeInTheDocument();
@@ -76,6 +82,8 @@ describe('Landing', () => {
     // Hero KM figure (lazy) renders its legend and risk table
     expect(await screen.findByTestId('km-legend')).toBeInTheDocument();
     expect(screen.getByText(/Number at risk/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Group 2/ }));
+    expect(await screen.findByText(/High APOC1 \(n=76\)/)).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /methods/i }).length).toBeGreaterThan(0);
   });
 });

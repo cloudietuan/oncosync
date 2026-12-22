@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 const DIR = `${import.meta.env.BASE_URL}science-fair/`;
 
 /** Silent clip of the real build. It plays only while on screen, and waits for a tap if motion is turned down. */
-export function Clip({ file, width, height, label, caption }: { file: string; width: number; height: number; label: string; caption: string }) {
+export function Clip({ file, width, height, label, caption, beside }: { file: string; width: number; height: number; label: string; caption: string; /** Put the caption beside a tall clip on phones. */ beside?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const stopped = useRef(false);
   const [playing, setPlaying] = useState(false);
@@ -32,8 +32,8 @@ export function Clip({ file, width, height, label, caption }: { file: string; wi
   };
 
   return (
-    <figure className="rd-solid min-w-0 overflow-hidden p-3">
-      <div className="relative overflow-hidden rounded-[20px] bg-[#1E1C1B]">
+    <figure className={`rd-solid min-w-0 overflow-hidden p-3 ${beside ? 'flex items-center gap-4 md:block' : ''}`}>
+      <div className={`relative overflow-hidden rounded-[20px] bg-[#1E1C1B] ${beside ? 'w-[56%] shrink-0 md:w-auto' : ''}`}>
         <video ref={video} src={`${DIR}${file}.mp4`} poster={`${DIR}${file}.webp`} width={width} height={height} aria-label={label}
           muted loop playsInline preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} className="block h-auto w-full" />
         <button type="button" onClick={toggle} aria-label={`${playing ? 'Pause' : 'Play'} video: ${label}`}

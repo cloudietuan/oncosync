@@ -32,11 +32,11 @@ const Marks = memo(function Marks({ rows, k, g, km }: { rows: KMCohortRow[]; k: 
   return (
     <>
       {rows.map((r, i) => {
-        const y = g.top + i * g.rowH + g.rowH / 2 + (i >= k ? 14 : 0), c = i < k ? HIGH : LOW, x = xOf(g, days(r));
+        const m = Math.min(3, g.rowH * 0.6), y = g.top + i * g.rowH + g.rowH / 2 + (i >= k ? 14 : 0), c = i < k ? HIGH : LOW, x = xOf(g, days(r));
         return (
           <g key={r.i}>
-            <line x1={g.padL} x2={x} y1={y} y2={y} stroke={c} strokeWidth="2" opacity=".55" />
-            {r.c.event === 1 ? <circle cx={x} cy={y} r="3" fill={c} /> : <path d={`M${x - 3} ${y - 3}l5 3l-5 3`} fill="none" stroke={c} strokeWidth="1.5" />}
+            <line x1={g.padL} x2={x} y1={y} y2={y} stroke={c} strokeWidth={Math.min(2, g.rowH * 0.45)} opacity=".55" />
+            {r.c.event === 1 ? <circle cx={x} cy={y} r={m} fill={c} /> : <path d={`M${x - m} ${y - m}l${m * 1.7} ${m}l${-m * 1.7} ${m}`} fill="none" stroke={c} strokeWidth="1.5" />}
           </g>
         );
       })}
@@ -46,7 +46,7 @@ const Marks = memo(function Marks({ rows, k, g, km }: { rows: KMCohortRow[]; k: 
   );
 });
 
-/** Play 65 real follow-ups through time and move the cutoff. Lifelines and curves share one time axis. */
+/** Play real follow-ups through time and move the cutoff. Lifelines and curves share one time axis. */
 export function CohortPlayer({ r }: { r: KMFigureData }) {
   const clip = useId();
   const calm = useReducedMotion();
@@ -85,7 +85,7 @@ export function CohortPlayer({ r }: { r: KMFigureData }) {
   }, [playing, maxT]);
   useEffect(() => { if (playing && t >= maxT) setPlaying(false); }, [playing, t, maxT]);
 
-  const g = useMemo<Geo>(() => { const rowH = w < 560 ? 5 : 6; const top = 8; return { w, padL: w < 560 ? 34 : 46, maxT, rowH, top, kmTop: top + rows.length * rowH + 44, kmH: w < 560 ? 150 : 210 }; }, [w, maxT, rows.length]);
+  const g = useMemo<Geo>(() => { const rowH = Math.min(w < 560 ? 5 : 6, 440 / rows.length); const top = 8; return { w, padL: w < 560 ? 34 : 46, maxT, rowH, top, kmTop: top + rows.length * rowH + 44, kmH: w < 560 ? 150 : 210 }; }, [w, maxT, rows.length]);
   const H = g.kmTop + g.kmH + 26, cutY = g.top + k * g.rowH + 7, headX = xOf(g, t);
   const nearest = useCallback((want: number) => splits.reduce((b, s, i) => (Math.abs(s.k - want) < Math.abs(splits[b].k - want) ? i : b), 0), [splits]);
   const dragCut = (e: PointerEvent) => { if (!dragging.current) return; const b = svg.current!.getBoundingClientRect(); setSi(nearest(Math.round((e.clientY - b.top - g.top - 7) / g.rowH))); };

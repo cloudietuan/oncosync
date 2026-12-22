@@ -1,10 +1,9 @@
-import { useMemo } from 'react';
 import { Download, FileJson } from 'lucide-react';
-import { computeKMFigure, kmFigureCsv, type KMFigureData } from '@/lib/kmAnalysis';
+import { kmFigureCsv, type KMFigureData } from '@/lib/kmAnalysis';
 import { DEFAULT_KM_CONFIG } from '@/lib/figureConfig';
 import { DATASETS, provenanceLine } from '@/data/provenance';
 import { formatPInline } from '@/lib/format';
-import { GSE62452_GENES, GSE62452_SAMPLES, GSE62452_EXPR, GSE62452_CLIN } from '@/data/gse62452';
+import { useGroup } from './groups';
 
 const download = (content: string, type: string, name: string) => {
   const a = document.createElement('a');
@@ -14,11 +13,7 @@ const download = (content: string, type: string, name: string) => {
   URL.revokeObjectURL(a.href);
 };
 
-export const useDefaultKM = (): KMFigureData | null =>
-  useMemo(
-    () => computeKMFigure({ genes: GSE62452_GENES, samples: GSE62452_SAMPLES, values: GSE62452_EXPR }, GSE62452_CLIN, DEFAULT_KM_CONFIG),
-    [],
-  );
+export const useDefaultKM = (): KMFigureData | null => useGroup('gse62452');
 
 const fmtDays = (d: number | null) => (d == null ? 'not reached' : `${Math.round(d)} days`);
 
@@ -36,6 +31,19 @@ export const LandingKMResult = () => {
         : 'The difference is nominally significant at this one exploratory cutpoint.'}
       {(r.hrGroup > 1) !== ((r.medianHigh ?? Infinity) < (r.medianLow ?? Infinity)) &&
         ' The hazard ratio and the medians point in opposite directions because the curves cross.'}
+    </p>
+  );
+};
+
+/** The same sentence for the second group. */
+export const SecondGroupResult = () => {
+  const r = useGroup('tcga');
+  if (!r) return null;
+  return (
+    <p className="text-[15px] leading-relaxed">
+      In a second, separate group of {r.n} TCGA patients ({r.events} deaths), the same test gave {fmtDays(r.medianHigh)} for high {r.gene} versus {fmtDays(r.medianLow)} for low
+      ({formatPInline(r.logRank.p)}; hazard ratio {r.hrGroup.toFixed(2)}, 95% CI {r.hrGroupCI[0].toFixed(2)} to {r.hrGroupCI[1].toFixed(2)}).{' '}
+      {r.logRank.p >= 0.05 ? 'Not statistically significant here either.' : 'This one is nominally significant.'}
     </p>
   );
 };
