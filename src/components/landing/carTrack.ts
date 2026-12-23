@@ -1,11 +1,16 @@
-/** Maths for the self-driving car drawing. Screen coordinates, so y points down and a growing angle turns right. */
+/** Maths for the self-driving car drawing. The track, car size, speed and stopping gap are measured off our lap and cup videos.
+ * Screen coordinates, so y points down and a growing angle turns right. */
 export type Pt = { x: number; y: number };
-export type Car = Pt & { a: number };
+/** v is how fast it's rolling and w how fast it's turning. */
+export type Car = Pt & { a: number; v: number; w: number };
 
-export const OUTER: [number, number][] = [[70, 22], [330, 22], [374, 62], [374, 238], [330, 278], [70, 278], [26, 238], [26, 62]];
+/** The same shape as one frame of the lap video. */
+export const VIEW = { w: 300, h: 416 };
+export const OUTER: [number, number][] = [[68, 44], [242, 44], [276, 82], [276, 344], [242, 388], [72, 388], [37, 344], [37, 82]];
 /** White border around the yellow middle. */
-export const INNER = { x: 116, y: 106, w: 168, h: 88 };
-export const START_CAR: Car = { x: 150, y: 64, a: 0 };
+export const INNER = { x: 92, y: 100, w: 129, h: 232 };
+/** Where the video starts too, at the top right and heading down. */
+export const START_CAR: Car = { x: 248, y: 150, a: Math.PI / 2, v: 0, w: 0 };
 
 /** True on the black lane, false on the white. */
 export function onLane({ x, y }: Pt) {
@@ -17,18 +22,19 @@ export function onLane({ x, y }: Pt) {
 }
 
 /** A point given in the car's own frame: forward, then to its right. */
-export const fromCar = (c: Car, fwd: number, right: number): Pt => ({
+export const fromCar = (c: Pt & { a: number }, fwd: number, right: number): Pt => ({
   x: c.x + Math.cos(c.a) * fwd - Math.sin(c.a) * right,
   y: c.y + Math.sin(c.a) * fwd + Math.cos(c.a) * right,
 });
-export const SENSOR = { fwd: 23, side: 14 };
-const SEES = 74;
+export const SENSOR = { fwd: 22, side: 22 };
+export const CUP = 19;
+const SEES = 134, SPEED = 100, TURNING = 50, SPIN = 3.2;
 
 export function cupAhead(c: Car, cup: Pt | null) {
   if (!cup) return false;
   const dx = cup.x - c.x, dy = cup.y - c.y;
   const fwd = dx * Math.cos(c.a) + dy * Math.sin(c.a), side = dy * Math.cos(c.a) - dx * Math.sin(c.a);
-  return fwd > 0 && Math.hypot(fwd, side) < SEES && Math.abs(side) < 34;
+  return fwd > 0 && Math.hypot(fwd, side) < SEES && Math.abs(side) < 68;
 }
 
 export type Reading = { left: boolean; right: boolean; cup: boolean };
@@ -39,18 +45,21 @@ export const read = (c: Car, cup: Pt | null): Reading => ({
   cup: cupAhead(c, cup),
 });
 
-/** One time step. White under a sensor turns the car the other way, and a cup ahead stops it. */
+const toward = (from: number, to: number, step: number) => (from < to ? Math.min(to, from + step) : Math.max(to, from - step));
+
+/** One time step. White under a sensor turns the car the other way, and a cup ahead brakes it to a stop. */
 export function drive(c: Car, cup: Pt | null, dt: number): Car {
   const r = read(c, cup);
-  if (r.cup) return c;
-  const turn = r.left ? 1 : r.right ? -1 : 0;
-  const a = c.a + turn * 2.3 * dt, v = (turn ? 30 : 58) * dt;
-  return { x: c.x + Math.cos(a) * v, y: c.y + Math.sin(a) * v, a };
+  if (r.cup && !c.v && !c.w) return c;
+  const turn = r.cup ? 0 : r.left ? 1 : r.right ? -1 : 0;
+  const v = toward(c.v, r.cup ? 0 : turn ? TURNING : SPEED, 330 * dt), w = toward(c.w, turn * SPIN, 16 * dt);
+  const a = c.a + w * dt;
+  return { x: c.x + Math.cos(a) * v * dt, y: c.y + Math.sin(a) * v * dt, a, v, w };
 }
 
 /** Middle of the lane as a loop, clockwise. */
 const LOOP: Pt[] = (() => {
-  const x0 = 71, x1 = 329, y0 = 64, y1 = 236, out: Pt[] = [];
+  const x0 = 65, x1 = 248, y0 = 72, y1 = 360, out: Pt[] = [];
   for (let x = x0; x < x1; x += 6) out.push({ x, y: y0 });
   for (let y = y0; y < y1; y += 6) out.push({ x: x1, y });
   for (let x = x1; x > x0; x -= 6) out.push({ x, y: y1 });
@@ -63,7 +72,7 @@ const nearest = (p: Pt) => LOOP.reduce((best, q, i) => (Math.hypot(q.x - p.x, q.
 export function placeCup(c: Car, p?: Pt): Pt {
   if (p) {
     const spot = LOOP[nearest(p)];
-    if (Math.hypot(spot.x - c.x, spot.y - c.y) > 60) return spot;
+    if (Math.hypot(spot.x - c.x, spot.y - c.y) > 126) return spot;
   }
-  return LOOP[(nearest(c) + 22) % LOOP.length];
+  return LOOP[(nearest(c) + 30) % LOOP.length];
 }

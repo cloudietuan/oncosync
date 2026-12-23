@@ -77,7 +77,7 @@ const datasets: { name: string; kind: DataKind; what: string; n: string; where: 
   {
     name: 'Qβ–APOC1 vaccine',
     kind: 'hypothetical',
-    what: 'A research concept only. It has never been built or tested, and nothing in OncoSync measures a vaccine effect.',
+    what: 'Early lab work. The Qβ particles and the APOC1 peptide were made and checked separately. They had not been joined, and the vaccine has not been tested. Nothing in OncoSync measures a vaccine effect.',
     n: '—',
     where: 'Dashboard (concept card)',
   },
@@ -196,7 +196,7 @@ const MethodsSources = () => {
             <p className="rd-display text-[28px] md:text-[34px] leading-[1.1] text-white">Educational project. Not for clinical use.</p>
             <p className="text-[13.5px] text-white/70 mt-3 max-w-[60ch] leading-relaxed">
               OncoSync is an educational, hypothesis-generating tool. It is not a medical device, has not been validated, and must not be used to diagnose, treat or make decisions about any patient.
-              The Qβ–APOC1 vaccine is a research concept; no efficacy or safety data for it exist in this app.
+              The Qβ–APOC1 vaccine is at an early lab stage, with its two parts made but not joined. This app has no efficacy or safety data for it.
             </p>
           </div>
         </div>

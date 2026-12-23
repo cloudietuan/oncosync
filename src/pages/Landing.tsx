@@ -25,7 +25,7 @@ const limitations = [
   `Five more sources with ${PATIENTS_CHECKED - geo.eligible} patients: ${GROUPS.slice(1).map(g => g.source).join(', ')}. Patients are never pooled because APOC1 was measured on a different scale in each study.`,
   'Adjacent tissue does not contribute to survival estimates. These observational cohorts cannot measure vaccine efficacy.',
   'The median split is one exploratory cutpoint. Other cutpoints change the result and p-values are not adjusted for cutpoint selection.',
-  'The Qβ VLP vaccine is a concept that has never been built or tested. Nothing here measures a vaccine effect.',
+  'We made the Qβ particles and the APOC1 peptide in the lab, but had not joined them or tested the vaccine. Nothing here measures a vaccine effect.',
 ];
 
 const methods = [
@@ -120,8 +120,8 @@ const Landing = () => {
           <Step n={1} id="brief-question" title="Question" icon={ClipboardList}>
             <p>
               In six public pancreatic ductal adenocarcinoma cohorts, does higher APOC1 go with shorter overall survival? This is a
-              first screen before considering APOC1 as a vaccine target. The vaccine itself (APOC1 epitopes on Qβ virus-like particles) has not been
-              made or tested.
+              first screen before considering APOC1 as a vaccine target. We made the two parts of the vaccine in the lab (Qβ virus-like particles and an APOC1 peptide), but
+              had not joined or tested them.
             </p>
           </Step>
 
@@ -179,7 +179,7 @@ const Landing = () => {
       <div className="max-w-6xl mx-auto rd-glass !rounded-[28px] px-5 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-[13px] text-muted-foreground">
         <div className="flex items-center gap-2.5">
           <LogoMark size={28} />
-          <span>© 2026 OncoSync · Built by John Vu · Not for clinical use</span>
+          <span>© 2026 OncoSync · Built by John Vu, Joshua John and Anthony Zhu · Not for clinical use</span>
         </div>
         <p className="max-w-xl md:text-right leading-relaxed flex items-center gap-1.5 md:justify-end">
           <Lock size={13} aria-hidden="true" className="shrink-0" />

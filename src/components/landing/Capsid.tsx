@@ -133,7 +133,7 @@ export function Capsid() {
           <input id="capsid-pieces" type="range" min={0} max={COATS} value={pieces} disabled={failed} onChange={e => setPieces(+e.target.value)} className="h-11 w-full cursor-pointer accent-[#DDF247]" />
         </div>
         <figcaption className="text-[13.5px] leading-relaxed text-white/75">
-          The shell is the real Qβ structure, one bead per amino acid, {COATS} copies of one protein. The green pieces show our idea. We never built it.{' '}
+          The shell is the real Qβ structure, one bead per amino acid, {COATS} copies of one protein. The green pieces show the plan. We made the particles and the APOC1 piece in the lab, and joining them was the next step.{' '}
           <a href="https://www.rcsb.org/structure/1QBE" target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center text-white underline underline-offset-2">PDB 1QBE, Golmohammadi 1996</a>
         </figcaption>
       </div>

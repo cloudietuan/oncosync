@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { CupSoda, Pause, Play } from 'lucide-react';
-import { drive, fromCar, INNER, OUTER, placeCup, read, SENSOR, START_CAR, type Car, type Pt } from './carTrack';
+import { CUP, drive, fromCar, INNER, OUTER, placeCup, read, SENSOR, START_CAR, VIEW, type Car, type Pt } from './carTrack';
 
 const INK = '#1E1C1B';
 
-/** The car on our real track, seen from above. Two floor sensors steer it and a front sensor stops it. */
+/** The car on our real track, seen from above like the lap video next to it. Two floor sensors steer it and a front sensor stops it. */
 export function CarScene() {
   const box = useRef<HTMLDivElement>(null);
   const car = useRef<Car>(START_CAR);
   const cup = useRef<Pt | null>(null);
-  const trail = useRef<Pt[]>([]);
   const [, draw] = useState(0);
   const [seen, setSeen] = useState(false);
   const reduce = useReducedMotion();
@@ -33,8 +32,6 @@ export function CarScene() {
       const next = drive(car.current, cup.current, dt);
       if (next !== car.current) {
         car.current = next;
-        const t = trail.current, end = t[t.length - 1];
-        if (!end || Math.hypot(end.x - next.x, end.y - next.y) > 4) trail.current = [...t.slice(-44), { x: next.x, y: next.y }];
         draw(n => n + 1);
       }
       id = requestAnimationFrame(tick);
@@ -46,7 +43,7 @@ export function CarScene() {
   const setCup = (p: Pt | null) => { cup.current = p; draw(n => n + 1); };
   const tap = (e: MouseEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    setCup(placeCup(car.current, { x: ((e.clientX - r.left) / r.width) * 400, y: ((e.clientY - r.top) / r.height) * 300 }));
+    setCup(placeCup(car.current, { x: ((e.clientX - r.left) / r.width) * VIEW.w, y: ((e.clientY - r.top) / r.height) * VIEW.h }));
   };
 
   const c = car.current, s = read(c, cup.current);
@@ -57,31 +54,34 @@ export function CarScene() {
   return (
     <figure className="rd-solid min-w-0 overflow-hidden p-3">
       <div ref={box} className="overflow-hidden rounded-[20px] bg-[#2F5FC4]">
-        <svg viewBox="0 0 400 300" onClick={tap} className="block w-full cursor-pointer" role="img"
+        <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} onClick={tap} className="block w-full cursor-pointer" role="img"
           aria-label="Our track from above, a black lane with white edges and a yellow middle. A small car follows the lane by itself.">
-          <rect x="6" y="6" width="388" height="288" fill="#F2CE2E" />
-          <rect x="13" y="13" width="374" height="274" fill="#F7F5F2" />
+          <rect x="9" y="17" width="282" height="388" fill="#F2CE2E" />
+          <rect x="20" y="27" width="264" height="368" fill="#F7F5F2" />
           <polygon points={OUTER.map(p => p.join(',')).join(' ')} fill="#292B2E" />
           <rect x={INNER.x} y={INNER.y} width={INNER.w} height={INNER.h} fill="#F7F5F2" />
-          <rect x={INNER.x + 9} y={INNER.y + 9} width={INNER.w - 18} height={INNER.h - 18} fill="#F2CE2E" />
-          {trail.current.map((p, i, all) => <circle key={i} cx={p.x} cy={p.y} r="1.8" fill="#DDF247" opacity={(i / all.length) * 0.8} />)}
+          <rect x={INNER.x + 11} y={INNER.y + 11} width={INNER.w - 22} height={INNER.h - 22} fill="#F2CE2E" />
+          <path d="M37 213H92M221 213H276" stroke="#000" strokeOpacity=".35" />
 
           {cup.current && (
             <g transform={`translate(${cup.current.x} ${cup.current.y})`} data-cup>
-              <circle r="13" cx="2" cy="3" fill="#000" opacity=".35" />
-              <circle r="13" fill="#fff" stroke={INK} strokeWidth="1.5" /><circle r="9" fill="#E9E4DF" stroke="#BDB5AE" />
+              <circle r={CUP} cx="-5" cy="-5" fill="#000" opacity=".4" />
+              <circle r={CUP} fill="#fff" stroke={INK} strokeWidth="1.5" /><circle r={CUP - 4} fill="#E3E4E4" stroke="#BDB5AE" /><circle r="9" cx="1" cy="1" fill="#F3F3F2" />
             </g>
           )}
 
           <g transform={`translate(${c.x.toFixed(2)} ${c.y.toFixed(2)}) rotate(${((c.a * 180) / Math.PI).toFixed(2)})`} stroke={INK} strokeWidth="1.2">
-            <path d="M24 0L74 -30A80 80 0 0 1 74 30Z" fill={s.cup ? '#FF6B4A' : '#9CC2FF'} opacity={s.cup ? 0.55 : 0.22} stroke="none" />
-            <rect x="-9" y="-24" width="21" height="7" rx="2.5" fill="#D9322B" /><rect x="-9" y="17" width="21" height="7" rx="2.5" fill="#D9322B" />
-            <path d="M-25 -11Q-25 -17 -19 -17H14Q23 -15 24 -7V7Q23 15 14 17H-19Q-25 17 -25 11Z" fill="#F7F5F2" />
-            <rect x="-21" y="-8" width="11" height="16" rx="1.5" fill="#55504C" />
-            <rect x="-6" y="-9" width="17" height="18" rx="2" fill="#2467C9" />
-            <path d="M-10 -5C-4 -15 6 -14 9 -7M-10 4C-6 14 8 14 9 6" stroke="#D9322B" fill="none" />
-            <rect x="19" y="-8" width="6" height="16" rx="1.5" fill="#3C7BD9" />
-            <circle cx="24" cy="-4" r="2.6" fill="#D5DAE0" /><circle cx="24" cy="4" r="2.6" fill="#D5DAE0" />
+            <path d="M40 0L114 -40A130 130 0 0 1 114 40Z" fill={s.cup ? '#FF6B4A' : '#9CC2FF'} opacity={s.cup ? 0.5 : 0.16} stroke="none" />
+            <rect x="-15" y="-29" width="31" height="9" rx="3" fill="#D9322B" /><rect x="-15" y="20" width="31" height="9" rx="3" fill="#D9322B" />
+            <path d="M-36 -13L-27 -22H12Q31 -19 34 -7V7Q31 19 12 22H-27L-36 13Z" fill="#F7F5F2" />
+            <g stroke="#B9B2AB" strokeWidth="2" strokeLinecap="round"><path d="M17 -14L23 -10M12 -16L18 -11M17 14L23 10M12 16L18 11" /></g>
+            <rect x="-42" y="-8" width="10" height="16" rx="1.5" fill="#6A6663" />
+            <rect x="-31" y="-12" width="25" height="21" rx="2" fill="#2467C9" /><rect x="-27" y="-8" width="13" height="4" fill="#173F80" stroke="none" />
+            <rect x="-3" y="-14" width="18" height="28" rx="2" fill="#FFF7E3" />
+            <g fill="none" strokeWidth="1.3"><path d="M-12 -10C-4 -21 6 -20 7 -11M-14 2C-6 12 0 -2 6 6S14 14 18 8" stroke="#D9322B" /><path d="M-9 6C-4 20 8 18 12 10M-10 -4C0 -6 2 6 13 3M12 -10C22 -16 24 -14 22 -20M12 11C20 16 24 14 22 20" /></g>
+            <circle cx="1" cy="-8" r="2.4" fill="#FF3B30" stroke="none" /><circle cx="10" cy="-1" r="2.4" fill="#FF3B30" stroke="none" />
+            <rect x="28" y="-11" width="5" height="22" rx="1.5" fill="#3C7BD9" />
+            <rect x="33" y="-9" width="8" height="7.5" rx="2" fill="#D5DAE0" /><rect x="33" y="1.5" width="8" height="7.5" rx="2" fill="#D5DAE0" />
           </g>
           {eyes.map(([side, white]) => {
             const p = fromCar(c, SENSOR.fwd, side * SENSOR.side);
@@ -99,7 +99,7 @@ export function CarScene() {
       </div>
       <figcaption className="px-1 pt-3 text-[13px] leading-relaxed text-muted-foreground">
         <span className="block font-medium text-foreground">{status}</span>
-        Tap the track to move the cup. In our tests the real car stopped 16 to 19 cm away. Drawing, not to scale.
+        Drawn from the video. A lap takes the real car about 10 seconds, and it stops 16 to 19 cm from the cup. Tap the track to move the cup.
       </figcaption>
     </figure>
   );

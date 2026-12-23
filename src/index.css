@@ -703,7 +703,7 @@ tr:hover td { background: hsl(var(--background)); }
 @media (prefers-reduced-motion: reduce) { .rd-round-btn { transition: none; } .group:hover .rd-round-btn { transform: none; } }
 
 /* ───────────────────────── Round 3: Rondesignlab-style system (Dec 22 2026) ─────────────────────────
-   Warm grey stage with a blurred colour wash and film grain, frosted cards, gradient "blob" cards,
+   Warm grey stage with a blurred colour wash, frosted cards, gradient "blob" cards,
    thin oversized type, Doto dot-matrix numerals, dark pills and a small lime accent.
    Rules kept: dashed borders only for fictional data; p-values sit on neutral chips, never green. */
 :root {
@@ -713,7 +713,6 @@ tr:hover td { background: hsl(var(--background)); }
   --rd-shadow-sm: 0 1px 0 rgba(255,255,255,.9) inset, 0 6px 18px -10px rgba(60,40,30,.18);
   --rd-shadow-md: 0 1px 0 rgba(255,255,255,.9) inset, 0 24px 48px -28px rgba(60,40,30,.28);
   --rd-shadow-lg: 0 30px 60px -30px rgba(40,25,20,.35);
-  --rd-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 html, body { background: var(--rd-stage) !important; }
 body { background-image: none !important; font-feature-settings: 'ss01'; letter-spacing: 0; }
@@ -726,7 +725,6 @@ body { background-image: none !important; font-feature-settings: 'ss01'; letter-
     radial-gradient(34vmax 30vmax at 6% 34%, rgba(190,226,222,.55), transparent 70%),
     var(--rd-stage);
   filter: blur(30px); }
-.rd-stage::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: var(--rd-grain); opacity: .16; mix-blend-mode: multiply; }
 
 /* Type */
 .rd-display { font-weight: 300; letter-spacing: -0.035em; line-height: 1.02; }
@@ -745,10 +743,9 @@ body { background-image: none !important; font-feature-settings: 'ss01'; letter-
 .rd-ink { background: radial-gradient(120% 90% at 100% 100%, rgba(232,128,72,.55), transparent 55%), #1F1C1B; color: #F6F2EE; border-radius: 28px; box-shadow: var(--rd-shadow-lg); }
 .rd-ink .rd-eyebrow { color: rgba(246,242,238,.7); }
 
-/* Blob cards: heavy blurred mesh gradients + grain, white text */
+/* Blob cards: heavy blurred mesh gradients, white text */
 .rd-blob { position: relative; overflow: hidden; isolation: isolate; border-radius: 32px; color: #fff; box-shadow: var(--rd-shadow-lg); }
 .rd-blob::before { content: ''; position: absolute; inset: -30%; z-index: -2; filter: blur(36px); background: var(--blob); }
-.rd-blob::after { content: ''; position: absolute; inset: 0; z-index: -1; background-image: var(--rd-grain); opacity: .28; mix-blend-mode: overlay; pointer-events: none; }
 .rd-blob .rd-eyebrow { color: rgba(255,255,255,.82); }
 .rd-blob-aurora { --blob: radial-gradient(40% 50% at 10% 25%, #2E9FB0, transparent 70%), radial-gradient(45% 55% at 55% 70%, #E2734A, transparent 70%), radial-gradient(45% 55% at 95% 25%, #7457D2, transparent 70%), linear-gradient(120deg, #3AA2B4, #DE7A52 55%, #7A5FD4); }
 .rd-blob-dusk { --blob: radial-gradient(50% 60% at 15% 15%, #3B2B3A, transparent 70%), radial-gradient(55% 60% at 85% 85%, #E27BB8, transparent 70%), radial-gradient(45% 45% at 70% 25%, #8C6CE0, transparent 70%), linear-gradient(160deg, #2A2230, #B567B0); }
@@ -921,7 +918,7 @@ body { font-weight: 400; }
 @keyframes rdMarquee { to { transform: translateX(-50%); } }
 
 /* ---- Round 11: moving light, tissue lens, story opening ---- */
-.rd-weave { background: repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 1px, transparent 1px 22px, rgba(30,28,27,.022) 22px 44px); -webkit-mask-image: linear-gradient(#000, transparent 70%); mask-image: linear-gradient(#000, transparent 70%); }
+.rd-weave { background: repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, transparent 1px 22px, rgba(30,28,27,.012) 22px 44px); -webkit-mask-image: linear-gradient(#000, transparent 70%); mask-image: linear-gradient(#000, transparent 70%); }
 .tl-lens { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 999px; padding: 0; cursor: inherit; touch-action: none; z-index: 2; box-shadow: 0 0 0 3px #F4F1EC, 0 0 0 5px rgba(0,0,0,.45), 0 24px 50px -12px rgba(0,0,0,.8); transition: box-shadow .2s, opacity .4s, transform .2s; }
 .tl-lens::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(145deg, rgba(255,255,255,.2), transparent 26%, transparent 80%, rgba(255,255,255,.1)); pointer-events: none; }
 .tl-lens[data-held] { box-shadow: 0 0 0 3px #DDF247, 0 0 0 5px rgba(0,0,0,.45), 0 24px 50px -12px rgba(0,0,0,.8); }
@@ -936,7 +933,7 @@ body { font-weight: 400; }
 .lux-light { position: fixed; inset: 0; background: radial-gradient(60% 80% at 50% 45%, #fff 30%, #FFE9D6 70%, #F3E4F4); transition: opacity 1s calc(var(--wait) + .35s) ease-in; }
 .lux-door { --turn: calc(var(--pull) * 7deg); position: fixed; top: 0; bottom: 0; width: 50.05%; overflow: hidden; background: #EFECE8; transition: transform .25s ease-out; }
 .lux-door::before { content: ''; position: absolute; inset: -20%; background: var(--glow); filter: blur(40px); }
-.lux-door::after { content: ''; position: absolute; inset: 0; background: var(--rd-grain), repeating-linear-gradient(90deg, rgba(255,255,255,.75) 0, rgba(255,255,255,0) 34px, rgba(80,60,50,.07) 62px, rgba(255,255,255,.75) 64px); background-size: 160px, auto; opacity: .8; }
+.lux-door::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255,255,255,.75) 0, rgba(255,255,255,0) 34px, rgba(80,60,50,.07) 62px, rgba(255,255,255,.75) 64px); opacity: .8; }
 /* The light that follows you across the folds */
 .lux-door > i { position: absolute; z-index: 1; top: -20vh; left: 0; width: 90vw; height: 140vh; margin-left: -45vw; background: radial-gradient(closest-side, rgba(255,255,255,.85), rgba(255,255,255,0)); mix-blend-mode: soft-light; transform: translate(calc(var(--mx) * 100vw - var(--edge)), calc((var(--my) - .5) * 60vh)); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
 .lux-door-l { --edge: 0vw; --glow: radial-gradient(42% 38% at 18% 20%, rgba(226,115,74,.75), transparent), radial-gradient(46% 42% at 40% 88%, rgba(140,108,224,.7), transparent); left: 0; transform-origin: left center; transform: rotateY(calc(var(--turn) * -1)); box-shadow: 0 0 60px rgba(60,35,25,.35); }

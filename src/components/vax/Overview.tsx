@@ -148,9 +148,9 @@ const Overview = ({ setTab }: OverviewProps) => {
         ]} /></RevealItem>
         <RevealItem>
           <section aria-labelledby="ov-concept" className="rd-blob rd-blob-dusk rd-lift h-full p-5 pb-[112px] sm:p-6 sm:pb-[112px] relative min-h-[240px]">
-            <p className="rd-chip !bg-white/15 !border-white/25 !text-white"><span className="rd-chip-dot">!</span>Concept only</p>
+            <p className="rd-chip !bg-white/15 !border-white/25 !text-white"><span className="rd-chip-dot">!</span>Early stage</p>
             <h2 id="ov-concept" className="mt-4 text-[20px] font-medium leading-snug max-w-[16ch]">Why APOC1: a vaccine idea</h2>
-            <p className="mt-2 text-[13px] text-white/80 leading-relaxed max-w-[30ch]">A Qβ virus-like particle that trains the immune system against APOC1. Never built or tested. Nothing here measures a vaccine effect.</p>
+            <p className="mt-2 text-[13px] text-white/80 leading-relaxed max-w-[30ch]">A Qβ virus-like particle that trains the immune system against APOC1. We made both parts in the lab but had not joined or tested them. Nothing here measures a vaccine effect.</p>
             <VlpClay size={110} className="absolute -right-3 -bottom-2 opacity-95 rd-orb-float" />
           </section>
         </RevealItem>

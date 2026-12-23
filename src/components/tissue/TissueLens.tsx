@@ -15,7 +15,9 @@ const REST = 4000;
 /** A finger that stays put this long, in ms, picks the glass up. Quicker than that might be a scroll. */
 const HOLD = 130;
 /** Clear space between a finger and the edge of the glass, in pixels. */
-const ABOVE = 26;
+const ABOVE = 30;
+/** How far the glass may poke out past the photo while a finger holds it, as a share of the width. */
+const SPILL = 0.1;
 
 /** Screen pixels for a box this wide, in steps so a resize doesn't redraw constantly. */
 const pixels = (el: HTMLElement | null) => Math.ceil(((el?.clientWidth ?? 0) * Math.min(window.devicePixelRatio || 1, 2)) / 50) * 50;
@@ -23,6 +25,12 @@ const inside = (x: number, y: number) => {
   const dx = x - 0.5, dy = y - 0.5, d = Math.hypot(dx, dy), k = d > REACH ? REACH / d : 1;
   return { x: 0.5 + dx * k, y: 0.5 + dy * k };
 };
+
+/** Where the glass goes when it's lifted off spot `p`: straight up, or round to the side when there's no room above. */
+export function lifted(p: { x: number; y: number }, lens: number, gap: number, side: number) {
+  const far = lens + gap, dy = Math.max(0, Math.min(far, p.y - lens + SPILL)), dx = Math.sqrt(far * far - dy * dy) * side;
+  return { x: Math.max(lens - SPILL, Math.min(1 + SPILL - lens, p.x + dx)), y: p.y - dy };
+}
 
 /** Draws a slide image into a square canvas at the size it's shown. Letting the browser shrink it turns tissue into grain. */
 export function fit(cv: HTMLCanvasElement, slide: Slide, img: CanvasImageSource, px: number) {
@@ -59,19 +67,18 @@ export interface LensHandle { /** Slides the lens to a spot, 0 to 1 across the v
 /**
  * A real tissue core with a magnifying glass on it.
  * Mouse: it follows the cursor, no pressing. Click to hold it still, click again to let go.
- * Touch: slide sideways, or rest a finger anywhere, and the glass comes to it and floats just above it so nothing is covered. Tap to send it, pinch to zoom. Keyboard: arrows to move, + and - to zoom.
+ * Touch: slide sideways, or rest a finger anywhere. The glass shows the exact spot under the finger, held clear above it, and settles onto that spot when the finger lifts. Tap to send it, pinch to zoom. Keyboard: arrows to move, + and - to zoom.
  * With `drift` it floats around by itself until someone reaches for it, then carries on from wherever they left it.
  */
 export const TissueLens = forwardRef<LensHandle, {
   slide: Slide | null; label: string; cutoff?: number; /** Sharper photo for the lens. */ detail?: Detail;
   /** Show the stain view everywhere, not just under the lens. */ whole?: boolean; /** Show only the brown stain in the lens, or the plain photo. */ stain?: boolean;
   /** Lens radius as a share of the width. */ lens?: number; drift?: boolean; zoom?: number; onZoom?: (z: number) => void; onRead?: (share: number | null) => void; children?: React.ReactNode;
-}>(function TissueLens({ slide, detail, label, cutoff = DEFAULT_CUTOFF, whole = false, stain = true, lens: asked = 0.17, drift = false, zoom = 2, onZoom, onRead, children }, ref) {
+}>(function TissueLens({ slide, detail, label, cutoff = DEFAULT_CUTOFF, whole = false, stain = true, lens = 0.17, drift = false, zoom = 2, onZoom, onRead, children }, ref) {
   const box = useRef<HTMLDivElement>(null), base = useRef<HTMLCanvasElement>(null), glass = useRef<HTMLCanvasElement>(null), knob = useRef<HTMLButtonElement>(null);
-  const [finger] = useState(() => !!window.matchMedia?.('(hover: none) and (pointer: coarse)').matches);
-  const lens = finger ? Math.min(0.28, asked * 1.25) : asked; // small screens need a bigger glass
   const at = useRef({ x: 0.6, y: 0.4 }), held = useRef(false), hold = useRef(0), fingers = useRef(new Map<number, { x: number; y: number }>()), pinch = useRef(0), press = useRef<{ x: number; y: number } | null>(null);
   const over = useRef(false), keyed = useRef(false), restUntil = useRef(0), target = useRef({ x: 0, y: 0 }), followId = useRef(0), dragFrom = useRef<{ x: number; y: number; wasParked: boolean } | null>(null);
+  const lift = useRef(0), side = useRef(1); // how far the glass is raised off its spot, 0 to 1, and which way it leans near the top
   const parked = useRef(false), [isParked, setIsParked] = useState(false);
   const park = (on: boolean) => { parked.current = on; setIsParked(on); };
   const touched = useRef(false), glideId = useRef(0), drawId = useRef(0), lastRead = useRef(0);
@@ -85,7 +92,8 @@ export const TissueLens = forwardRef<LensHandle, {
     const cv = glass.current, k = knob.current;
     if (!cv || !k) return;
     const { x, y } = at.current;
-    k.style.left = `${x * 100}%`; k.style.top = `${y * 100}%`;
+    const up = lift.current ? lifted(at.current, lens, ABOVE / (box.current?.clientWidth || 1), side.current) : at.current;
+    k.style.left = `${(x + (up.x - x) * lift.current) * 100}%`; k.style.top = `${(y + (up.y - y) * lift.current) * 100}%`;
     const g = slide && cv.getContext('2d', { willReadFrequently: true });
     if (!g || !slide) return;
     const c = lensCircle(slide, x, y, lens, zoom);
@@ -99,11 +107,12 @@ export const TissueLens = forwardRef<LensHandle, {
   const glide = useCallback((x: number, y: number, ms = 380) => {
     cancelAnimationFrame(glideId.current);
     const from = at.current, to = inside(x, y);
-    if (reduce) { at.current = to; drawNow.current(); return; }
-    const t0 = performance.now();
+    if (reduce) { at.current = to; lift.current = 0; drawNow.current(); return; }
+    const t0 = performance.now(), raised = lift.current;
     const tick = (t: number) => {
       const p = Math.max(0, Math.min(1, (t - t0) / ms)), e = 1 - (1 - p) ** 3;
       at.current = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e };
+      lift.current = raised * (1 - e);
       drawNow.current(p === 1);
       if (p < 1) glideId.current = requestAnimationFrame(tick);
     };
@@ -116,11 +125,20 @@ export const TissueLens = forwardRef<LensHandle, {
     target.current = inside(x, y);
     if (followId.current) return;
     mine();
-    if (reduce) { at.current = target.current; drawSoon(); return; }
+    if (reduce) { at.current = target.current; lift.current = held.current ? 1 : 0; side.current = at.current.x < 0.5 ? 1 : -1; drawSoon(); return; }
     let last = performance.now();
     const tick = (now: number) => {
-      const k = 1 - Math.exp(-Math.min(50, Math.max(0, now - last)) / 65), dx = target.current.x - at.current.x, dy = target.current.y - at.current.y, there = Math.hypot(dx, dy) < 0.0008;
+      const dt = Math.min(50, Math.max(0, now - last)), ease = (ms: number) => 1 - Math.exp(-dt / ms), k = ease(held.current ? 28 : 65), goal = held.current ? 1 : 0;
+      const dx = target.current.x - at.current.x, dy = target.current.y - at.current.y;
       last = now;
+      lift.current += (goal - lift.current) * ease(80);
+      if (Math.abs(goal - lift.current) < 0.004) lift.current = goal;
+      if (lift.current) { // lean towards the middle, and only change sides once well past it
+        const to = Math.abs(target.current.x - 0.5) > 0.08 ? (target.current.x < 0.5 ? 1 : -1) : Math.sign(side.current) || 1;
+        side.current += (to - side.current) * ease(90);
+        if (Math.abs(to - side.current) < 0.01) side.current = to;
+      }
+      const there = Math.hypot(dx, dy) < 0.0008 && lift.current === goal && (!goal || Math.abs(side.current) === 1);
       at.current = there ? target.current : { x: at.current.x + dx * k, y: at.current.y + dy * k };
       drawNow.current(there);
       followId.current = there ? 0 : requestAnimationFrame(tick);
@@ -193,12 +211,11 @@ export const TissueLens = forwardRef<LensHandle, {
 
   const where = (e: React.PointerEvent) => { const b = box.current!.getBoundingClientRect(); return { x: (e.clientX - b.left) / b.width, y: (e.clientY - b.top) / b.height }; };
   const onSample = (p: { x: number; y: number }) => Math.hypot(p.x - 0.5, p.y - 0.5) <= 0.5;
-  /** The glass sits just above the finger, so you can see what it shows. */
-  const above = (p: { x: number; y: number }) => follow(p.x, p.y - lens - ABOVE / (box.current!.clientWidth || 1));
   const grab = (p: { x: number; y: number }, id: number) => {
     window.clearTimeout(hold.current); press.current = null; held.current = true;
     box.current!.setPointerCapture(id); knob.current!.dataset.lift = ''; navigator.vibrate?.(8);
-    above(p);
+    if (!lift.current) side.current = p.x < 0.5 ? 1 : -1;
+    follow(p.x, p.y);
   };
   const spread = () => { const [a, b] = [...fingers.current.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   const down = (e: React.PointerEvent) => {
@@ -207,14 +224,14 @@ export const TissueLens = forwardRef<LensHandle, {
     if (e.pointerType === 'mouse') { dragFrom.current = { x: e.clientX, y: e.clientY, wasParked: parked.current }; if (onSample(p)) follow(p.x, p.y); return; }
     if (e.isPrimary) fingers.current.clear();
     fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    mine(); window.clearTimeout(hold.current);
+    touched.current = true; cancelAnimationFrame(glideId.current); window.clearTimeout(hold.current);
     if (fingers.current.size === 2 && onZoom) { drop(); pinch.current = spread(); return; }
     if (!e.isPrimary) return;
     if (knob.current!.contains(e.target as Node)) { grab(p, e.pointerId); return; }
     press.current = { x: e.clientX, y: e.clientY }; // might be a scroll, wait and see
     if (onSample(p)) hold.current = window.setTimeout(() => { if (press.current) grab(p, e.pointerId); }, HOLD);
   };
-  const drop = () => { window.clearTimeout(hold.current); press.current = null; if (knob.current) delete knob.current.dataset.lift; if (held.current) { held.current = false; restUntil.current = performance.now() + REST; } };
+  const drop = () => { window.clearTimeout(hold.current); press.current = null; if (knob.current) delete knob.current.dataset.lift; if (held.current) { held.current = false; restUntil.current = performance.now() + REST; follow(target.current.x, target.current.y); /* settle onto the spot it was showing */ } };
   const cancel = (e: React.PointerEvent) => {
     fingers.current.delete(e.pointerId);
     if (pinch.current) { if (fingers.current.size < 2) { pinch.current = 0; restUntil.current = performance.now() + REST; } return; }
@@ -232,8 +249,8 @@ export const TissueLens = forwardRef<LensHandle, {
     fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pinch.current && fingers.current.size === 2) {
       const now = spread(), by = now / pinch.current;
-      if (by > 1.22 || by < 0.82) { zoomTo.current(by > 1 ? 1 : -1); pinch.current = now; }
-    } else if (held.current) above(p);
+      if (by > 1.4 || by < 0.714) { zoomTo.current(by > 1 ? 1 : -1); pinch.current = now; }
+    } else if (held.current) follow(p.x, p.y);
     else if (press.current) {
       const dx = Math.abs(e.clientX - press.current.x), dy = Math.abs(e.clientY - press.current.y);
       if (dx > 6 && dx > dy) grab(p, e.pointerId); else if (dy > TAP) window.clearTimeout(hold.current);
@@ -251,7 +268,7 @@ export const TissueLens = forwardRef<LensHandle, {
       if (from) park(Math.hypot(e.clientX - from.x, e.clientY - from.y) < TAP ? !from.wasParked : true);
       return;
     }
-    if (e.isPrimary && press.current && Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) < TAP) { const p = where(e); restUntil.current = performance.now() + REST; glide(p.x, p.y, 240); }
+    if (e.isPrimary && press.current && Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) < TAP) { const p = where(e); restUntil.current = performance.now() + REST; mine(); glide(p.x, p.y, 240); }
     cancel(e);
   };
   const key = (e: React.KeyboardEvent) => {

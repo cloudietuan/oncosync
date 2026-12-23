@@ -127,7 +127,7 @@ const Home = () => {
             <div>
               <p className="rd-chip !border-white/30 !bg-white/20 !text-white"><Trophy size={13} aria-hidden="true" />Where it started</p>
               <h2 id="story-title" className="rd-display mt-5 max-w-[20ch] text-[34px] sm:text-[52px]">This started at our high school science fair.</h2>
-              <p className="mt-4 max-w-[52ch] text-[15px] text-white/85">Three of us did four science fairs together. The last one was a vaccine idea that was never built or tested, so this site goes back to check if the target even makes sense.</p>
+              <p className="mt-4 max-w-[52ch] text-[15px] text-white/85">Three of us did four science fairs together. For the last one we made the two parts of a pancreatic cancer vaccine in the lab. This site goes back to check if the target even makes sense.</p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
               <Link to="/about" className="rd-pill-light justify-center !bg-white !text-[var(--rd-ink)] min-h-[52px] px-7 text-[15px]">Read the full story <ArrowRight size={16} aria-hidden="true" /></Link>
@@ -139,7 +139,7 @@ const Home = () => {
       </main>
 
       <footer className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-foreground/10 px-4 py-6 text-[12.5px] text-muted-foreground sm:flex-row sm:px-6">
-        <p>© 2026 OncoSync · Built by John Vu · Not for clinical use</p>
+        <p>© 2026 OncoSync · Built by John Vu, Joshua John and Anthony Zhu · Not for clinical use</p>
         <p className="flex gap-3"><Link to="/methods" className="inline-flex min-h-[44px] items-center underline underline-offset-2">Methods</Link><Link to="/access" className="inline-flex min-h-[44px] items-center underline underline-offset-2">Production access</Link></p>
       </footer>
     </div>

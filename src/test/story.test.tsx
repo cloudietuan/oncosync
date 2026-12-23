@@ -88,13 +88,20 @@ describe('self-driving car drawing', () => {
     expect(turned / (Math.PI * 2)).toBeGreaterThan(10);
   });
 
+  it('takes about as long per lap as the real car in the video', () => {
+    let turned = 0, last = START_CAR.a, frames = 0;
+    run(START_CAR, 200, null, c => { turned += c.a - last; last = c.a; if (turned < Math.PI * 20) frames++; });
+    expect(frames / 60 / 10).toBeGreaterThan(9.5);
+    expect(frames / 60 / 10).toBeLessThan(11.5);
+  });
+
   it('stops before the cup wherever it is put, and goes again when it is taken away', () => {
     for (let t = 0; t < 30; t++) {
       const c = run(START_CAR, t, null), cup = placeCup(c);
       let near = Infinity;
       const end = run(c, 40, cup, p => { near = Math.min(near, Math.hypot(p.x - cup.x, p.y - cup.y)); });
       expect(read(end, cup).cup).toBe(true);
-      expect(near).toBeGreaterThan(38);
+      expect(near).toBeGreaterThan(62); // half the car plus the cup, so they never touch
       expect(run(end, 1, null)).not.toEqual(end);
     }
   });

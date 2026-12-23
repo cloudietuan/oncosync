@@ -18,7 +18,7 @@ export function TissueDial({ disc }: { disc: React.RefObject<HTMLDivElement> }) 
   const detail = useDetail(near ? `/tissue/hi/${s.id}.webp` : null); // the big copy only loads once someone reaches for it
   const lit = Math.round((share ?? 0) * TICKS);
   return (
-    <div className="mx-auto w-full max-w-[320px] sm:max-w-[470px]">
+    <div className="mx-auto w-full max-w-[350px] sm:max-w-[470px]">
       <div className="relative grid aspect-square place-items-center">
         <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full" aria-hidden="true">
           {Array.from({ length: TICKS }, (_, i) => (
@@ -26,7 +26,7 @@ export function TissueDial({ disc }: { disc: React.RefObject<HTMLDivElement> }) 
           ))}
         </svg>
         <div ref={disc} className="absolute inset-[10%] rounded-full bg-[#08080B] shadow-[inset_0_0_60px_rgba(80,120,255,.12)]" />
-        <div className="relative w-[80%]" onPointerEnter={() => setNear(true)} onFocus={() => setNear(true)}>
+        <div className="relative w-[80%] [&_canvas]:rounded-full" onPointerEnter={() => setNear(true)} onFocus={() => setNear(true)}>
           <TissueLens slide={slide} detail={detail} zoom={zoom} onZoom={setZoom} lens={0.2} drift onRead={setShare} label={`${s.name} stained for APOC1. Brown means the antibody stuck. ${say}`} />
           {error && <p className="absolute inset-0 grid place-items-center p-10 text-center text-[14px] text-white/80">The tissue photo didn't load. Refresh to try again.</p>}
         </div>
@@ -40,7 +40,7 @@ export function TissueDial({ disc }: { disc: React.RefObject<HTMLDivElement> }) 
         </div>
       </div>
       <div className="mt-3 flex items-center justify-between gap-4">
-        <p className="flex items-start gap-2 text-[13px] leading-snug text-white/70"><Move size={14} aria-hidden="true" className="mt-0.5 shrink-0" /><span>Real {s.name.toLowerCase()}. <span className="hidden [@media(hover:hover)]:inline">Move your cursor over it to look around.</span><span className="[@media(hover:hover)]:hidden">Slide your finger over it. The magnifier floats above so you can see. Pinch to zoom.</span> It shows only the APOC1 stain. {say}</span></p>
+        <p className="flex items-start gap-2 text-[13px] leading-snug text-white/70"><Move size={14} aria-hidden="true" className="mt-0.5 shrink-0" /><span>Real {s.name.toLowerCase()}. <span className="hidden [@media(hover:hover)]:inline">Move your cursor over it to look around.</span><span className="[@media(hover:hover)]:hidden">Touch a spot to see it up close, then slide.</span> It shows only the APOC1 stain. {say}</span></p>
         <ZoomButtons zoom={zoom} onZoom={z => { setNear(true); setZoom(z); }} />
       </div>
     </div>

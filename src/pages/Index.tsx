@@ -132,7 +132,7 @@ const Index = () => {
           </AnimatePresence>
 
           <footer className="mt-12 pt-5 border-t border-foreground/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[12.5px] text-muted-foreground">
-            <p>© 2026 OncoSync · Built by John Vu · Not for clinical use</p>
+            <p>© 2026 OncoSync · Built by John Vu, Joshua John and Anthony Zhu · Not for clinical use</p>
             <p>
               <button type="button" onClick={() => setTab(METHODS_TAB)} className="underline underline-offset-2 hover:text-foreground min-h-[44px] px-1">Methods &amp; sources</button>
               {' · '}

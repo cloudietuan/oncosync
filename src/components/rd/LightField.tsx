@@ -14,7 +14,7 @@ float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+17.1;a
 void main(){
   vec2 uv=gl_FragCoord.xy/res;float asp=res.x/res.y;vec2 p=vec2(uv.x*asp,uv.y);vec2 m=(ptr-.5)*vec2(asp,1.);vec3 c;
   if(look==0){
-    vec2 q=p*1.05+vec2(t*.02,-t*.015)+m*.06;float w=fbm(q*1.1);
+    vec2 q=p*1.05+vec2(t*.034,-t*.026)+m*.06;float w=fbm(q*1.1);
     float a=q.x*2.6+q.y*3.6+w*8.5;float f=.5+.5*sin(a);
     float shade=smoothstep(0.,1.,f);
     c=mix(vec3(.868,.850,.842),vec3(.975,.966,.955),shade);
@@ -23,14 +23,14 @@ void main(){
     c=mix(c,tint,edge*.62);
   }else if(look==1){
     vec2 d=p-vec2(disc.x*asp,disc.y);float r=length(d),R=disc.z;float a=atan(d.y,d.x);
-    float wob=fbm(vec2(a*1.4+t*.12,t*.1))*.10;float e=r-R-wob*.4;
-    float side=.35+.65*pow(.5+.5*cos(a-.5-m.x*1.2+sin(t*.11)*.5),1.4);
+    float wob=fbm(vec2(cos(a),sin(a))*1.3+vec2(t*.12,t*.1))*.10;float e=r-R-wob*.4;
+    float side=.35+.65*pow(max(.5+.5*cos(a-.5-m.x*1.2+sin(t*.22)*.7),0.),1.4);
     float blur=mix(5.,13.,side);
     float g=e>0.?exp(-e*blur*.72):exp(e*26.);
     float st=.72+.5*fbm(vec2(p.x*3.,p.y*.7+t*.05)*2.);
     g*=side*st;
     c=vec3(.035,.034,.045)+vec3(.05,.19,.95)*g*1.25+vec3(.55,.75,1.)*pow(g,3.)*.9;
-    float lo=exp(-max(e,0.)*7.)*pow(.5+.5*cos(a+2.35),4.);c+=vec3(1.,.42,.16)*lo*.55;
+    float lo=exp(-max(e,0.)*7.)*pow(max(.5+.5*cos(a+2.35+sin(t*.17)*.4),0.),4.);c+=vec3(1.,.42,.16)*lo*.55;
   }else if(look==2){
     vec2 q=p-vec2(asp*.5,0.)+m*.05;float bend=q.x*q.x*.55;float y=q.y+bend+.05*sin(q.x*2.+t*.1);
     float s=fbm(vec2(q.x*.7+t*.05,y*13.))*fbm(vec2(q.x*1.6-t*.04,y*34.+4.))*2.6;
@@ -43,7 +43,7 @@ void main(){
     vec3 k0=vec3(.05,.045,.06),k1=vec3(.10,.19,.62),k2=vec3(.63,.77,1.),k3=vec3(1.,.55,.20),k4=vec3(.55,.13,.07);
     c=mix(k0,k4,smoothstep(.02,.26,y));c=mix(c,k3,smoothstep(.22,.40,y));c=mix(c,k2,smoothstep(.42,.56,y));c=mix(c,k1,smoothstep(.56,.74,y));c=mix(c,k0,smoothstep(.74,1.02,y));
   }
-  c+=(h(gl_FragCoord.xy+fract(t))-.5)*(look==0?.018:.045);
+  c+=(h(gl_FragCoord.xy)-.5)/255.;
   gl_FragColor=vec4(c,1.);
 }`;
 
@@ -67,7 +67,8 @@ export function LightField({ look, behind, className = '' }: { look: Look; behin
     let raf = 0, last = 0, on = true;
     const want = { x: 0.5, y: 0.5 }, ptr = { x: 0.5, y: 0.5 };
     const size = () => {
-      const b = cv.getBoundingClientRect(), k = look === 'silk' ? 0.4 : 0.6;
+      // Full sharpness, held back only on very big screens so it stays smooth.
+      const b = cv.getBoundingClientRect(), k = Math.min(Math.min(window.devicePixelRatio || 1, 1.5), Math.sqrt(1.8e6 / Math.max(1, b.width * b.height)));
       cv.width = Math.max(2, Math.round(b.width * k)); cv.height = Math.max(2, Math.round(b.height * k));
       g.viewport(0, 0, cv.width, cv.height); g.uniform2f(U.res, cv.width, cv.height);
       const d = behind?.current?.getBoundingClientRect();

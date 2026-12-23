@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Trophy } from 'lucide-react';
@@ -81,8 +81,16 @@ export function Storyline({ exampleHref }: { exampleHref: string }) {
     setAt(was => { setFrom(Math.sign(i - was)); return i; });
     window.history.replaceState(window.history.state, '', `#${CHAPTERS[i].id}`);
   }, []);
-  /** From the end of one year to the next: back up to the doors, so you see it open. */
-  const turn = (i: number) => { pick(i); scroll(shelf.current); document.getElementById(`tab-${CHAPTERS[i].id}`)?.focus({ preventScroll: true }); };
+  /** From the end of one year to the next: straight to the top of the new one. It waits for the new year to be on the page, because a slow
+   * scroll set off while the page is changing height gets dropped and leaves you at the bottom. */
+  const toTop = useRef(false);
+  const turn = (i: number) => { toTop.current = true; pick(i); };
+  useLayoutEffect(() => {
+    if (!toTop.current) return;
+    toTop.current = false;
+    story.current?.scrollIntoView?.({ behavior: 'instant' as ScrollBehavior, block: 'start' });
+    story.current?.focus({ preventScroll: true });
+  }, [at]);
 
   // Links to a year, like /about#grade-11
   useEffect(() => {
@@ -101,17 +109,17 @@ export function Storyline({ exampleHref }: { exampleHref: string }) {
 
   const next = CHAPTERS[at + 1];
   return (
-    <section id="story" aria-labelledby="story-title" className="mx-auto max-w-6xl scroll-mt-24 pt-16 sm:pt-24">
+    <section id="story" aria-labelledby="story-title" className="mx-auto max-w-6xl scroll-mt-24 pt-16 [overflow-anchor:none] sm:pt-24">
       <div ref={shelf} className="scroll-mt-24">
         <h2 id="story-title" className="rd-display px-1 text-[34px] sm:text-[50px]">Pick a year</h2>
         <p className="mb-4 mt-1 px-1 text-[16px] text-muted-foreground sm:mb-6">Every project we did, with its poster. Open a door and the full story is right below.</p>
         <YearShelf years={CHAPTERS} value={at} onPick={pick} onRead={() => scroll(story.current)} />
       </div>
 
-      <nav aria-label="Story chapters" className={`sticky top-[84px] z-40 mx-auto mt-3 flex w-fit gap-1 rounded-full border border-white/70 bg-white p-1 shadow-[var(--rd-shadow-md)] transition-opacity duration-200 ${stuck ? '' : 'invisible opacity-0'}`}>
+      <nav aria-label="Story chapters" className={`sticky top-[84px] z-[49] mx-auto mt-3 flex w-fit gap-1 rounded-full border border-white/70 bg-white p-1 shadow-[var(--rd-shadow-md)] transition-opacity duration-200 ${stuck ? '' : 'invisible opacity-0'}`}>
         <span aria-hidden="true" className="pointer-events-none absolute left-1/2 -top-5 -bottom-7 -z-10 w-screen -translate-x-1/2 bg-[linear-gradient(var(--rd-stage)_72%,transparent)]" />
         {CHAPTERS.map((c, i) => (
-          <button key={c.id} type="button" aria-current={at === i ? 'step' : undefined} onClick={() => { pick(i); scroll(story.current); }}
+          <button key={c.id} type="button" aria-current={at === i ? 'step' : undefined} onClick={() => (i === at ? scroll(story.current) : turn(i))}
             className={`relative inline-flex min-h-[44px] min-w-[52px] items-center justify-center rounded-full px-3 text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-w-[72px] ${at === i ? 'text-white' : 'hover:bg-black/5'}`}>
             {at === i && <motion.span layoutId="story-pill" aria-hidden="true" className="absolute inset-0 rounded-full bg-[#1E1C1B]" transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 32 }} />}
             <span className="relative">{c.nav}</span>
@@ -119,7 +127,7 @@ export function Storyline({ exampleHref }: { exampleHref: string }) {
         ))}
       </nav>
 
-      <div ref={story} id="year-story" role="tabpanel" aria-labelledby={`tab-${CHAPTERS[at].id}`} className="scroll-mt-36 pt-6 sm:pt-10">
+      <div ref={story} id="year-story" role="tabpanel" tabIndex={-1} aria-labelledby={`tab-${CHAPTERS[at].id}`} className="scroll-mt-36 pt-6 outline-none sm:pt-10">
         <motion.div key={at} initial={reduce || !from ? false : { opacity: 0, x: from * 70 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}>
           {at === 0 && <Chapter i={0} title="A solar panel that follows the sun" hook="Solar panels sit still, but the sun doesn't. So freshman year, the three of us built one that turns.">
             <Told>
@@ -146,7 +154,7 @@ export function Storyline({ exampleHref }: { exampleHref: string }) {
               <p>It's a small car running on an Arduino. Two sensors under the front keep it on the black lane, and one on the front makes it stop when something is in the way.</p>
               <Result>3rd at AZSEF</Result>
             </Told>
-            <Part title="See it work"><div className="grid items-start gap-4 sm:gap-5 md:grid-cols-[minmax(0,.7fr)_minmax(0,1fr)]">
+            <Part title="See it work"><div className="grid items-start gap-4 sm:gap-5 md:grid-cols-2">
               <Rise tilt={-2}><Clip beside file="car-lap" width={576} height={800} label="Car driving a lap" caption="One lap with nobody steering." /></Rise>
               <Rise tilt={2}><CarScene /></Rise>
             </div></Part>
@@ -189,13 +197,14 @@ export function Storyline({ exampleHref }: { exampleHref: string }) {
           {at === 3 && <Chapter i={3} title="One last project for all three of us" hook="By senior year we were heading in different directions. We still wanted to do one more together.">
             <Told>
               <p>Anthony and Joshua wanted to do pre-med, and John wanted to keep going in business and tech. So we picked something that fit all of that, a vaccine idea for pancreatic cancer and an app to track the study.</p>
-              <p>The idea was to put pieces of a protein called APOC1 on virus-like particles so the immune system learns to go after it. We only designed it on paper. It has never been built or tested. The app was the first OncoSync.</p>
+              <p>The idea was to put pieces of a protein called APOC1 on virus-like particles so the immune system learns to go after it. The app was the first OncoSync.</p>
+              <p>We made both halves in a lab at Northern Arizona University. Gels showed the particles came out right, at about 1.5 mg/mL, and a mass test showed the APOC1 piece had the weight we expected. Joining the two and testing it in mice were the next steps, so the finished vaccine is still untested.</p>
             </Told>
             <Part title="See the idea"><Suspense fallback={<div className="h-[520px] rounded-[28px] bg-[#1E1C1B]" role="status" aria-label="Loading 3D model" />}><Capsid /></Suspense></Part>
             <Part title="The poster"><PosterPaper /></Part>
           </Chapter>}
 
-          {at === 4 && <Chapter i={4} title="Was the idea even right?" hook="The first app ran on made-up numbers. After the fair, John rebuilt it on real patients to check the protein we picked.">
+          {at === 4 && <Chapter i={4} title="Was the idea even right?" hook="The first app leaned on simulated patients. After the fair, John rebuilt it on real ones to check the protein we picked.">
             <Told>
               <p>We ran the same test on {PATIENTS_CHECKED} patients in six separate groups. None of them shows a clear link between APOC1 and how long people lived. That doesn't rule it out, but we can't say the target makes sense yet.</p>
             </Told>
