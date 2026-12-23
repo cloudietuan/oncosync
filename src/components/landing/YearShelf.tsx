@@ -1,9 +1,9 @@
 import { useRef, type KeyboardEvent } from 'react';
 import { ArrowDown } from 'lucide-react';
 
-export type ShelfYear = { id: string; num: string; label: string; year: string; short: string; img?: string; tone: string; at?: string };
+export type ShelfYear = { id: string; num: string; label: string; year: string; short: string; poster?: string; won?: string; tone: string };
 
-/** Five doors in a row, one for each year. The one you pick swings wide and its story is underneath. */
+/** Five doors in a row, one for each year, with that year's poster behind it. The one you pick swings wide and its story is underneath. */
 export function YearShelf({ years, value, onPick, onRead }: { years: readonly ShelfYear[]; value: number; onPick: (i: number) => void; onRead: () => void }) {
   const row = useRef<HTMLDivElement>(null);
   const keys = (e: KeyboardEvent) => {
@@ -20,11 +20,11 @@ export function YearShelf({ years, value, onPick, onRead }: { years: readonly Sh
           const on = i === value;
           return (
             <button key={y.id} type="button" role="tab" id={`tab-${y.id}`} aria-selected={on} aria-controls="year-story" tabIndex={on ? 0 : -1}
-              aria-label={`${y.label}, ${y.year}: ${y.short}`} onClick={() => (on ? onRead() : onPick(i))} className={`shelf-door ${y.tone}`}>
-              {y.img && <img src={`${import.meta.env.BASE_URL}science-fair/${y.img}`} alt="" decoding="async" style={{ objectPosition: y.at }} />}
+              aria-label={`${y.label}, ${y.year}: ${y.short}${y.won ? `, ${y.won}` : ''}`} onClick={() => (on ? onRead() : onPick(i))} className={`shelf-door ${y.tone}`}>
+              {y.poster && <img src={`${import.meta.env.BASE_URL}science-fair/${y.poster}${on ? '' : '-sm'}.webp`} alt="" decoding="async" />}
               <span className="shelf-num rd-dot">{y.num}</span>
               <span className="shelf-name">{y.short}</span>
-              <span className="shelf-open"><span className="block text-[14px] text-white/85">{y.label}, {y.year}</span><span className="mt-1 flex items-end justify-between gap-3 text-[30px] font-light leading-none tracking-tight sm:text-[46px]">{y.short}<ArrowDown size={26} strokeWidth={1.5} className="shrink-0" /></span></span>
+              <span className="shelf-open"><span className="block text-[14px] text-white/85">{y.label}, {y.year}{y.won && <span className="ml-2 rounded-full bg-[var(--rd-lime)] px-2.5 py-0.5 text-[13px] font-medium text-[#1E1C1B]">{y.won}</span>}</span><span className="mt-1 flex items-end justify-between gap-3 text-[30px] font-light leading-none tracking-tight sm:text-[46px]">{y.short}<ArrowDown size={26} strokeWidth={1.5} className="shrink-0" /></span></span>
             </button>
           );
         })}

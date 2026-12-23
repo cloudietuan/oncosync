@@ -71,19 +71,18 @@ describe('Landing', () => {
     expect(screen.getAllByRole('tab')).toHaveLength(5);
     chosen(/Freshman/);
     expect(screen.getByText(/advanced to ISEF/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Solar Tracker poster/ })).toBeInTheDocument();
     year(/Sophomore/);
     expect(screen.queryByText(/advanced to ISEF/)).toBeNull();
-    expect(screen.queryByRole('button', { name: /Eco-Drive poster/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Take the car apart/ }));
     expect(screen.getByRole('button', { name: /Eco-Drive poster/ })).toBeInTheDocument();
     year(/Junior/);
+    expect(screen.getByRole('button', { name: /EnerKey poster/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Press key A' }));
     expect(screen.getByText('1.00')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Next, senior year/ }));
     chosen(/Senior/);
-    fireEvent.click(screen.getByRole('button', { name: /See the poster/ }));
     expect(screen.getByRole('link', { name: /Read the data book/ }).getAttribute('href')).toMatch(/science-fair\/oncosync-data-book\.pdf$/);
-    expect(screen.getByRole('button', { name: /poster full size/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Pancreatic Cancer poster/ })).toBeInTheDocument();
     fireEvent.keyDown(screen.getByRole('tab', { name: /Senior/ }), { key: 'ArrowRight' });
     chosen(/After the fair/);
     const explore = screen.getByRole('link', { name: /Try it in the app/ });
@@ -91,7 +90,6 @@ describe('Landing', () => {
     expect(explore.getAttribute('href')).toMatch(/gene=APOC1/);
     expect(screen.getByText(/None of them shows a clear link/)).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /Group 2 · TCGA-PAAD: hazard ratio 0.79/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /See the survival curves/ }));
     // KM figure (lazy) renders its legend and risk table
     expect(await screen.findByTestId('km-legend')).toBeInTheDocument();
     expect(screen.getByText(/Number at risk/)).toBeInTheDocument();

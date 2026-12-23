@@ -51,7 +51,7 @@ describe('older project media', () => {
   });
 
   it('opens a poster full size', () => {
-    render(<PosterCard file="poster-solar-car" height={1467} smHeight={660} title="Autonomous Eco-Drive" alt="Car poster" />);
+    render(<PosterCard file="poster-solar-car" height={1467} title="Autonomous Eco-Drive" alt="Car poster" />);
     fireEvent.click(screen.getByRole('button', { name: 'Open the Autonomous Eco-Drive poster' }));
     expect(screen.getByAltText('Car poster').getAttribute('src')).toMatch(/poster-solar-car\.webp$/);
   });

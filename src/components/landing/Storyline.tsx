@@ -11,7 +11,6 @@ import { Rise } from './ScrollFx';
 import { SolarScene } from './SolarScene';
 import { KeyboardChart } from './KeyboardChart';
 import { Clip, PosterCard } from './ProjectMedia';
-import { More } from './More';
 import { GroupSwitch, PatientGroups } from './PatientGroups';
 import { PATIENTS_CHECKED, type GroupKey } from './groups';
 import { YearShelf, type ShelfYear } from './YearShelf';
@@ -20,10 +19,10 @@ const Capsid = lazy(() => import('./Capsid').then(m => ({ default: m.Capsid })))
 const LandingKMFigure = lazy(() => import('./LandingKM'));
 
 const CHAPTERS: readonly (ShelfYear & { nav: string })[] = [
-  { id: 'grade-9', nav: '9th', num: '09', year: '2022–23', label: 'Freshman year', short: 'Solar tracker', img: 'solar-timelapse.webp', tone: 'shelf-9' },
-  { id: 'grade-10', nav: '10th', num: '10', year: '2023–24', label: 'Sophomore year', short: 'Self-driving car', img: 'car-lap.webp', tone: 'shelf-10', at: '50% 78%' },
-  { id: 'grade-11', nav: '11th', num: '11', year: '2024–25', label: 'Junior year', short: 'Power keyboard', img: 'keyboard-demo.webp', tone: 'shelf-11' },
-  { id: 'grade-12', nav: '12th', num: '12', year: '2025–26', label: 'Senior year', short: 'OncoSync', img: 'poster-sm.webp', tone: 'shelf-12', at: '50% 0' },
+  { id: 'grade-9', nav: '9th', num: '09', year: '2022–23', label: 'Freshman year', short: 'Solar tracker', poster: 'poster-solar-tracker', won: '1st at AZSEF', tone: 'shelf-9' },
+  { id: 'grade-10', nav: '10th', num: '10', year: '2023–24', label: 'Sophomore year', short: 'Self-driving car', poster: 'poster-solar-car', won: '3rd at AZSEF', tone: 'shelf-10' },
+  { id: 'grade-11', nav: '11th', num: '11', year: '2024–25', label: 'Junior year', short: 'Power keyboard', poster: 'poster-piezo-keyboard', won: '2nd at AZSEF', tone: 'shelf-11' },
+  { id: 'grade-12', nav: '12th', num: '12', year: '2025–26', label: 'Senior year', short: 'OncoSync', poster: 'poster', tone: 'shelf-12' },
   { id: 'now', nav: 'Now', num: '→', year: '2026', label: 'After the fair', short: 'Real patients', tone: 'shelf-now' },
 ];
 const fromHash = () => CHAPTERS.findIndex(c => `#${c.id}` === window.location.hash);
@@ -57,6 +56,14 @@ function Chapter({ i, title, hook, children }: { i: number; title: string; hook:
     </div>
   );
 }
+
+/** Every year is laid out in the same order: the story, see it work, the details, the poster. */
+const Part = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <section aria-label={title} className="mt-10 first:mt-0 sm:mt-14">
+    <h3 className="mb-4 text-[24px] font-light tracking-tight sm:mb-5 sm:text-[30px]">{title}</h3>
+    {children}
+  </section>
+);
 
 const Told = ({ children }: { children: React.ReactNode }) => <div className="mb-7 mt-3 max-w-[58ch] space-y-3 text-[16px] leading-relaxed text-muted-foreground">{children}</div>;
 
@@ -96,7 +103,8 @@ export function Storyline({ exampleHref }: { exampleHref: string }) {
   return (
     <section id="story" aria-labelledby="story-title" className="mx-auto max-w-6xl scroll-mt-24 pt-16 sm:pt-24">
       <div ref={shelf} className="scroll-mt-24">
-        <h2 id="story-title" className="rd-display mb-4 px-1 text-[34px] sm:mb-6 sm:text-[50px]">Pick a year</h2>
+        <h2 id="story-title" className="rd-display px-1 text-[34px] sm:text-[50px]">Pick a year</h2>
+        <p className="mb-4 mt-1 px-1 text-[16px] text-muted-foreground sm:mb-6">Every project we did, with its poster. Open a door and the full story is right below.</p>
         <YearShelf years={CHAPTERS} value={at} onPick={pick} onRead={() => scroll(story.current)} />
       </div>
 
@@ -119,13 +127,18 @@ export function Storyline({ exampleHref }: { exampleHref: string }) {
               <p>It charged a phone about 21% more than a fixed panel. It won state, and the three of us got to take it to ISEF in Dallas as freshmen.</p>
               <Result>1st at AZSEF · advanced to ISEF</Result>
             </Told>
-            <div className="grid items-start gap-4 sm:gap-5 md:grid-cols-2">
-              <Rise tilt={-2.5}><SolarScene /></Rise>
-              <Rise tilt={2.5}><Clip file="solar-timelapse" width={960} height={540} label="Solar tracker time-lapse" caption="Our real tracker following the sun, sped up." /></Rise>
-            </div>
-            <More label="See the poster">
-              <div className="max-w-xl"><PosterCard file="poster-solar-tracker" height={1467} smHeight={660} title="Dual Axis Solar Tracker" alt="Dual Axis Solar Tracker poster with the build steps, phone charging results and a labelled photo of the tracker." /></div>
-            </More>
+            <Part title="See it work"><div className="grid items-start gap-4 sm:gap-5 md:grid-cols-2">
+              <Rise tilt={-2.5}><Clip file="solar-timelapse" width={960} height={540} label="Solar tracker time-lapse" caption="Our real tracker following the sun, sped up." /></Rise>
+              <Rise tilt={2.5}><SolarScene /></Rise>
+            </div></Part>
+            <Part title="The poster">
+              <PosterCard file="poster-solar-tracker" height={1467} title="Dual Axis Solar Tracker" alt="Dual Axis Solar Tracker poster with the build steps, phone charging results and a labelled photo of the tracker." glance={[
+                ['We asked', 'Can a solar panel follow the sun without a computer?'],
+                ['We built', 'A wooden tracker that turns itself, using small panels on each side.'],
+                ['We found', 'It charged a phone about 21% more than a fixed panel.'],
+                ['At the fair', '1st at AZSEF, then on to ISEF in Dallas.'],
+              ]} />
+            </Part>
           </Chapter>}
 
           {at === 1 && <Chapter i={1} title="A model car that drives itself" hook="Same three people, same solar panel. This time we wanted it to go somewhere.">
@@ -133,19 +146,24 @@ export function Storyline({ exampleHref }: { exampleHref: string }) {
               <p>It's a small car running on an Arduino. Two sensors under the front keep it on the black lane, and one on the front makes it stop when something is in the way.</p>
               <Result>3rd at AZSEF</Result>
             </Told>
-            <div className="grid items-start gap-4 sm:gap-5 md:grid-cols-[minmax(0,.7fr)_minmax(0,1fr)]">
+            <Part title="See it work"><div className="grid items-start gap-4 sm:gap-5 md:grid-cols-[minmax(0,.7fr)_minmax(0,1fr)]">
               <Rise tilt={-2}><Clip beside file="car-lap" width={576} height={800} label="Car driving a lap" caption="One lap with nobody steering." /></Rise>
               <Rise tilt={2}><CarScene /></Rise>
-            </div>
-            <More label="Take the car apart, plus the poster">
-              <div className="grid items-start gap-4 sm:gap-5 md:grid-cols-[minmax(0,.7fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,.72fr)_minmax(0,1fr)_minmax(0,1fr)]">
+            </div></Part>
+            <Part title="What's inside">
+              <div className="grid items-start gap-4 sm:gap-5 md:grid-cols-[minmax(0,.7fr)_minmax(0,1fr)]">
                 <Clip beside file="car-stop" width={576} height={800} label="Car stopping for a cup" caption="It senses the cup and stops." />
-                <div className="grid min-w-0 gap-4 sm:gap-5 xl:contents">
-                  <CarParts />
-                  <PosterCard file="poster-solar-car" height={1467} smHeight={660} title="Autonomous Eco-Drive" alt="Autonomous Eco-Drive poster with the car's parts, sensor tests, stopping distance and solar panel results." />
-                </div>
+                <CarParts />
               </div>
-            </More>
+            </Part>
+            <Part title="The poster">
+              <PosterCard file="poster-solar-car" height={1467} title="Autonomous Eco-Drive" alt="Autonomous Eco-Drive poster with the car's parts, sensor tests, stopping distance and solar panel results." glance={[
+                ['We asked', 'Can a small car keep to its lane and stop by itself?'],
+                ['We built', 'An Arduino car with three sensors, a solar panel and a supercapacitor.'],
+                ['We found', 'It followed the black lane and stopped when something was in the way.'],
+                ['At the fair', '3rd at AZSEF.'],
+              ]} />
+            </Part>
           </Chapter>}
 
           {at === 2 && <Chapter i={2} title="A keyboard that makes electricity" hook="The first two projects got power from the sun. This one gets it from typing.">
@@ -153,16 +171,19 @@ export function Storyline({ exampleHref }: { exampleHref: string }) {
               <p>The idea came from how lighters spark. Each key taps a small disc that makes a bit of voltage when you press it. Springs keep the discs from cracking, and a supercapacitor stores the power, same as in the car.</p>
               <Result>2nd at AZSEF</Result>
             </Told>
-            <div className="grid items-start gap-4 sm:gap-5 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+            <Part title="See it work"><div className="grid items-start gap-4 sm:gap-5 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
               <Rise tilt={-2}><Clip file="keyboard-demo" width={960} height={540} label="Typing on the keyboard" caption="Typing on the real one, with a voltmeter hooked up." /></Rise>
               <Rise tilt={2.5}><KeyboardScene /></Rise>
-            </div>
-            <More label="See the typing test and poster">
-              <div className="grid items-start gap-4 sm:gap-5 md:grid-cols-2">
-                <KeyboardChart />
-                <PosterCard file="poster-piezo-keyboard" height={1200} smHeight={540} title="Sustainable EnerKey" alt="Sustainable EnerKey poster with the keyboard's parts, typing speed results and force results." />
-              </div>
-            </More>
+            </div></Part>
+            <Part title="The typing test"><KeyboardChart /></Part>
+            <Part title="The poster">
+              <PosterCard file="poster-piezo-keyboard" height={1200} title="Sustainable EnerKey" alt="Sustainable EnerKey poster with the keyboard's parts, typing speed results and force results." glance={[
+                ['We asked', 'Can typing make electricity?'],
+                ['We built', 'A keyboard where every key taps a small disc that makes voltage.'],
+                ['We found', 'Pressing harder made more. In the speed test, 20 to 40 words a minute worked best.'],
+                ['At the fair', '2nd at AZSEF.'],
+              ]} />
+            </Part>
           </Chapter>}
 
           {at === 3 && <Chapter i={3} title="One last project for all three of us" hook="By senior year we were heading in different directions. We still wanted to do one more together.">
@@ -170,23 +191,23 @@ export function Storyline({ exampleHref }: { exampleHref: string }) {
               <p>Anthony and Joshua wanted to do pre-med, and John wanted to keep going in business and tech. So we picked something that fit all of that, a vaccine idea for pancreatic cancer and an app to track the study.</p>
               <p>The idea was to put pieces of a protein called APOC1 on virus-like particles so the immune system learns to go after it. We only designed it on paper. It has never been built or tested. The app was the first OncoSync.</p>
             </Told>
-            <Suspense fallback={<div className="h-[520px] rounded-[28px] bg-[#1E1C1B]" role="status" aria-label="Loading 3D model" />}><Capsid /></Suspense>
-            <More label="See the poster"><PosterPaper /></More>
+            <Part title="See the idea"><Suspense fallback={<div className="h-[520px] rounded-[28px] bg-[#1E1C1B]" role="status" aria-label="Loading 3D model" />}><Capsid /></Suspense></Part>
+            <Part title="The poster"><PosterPaper /></Part>
           </Chapter>}
 
           {at === 4 && <Chapter i={4} title="Was the idea even right?" hook="The first app ran on made-up numbers. After the fair, John rebuilt it on real patients to check the protein we picked.">
             <Told>
               <p>We ran the same test on {PATIENTS_CHECKED} patients in six separate groups. None of them shows a clear link between APOC1 and how long people lived. That doesn't rule it out, but we can't say the target makes sense yet.</p>
             </Told>
-            <Rise><PatientGroups /></Rise>
-            <More label="See the survival curves">
+            <Part title="What we found"><Rise><PatientGroups /></Rise></Part>
+            <Part title="The survival curves">
               <GroupSwitch value={group} onChange={setGroup} />
               <div className="rd-solid mt-4 min-w-0 p-3 sm:p-5">
                 <Suspense fallback={<div className="h-[520px] animate-pulse rounded-2xl bg-muted" aria-label="Loading figure" role="status" />}>
                   <LandingKMFigure group={group} />
                 </Suspense>
               </div>
-            </More>
+            </Part>
             <div className="mt-5"><Link to={exampleHref} className="rd-pill-dark min-h-[48px] justify-center px-6 text-[15px]">Try it in the app <ArrowRight size={16} aria-hidden="true" /></Link></div>
           </Chapter>}
         </motion.div>

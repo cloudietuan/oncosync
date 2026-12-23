@@ -972,8 +972,8 @@ body { font-weight: 400; }
 .shelf-door { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; isolation: isolate; border-radius: 32px; background: var(--blob); color: #fff; text-align: left; box-shadow: var(--rd-shadow-md); transition: flex-grow .75s cubic-bezier(.66,0,.18,1); }
 .shelf-door[aria-selected='true'] { flex-grow: 6.5; }
 .shelf-door:focus-visible { outline: 3px solid var(--rd-ink); outline-offset: 3px; }
-.shelf-door img { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; }
-.shelf-door::before { content: ''; position: absolute; inset: 0; z-index: -2; background: linear-gradient(transparent 35%, rgba(18,14,16,.86)); }
+.shelf-door img { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.shelf-door::before { content: ''; position: absolute; inset: 0; z-index: -2; background: linear-gradient(transparent 38%, rgba(18,14,16,.9) 76%, rgba(18,14,16,.96)); }
 .shelf-door::after { content: ''; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0, rgba(255,255,255,0) 14px, rgba(30,20,30,.24) 27px, rgba(255,255,255,.3) 28px), var(--blob); transition: opacity .6s .1s, transform .75s cubic-bezier(.66,0,.18,1); transform-origin: left; }
 .shelf-door[aria-selected='true']::after { opacity: 0; transform: scaleX(0); }
 .shelf-num { position: absolute; left: 0; right: 0; top: 22px; text-align: center; font-size: 40px; line-height: 1; text-shadow: 0 1px 10px rgba(30,20,30,.55); transition: opacity .3s; }
