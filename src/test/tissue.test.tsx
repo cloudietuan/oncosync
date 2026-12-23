@@ -6,7 +6,7 @@ import { QUIZ, TISSUE_PATIENTS, TISSUE_SAMPLES, pancreas, rankAgreement } from '
 import TissueScreen from '@/components/tissue/TissueScreen';
 import { StainQuiz } from '@/components/tissue/StainQuiz';
 import { cancerSummary } from '@/components/tissue/PatientPlot';
-import { stepZoom } from '@/components/tissue/TissueLens';
+import { hop, stepZoom } from '@/components/tissue/TissueLens';
 import { lensCircle } from '@/components/tissue/useStain';
 import { StoryOpening } from '@/components/landing/StoryOpening';
 
@@ -117,5 +117,14 @@ describe('story opening', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(enter.mock.calls).toEqual([[null, true], [null, true]]);
+  });
+});
+
+describe('Magnifier under a finger', () => {
+  it('hops just enough to clear the finger, and never off the top', () => {
+    expect(hop(0.6, 0.6, 0.25, 0.05)).toBeCloseTo(0.3);
+    expect(hop(0.6, 0.95, 0.25, 0.05)).toBe(0); // already clear
+    expect(hop(0.3, 0.3, 0.25, 0.05)).toBeCloseTo(0.08); // only so much room
+    expect(hop(0.1, 0.1, 0.25, 0.05)).toBe(0);
   });
 });

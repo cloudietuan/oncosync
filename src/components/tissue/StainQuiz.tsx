@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, Microscope, RotateCcw, X } from 'lucide-react';
 import { stainedShare } from '@/lib/stain';
 import { QUIZ } from '@/data/tissue';
-import { TissueLens, ZoomButtons } from './TissueLens';
+import { TissueLens, ZoomButtons, useLensSize } from './TissueLens';
 import { useSlide } from './useStain';
 
 const photo = (i: number) => `/tissue/quiz/${QUIZ[i].id}.webp`;
@@ -11,6 +11,7 @@ const cheer = (n: number) => (n === QUIZ.length ? 'You got every one.' : n >= 4 
 /** Six real samples. Look through the magnifier, make the call, then see what the pathologist said. */
 export function StainQuiz() {
   const [round, setRound] = useState(-1), [calls, setCalls] = useState<boolean[]>([]), [zoom, setZoom] = useState(2);
+  const lens = useLensSize(0.2);
   const next = useRef<HTMLButtonElement>(null), title = useRef<HTMLHeadingElement>(null);
   const playing = round >= 0 && round < QUIZ.length, done = round === QUIZ.length;
   const q = playing ? QUIZ[round] : null, answered = playing && calls.length > round, right = !!q && answered && calls[round] === q.found;
@@ -51,7 +52,7 @@ export function StainQuiz() {
       {q && (
         <div className="mt-6 grid items-center gap-6 md:grid-cols-[minmax(0,460px)_minmax(0,1fr)] md:gap-10">
           <div className="rounded-full bg-[#08080B]">
-            <TissueLens slide={loading ? null : slide} stain={answered} lens={0.2} zoom={zoom} onZoom={setZoom} label={`Tumour sample ${round + 1} of ${QUIZ.length}, stained for APOC1.`}>
+            <TissueLens slide={loading ? null : slide} stain={answered} lens={lens} zoom={zoom} onZoom={setZoom} label={`Tumour sample ${round + 1} of ${QUIZ.length}, stained for APOC1.`}>
               {(loading || error) && <p role="status" className="absolute inset-0 grid place-items-center p-12 text-center text-[14px] text-white/75">{error ? 'This photo didn\'t load. You can still skip to the next one.' : 'Getting the sample…'}</p>}
             </TissueLens>
           </div>

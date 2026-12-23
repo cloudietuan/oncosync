@@ -6,7 +6,7 @@ import { LightField } from '@/components/rd/LightField';
 import { PatientPlot } from './PatientPlot';
 import { StainQuiz } from './StainQuiz';
 import { StainSplit } from './StainSplit';
-import { REACH, TissueLens, ZoomButtons, type LensHandle } from './TissueLens';
+import { REACH, TissueLens, ZoomButtons, useLensSize, type LensHandle } from './TissueLens';
 import { lensCircle, useDetail, useSlide } from './useStain';
 
 const pct = (v: number | null) => (v === null ? '--' : `${Math.round(v * 100)}%`);
@@ -20,7 +20,7 @@ type View = 'lens' | 'split' | 'whole';
 const VIEWS: [string, View, typeof Layers][] = [['Lens', 'lens', SearchCheck], ['Split', 'split', SquareSplitHorizontal], ['Whole', 'whole', Layers]];
 const SIZES: [string, string, number][] = [['S', 'Small', 0.13], ['M', 'Medium', 0.18], ['L', 'Large', 0.24]];
 const MAX_PINS = 6;
-interface Pin { n: number; x: number; y: number; zoom: number; size: number; image: string }
+interface Pin { n: number; x: number; y: number; zoom: number; size: number; pick: number; image: string }
 
 const seg = (on: boolean) => `min-h-[44px] rounded-full px-3.5 text-[13.5px] font-medium ${on ? 'bg-white text-[#1E1C1B]' : 'text-white/80 hover:text-white'}`;
 const group = 'flex shrink-0 rounded-full bg-white/10 ring-1 ring-white/15';
@@ -28,7 +28,7 @@ const group = 'flex shrink-0 rounded-full bg-white/10 ring-1 ring-white/15';
 const TissueScreen = () => {
   const [picked, setPicked] = useState(0), [file, setFile] = useState<{ url: string; name: string } | null>(null), [problem, setProblem] = useState('');
   const [cutoff, setCutoff] = useState(DEFAULT_CUTOFF), [view, setView] = useState<View>('lens'), [under, setUnder] = useState<number | null>(null), [over, setOver] = useState(false);
-  const [zoom, setZoom] = useState(2), [size, setSize] = useState(0.18), [stain, setStain] = useState(true), [pins, setPins] = useState<Pin[]>([]), [note, setNote] = useState('');
+  const [zoom, setZoom] = useState(2), [pick, setPick] = useState(0.18), size = useLensSize(pick), [stain, setStain] = useState(true), [pins, setPins] = useState<Pin[]>([]), [note, setNote] = useState('');
   useEffect(() => setNote(''), [picked, file, cutoff]);
   const input = useRef<HTMLInputElement>(null), lens = useRef<LensHandle>(null), viewer = useRef<HTMLDivElement>(null);
   const sample = file ? null : TISSUE_SAMPLES[picked];
@@ -49,10 +49,10 @@ const TissueScreen = () => {
   const ready = !!slide && !loading;
   const pin = () => {
     const at = lens.current?.snapshot();
-    if (at) setPins(p => [...p, { ...at, n: (p[p.length - 1]?.n ?? 0) + 1, zoom, size }]);
+    if (at) setPins(p => [...p, { ...at, n: (p[p.length - 1]?.n ?? 0) + 1, zoom, size, pick }]);
   };
   const back = (p: Pin) => {
-    setZoom(p.zoom); setSize(p.size); lens.current?.goTo(p.x, p.y);
+    setZoom(p.zoom); setPick(p.pick); lens.current?.goTo(p.x, p.y);
     viewer.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
   const hunt = () => {
@@ -87,10 +87,10 @@ const TissueScreen = () => {
           </div>
           {view === 'split' ? <p className="mt-4 text-center text-[13px] text-white/70">Photo on the left, stain on the right. Drag the line.</p> : (
             <>
-              <p className="mt-4 text-center text-[13px] text-white/70"><span className="hidden [@media(hover:hover)]:inline">Move your cursor to look around. Click to hold the magnifier still, click again to let go.</span><span className="[@media(hover:hover)]:hidden">Touch a spot and it shows up close above your finger. Slide to look around, pinch to zoom.</span></p>
+              <p className="mt-4 text-center text-[13px] text-white/70"><span className="hidden [@media(hover:hover)]:inline">Move your cursor to look around. Click to hold the magnifier still, click again to let go.</span><span className="[@media(hover:hover)]:hidden">Drag the magnifier, or tap a spot to send it there. Pinch to zoom.</span></p>
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                 <ZoomButtons zoom={zoom} onZoom={setZoom} />
-                <div role="group" aria-label="Magnifier size" className={group}>{SIZES.map(([l, name, v]) => <button key={l} type="button" aria-label={name} aria-pressed={size === v} onClick={() => setSize(v)} className={`min-w-[44px] ${seg(size === v)}`}>{l}</button>)}</div>
+                <div role="group" aria-label="Magnifier size" className={group}>{SIZES.map(([l, name, v]) => <button key={l} type="button" aria-label={name} aria-pressed={pick === v} onClick={() => setPick(v)} className={`min-w-[44px] ${seg(pick === v)}`}>{l}</button>)}</div>
                 <div role="group" aria-label="What the magnifier shows" className={group}>{([['Stain only', true], ['Real colour', false]] as const).map(([l, v]) => <button key={l} type="button" aria-pressed={stain === v} onClick={() => setStain(v)} className={seg(stain === v)}>{l}</button>)}</div>
                 <button type="button" disabled={!ready} onClick={hunt} className={`${group} items-center gap-2 disabled:opacity-40 ${seg(false)}`}><Flame size={15} aria-hidden="true" />Find the brownest spot</button>
                 <button type="button" disabled={!ready || pins.length >= MAX_PINS} onClick={pin} className={`${group} items-center gap-2 disabled:opacity-40 ${seg(false)}`}><MapPin size={15} aria-hidden="true" />{pins.length >= MAX_PINS ? 'Six pins is the max' : 'Pin this spot'}</button>

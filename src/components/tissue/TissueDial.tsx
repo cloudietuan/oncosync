@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Move } from 'lucide-react';
 import { TISSUE_SAMPLES } from '@/data/tissue';
-import { TissueLens, ZoomButtons } from './TissueLens';
+import { TissueLens, ZoomButtons, useLensSize } from './TissueLens';
 import { useDetail, useSlide } from './useStain';
 
 const TICKS = 90;
@@ -13,7 +13,7 @@ const PICKS = [
 /** The home page centrepiece: a real tumour sample inside a dial. The dial fills with how much of the lens is brown. */
 export function TissueDial({ disc }: { disc: React.RefObject<HTMLDivElement> }) {
   const [on, setOn] = useState(0), [share, setShare] = useState<number | null>(null), [zoom, setZoom] = useState(2), [near, setNear] = useState(false);
-  const { s, say } = PICKS[on];
+  const { s, say } = PICKS[on], lens = useLensSize(0.2);
   const { slide, error } = useSlide(`/tissue/${s.id}.webp`);
   const detail = useDetail(near ? `/tissue/hi/${s.id}.webp` : null); // the big copy only loads once someone reaches for it
   const lit = Math.round((share ?? 0) * TICKS);
@@ -27,7 +27,7 @@ export function TissueDial({ disc }: { disc: React.RefObject<HTMLDivElement> }) 
         </svg>
         <div ref={disc} className="absolute inset-[10%] rounded-full bg-[#08080B] shadow-[inset_0_0_60px_rgba(80,120,255,.12)]" />
         <div className="relative w-[80%] [&_canvas]:rounded-full" onPointerEnter={() => setNear(true)} onFocus={() => setNear(true)}>
-          <TissueLens slide={slide} detail={detail} zoom={zoom} onZoom={setZoom} lens={0.2} drift onRead={setShare} label={`${s.name} stained for APOC1. Brown means the antibody stuck. ${say}`} />
+          <TissueLens slide={slide} detail={detail} zoom={zoom} onZoom={setZoom} lens={lens} drift onRead={setShare} label={`${s.name} stained for APOC1. Brown means the antibody stuck. ${say}`} />
           {error && <p className="absolute inset-0 grid place-items-center p-10 text-center text-[14px] text-white/80">The tissue photo didn't load. Refresh to try again.</p>}
         </div>
       </div>
@@ -40,7 +40,7 @@ export function TissueDial({ disc }: { disc: React.RefObject<HTMLDivElement> }) 
         </div>
       </div>
       <div className="mt-3 flex items-center justify-between gap-4">
-        <p className="flex items-start gap-2 text-[13px] leading-snug text-white/70"><Move size={14} aria-hidden="true" className="mt-0.5 shrink-0" /><span>Real {s.name.toLowerCase()}. <span className="hidden [@media(hover:hover)]:inline">Move your cursor over it to look around.</span><span className="[@media(hover:hover)]:hidden">Touch a spot to see it up close, then slide.</span> It shows only the APOC1 stain. {say}</span></p>
+        <p className="flex items-start gap-2 text-[13px] leading-snug text-white/70"><Move size={14} aria-hidden="true" className="mt-0.5 shrink-0" /><span>Real {s.name.toLowerCase()}. <span className="hidden [@media(hover:hover)]:inline">Move your cursor over it to look around.</span><span className="[@media(hover:hover)]:hidden">Drag the magnifier, or tap a spot to send it there.</span> It shows only the APOC1 stain. {say}</span></p>
         <ZoomButtons zoom={zoom} onZoom={z => { setNear(true); setZoom(z); }} />
       </div>
     </div>
