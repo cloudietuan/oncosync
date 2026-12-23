@@ -6,7 +6,7 @@ const DATA_BOOK = `${import.meta.env.BASE_URL}science-fair/oncosync-data-book.pd
 /** The senior year poster. */
 export const PosterPaper = () => (
   <PosterCard file="poster" width={2400} height={1800} title="A Novel Vaccine Against Pancreatic Cancer"
-    alt="Science fair poster: A Novel Vaccine Against Pancreatic Cancer and the OncoSync tracking platform." />
+    alt="Science fair poster: A Novel Vaccine Against Pancreatic Cancer and the OncoSync tracking platform, project TMED550." />
 );
 
 /** Senior year in short, with the full data book. */
@@ -20,6 +20,6 @@ export const SeniorGlance = () => (
     <a href={DATA_BOOK} target="_blank" rel="noreferrer" className="rd-pill-dark mt-6 min-h-[48px] justify-center px-5 text-[14px]">
       <FileText size={16} aria-hidden="true" /> Read the data book
     </a>
-    <p className="mt-2 text-[13px] text-muted-foreground">Project SR-TMED-003. 77 pages, PDF, about 6 MB.</p>
+    <p className="mt-2 text-[13px] text-muted-foreground">Project TMED550. 77 pages, PDF, about 6 MB.</p>
   </GlanceCard>
 );

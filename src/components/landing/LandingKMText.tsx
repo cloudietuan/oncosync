@@ -10,7 +10,7 @@ const download = (content: string, type: string, name: string) => {
   a.href = URL.createObjectURL(new Blob([content], { type }));
   a.download = name;
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => URL.revokeObjectURL(a.href), 30_000); // Safari cancels the save if this runs straight away
 };
 
 export const useDefaultKM = (): KMFigureData | null => useGroup('gse62452');

@@ -101,5 +101,5 @@ export function download(content: string | Blob, type: string, name: string) {
   a.href = URL.createObjectURL(content instanceof Blob ? content : new Blob([content], { type }));
   a.download = name;
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 0);
+  setTimeout(() => URL.revokeObjectURL(a.href), 30_000); // Safari cancels the save if this runs straight away
 }

@@ -175,7 +175,7 @@ const Analysis = ({ expr, setExpr, clin, setClin }: AnalysisProps) => {
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     a.download = `oncosync_km_${targetGene}_${kmConfig.cutoff}.csv`;
     a.click();
-    URL.revokeObjectURL(a.href);
+    setTimeout(() => URL.revokeObjectURL(a.href), 30_000); // Safari cancels the save if this runs straight away
   };
 
   return (
