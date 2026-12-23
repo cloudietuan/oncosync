@@ -52,7 +52,7 @@ export function CarScene() {
   const chip = 'inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
   return (
-    <figure className="rd-solid min-w-0 overflow-hidden p-3">
+    <figure className="rd-solid h-full min-w-0 overflow-hidden p-3">
       <div ref={box} className="overflow-hidden rounded-[20px] bg-[#2F5FC4]">
         <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} onClick={tap} className="block w-full cursor-pointer" role="img"
           aria-label="Our track from above, a black lane with white edges and a yellow middle. A small car follows the lane by itself.">

@@ -108,7 +108,7 @@ export function NextUp({ screens, tab, setTab }: { screens: readonly Screen[]; t
   const i = screens.findIndex(s => s.tab === tab);
   const next = screens[i + 1];
   const label = next ? next.label : 'About the project';
-  const blurb = next ? next.blurb : 'Where this came from: my senior science fair project.';
+  const blurb = next ? next.blurb : 'Where this came from: our senior science fair project.';
   const num = next ? next.num : '→';
   const Icon = next ? next.icon : Info;
   return (

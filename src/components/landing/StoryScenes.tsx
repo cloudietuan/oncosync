@@ -53,7 +53,7 @@ export function KeyboardScene() {
   const size = hit.mv / 1.47;
 
   return (
-    <figure className="rd-solid min-w-0 overflow-hidden p-3">
+    <figure className="rd-solid h-full min-w-0 overflow-hidden p-3">
       <div ref={box} className="relative overflow-hidden rounded-[20px] bg-gradient-to-b from-[#CFE0FF] to-[#EAF0FB]">
         <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" role="img"
           aria-label="Our keyboard cut in half. Under each key an L-shaped switch hangs above a brass piezo disc. Springs hold the key plate up. Wires run from the discs to a supercapacitor and a voltmeter.">

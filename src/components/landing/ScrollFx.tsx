@@ -5,14 +5,14 @@ import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } f
 export function Rise({ tilt = 0, className = '', children }: { tilt?: number; className?: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 66%'] });
-  const y = useTransform(scrollYProgress, [0, 1], [90, 0]);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 78%'] });
+  const y = useTransform(scrollYProgress, [0, 1], [60, 0]);
   const rotate = useTransform(scrollYProgress, [0, 1], [tilt, 0]);
   const scale = useTransform(scrollYProgress, [0, 1], [0.93, 1]);
-  const opacity = useTransform(scrollYProgress, v => 0.2 + 0.8 * Math.min(1, v / 0.6));
+  const opacity = useTransform(scrollYProgress, v => 0.6 + 0.4 * Math.min(1, v / 0.6));
   return (
     <div ref={ref} className={`min-w-0 ${className}`}>
-      {reduce ? children : <motion.div style={{ y, rotate, scale, opacity }}>{children}</motion.div>}
+      {reduce ? children : <motion.div className="h-full" style={{ y, rotate, scale, opacity }}>{children}</motion.div>}
     </div>
   );
 }

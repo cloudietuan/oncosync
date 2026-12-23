@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { geoSummary as geo } from '@/data/gse62452';
 import { PatientStrip } from '@/components/rd/PatientStrip';
 import { ArrowUpRight, Database } from 'lucide-react';
@@ -83,8 +84,8 @@ const ResultCard = ({ onOpen }: { onOpen: () => void }) => {
   );
 };
 
-const Note = ({ title, items, tone }: { title: string; items: string[]; tone: 'glass' | 'ink' }) => (
-  <article className={`${tone === 'ink' ? 'rd-ink' : 'rd-glass'} rd-lift h-full p-5 sm:p-6`}>
+const Note = ({ title, items, tone, children }: { title: string; items: string[]; tone: 'glass' | 'ink'; children?: React.ReactNode }) => (
+  <article className={`${tone === 'ink' ? 'rd-ink' : 'rd-glass'} rd-lift flex h-full flex-col p-5 sm:p-6`}>
     <h2 className="rd-dot-label text-[20px]">{title}</h2>
     <ol className="mt-4 space-y-3">
       {items.map((t, i) => (
@@ -94,6 +95,7 @@ const Note = ({ title, items, tone }: { title: string; items: string[]; tone: 'g
         </li>
       ))}
     </ol>
+    {children}
   </article>
 );
 
@@ -141,7 +143,7 @@ const Overview = ({ setTab }: OverviewProps) => {
             </dl>
           </article>
         </RevealItem>
-        <RevealItem><Note tone="glass" title="What I found" items={[
+        <RevealItem><Note tone="glass" title="What we found" items={[
           r && r.logRank.p >= 0.05 ? `At the median split the curves do not separate clearly (log-rank p ${r.logRank.p.toFixed(2)}).` : 'See the survival screen for the current split.',
           r ? `High APOC1 had a hazard ratio of ${r.hrGroup.toFixed(2)}, but the 95% interval runs from ${r.hrGroupCI[0].toFixed(2)} to ${r.hrGroupCI[1].toFixed(2)}, so it could be no effect.` : 'Hazard ratio loading.',
           `${geo.eligible} patients is a small cohort. One dataset cannot settle this either way.`,
@@ -155,10 +157,14 @@ const Overview = ({ setTab }: OverviewProps) => {
           </section>
         </RevealItem>
         <RevealItem><Note tone="glass" title="What's next" items={[
-          'Repeat the test in a second, independent cohort.',
+          'Repeat the test in other patient groups. We did that with five more.',
           'Fix the cutpoint before looking, not after.',
           'Adjust for stage and age where the data have them.',
-        ]} /></RevealItem>
+        ]}>
+          <div className="mt-auto pt-5">
+            <Link to="/about#now" className="rd-pill-light flex min-h-[44px] w-full items-center justify-center gap-2 px-4 text-[14px]">See all six groups <ArrowUpRight size={15} aria-hidden="true" /></Link>
+          </div>
+        </Note></RevealItem>
       </RevealGrid>
 
       {/* 03: the cohort itself, one stalk per patient. */}

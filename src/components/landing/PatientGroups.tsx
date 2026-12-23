@@ -3,7 +3,7 @@ import { GROUPS, analyseGroup, combined, type GroupKey } from './groups';
 /** Picks which patient group is on screen. */
 export function GroupSwitch({ value, onChange }: { value: GroupKey; onChange: (k: GroupKey) => void }) {
   return (
-    <div role="group" aria-label="Patient group" className="grid w-full max-w-3xl grid-cols-3 gap-1 rounded-[28px] border border-white/80 bg-white/70 p-1 sm:grid-cols-6">
+    <div role="group" aria-label="Patient group" className="grid w-full grid-cols-3 gap-1 rounded-[28px] border border-white/80 bg-white/70 p-1 sm:grid-cols-6">
       {GROUPS.map(g => (
         <button key={g.key} type="button" aria-pressed={value === g.key} onClick={() => onChange(g.key)}
           className={`min-h-[56px] min-w-0 rounded-[24px] px-2 text-[14px] font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${value === g.key ? 'bg-[#1E1C1B] text-white' : 'hover:bg-white'}`}>

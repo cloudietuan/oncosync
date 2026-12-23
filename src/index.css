@@ -993,6 +993,11 @@ body { font-weight: 400; }
 .shelf-door::before { content: ''; position: absolute; inset: 0; z-index: -2; background: linear-gradient(transparent 38%, rgba(18,14,16,.9) 76%, rgba(18,14,16,.96)); }
 .shelf-door::after { content: ''; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0, rgba(255,255,255,0) 14px, rgba(30,20,30,.24) 27px, rgba(255,255,255,.3) 28px), var(--blob); transition: opacity .6s .1s, transform .75s cubic-bezier(.66,0,.18,1); transform-origin: left; }
 .shelf-door[aria-selected='true']::after { opacity: 0; transform: scaleX(0); }
+.shelf-art { position: absolute; z-index: -3; inset: 0; display: flex; flex-direction: column; justify-content: space-evenly; padding: 26px 0 32%; background: var(--blob); }
+.shelf-art > span { position: relative; height: 9%; margin: 0 26px; border-radius: 99px; background: rgba(255,255,255,.12); }
+.shelf-art > i { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: 0; background: rgba(255,255,255,.6); }
+.shelf-art b { position: absolute; top: 36%; bottom: 36%; border-radius: 9px; background: rgba(255,255,255,.6); }
+.shelf-art em { position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%; translate: -50% -50%; background: #DDF247; }
 .shelf-num { position: absolute; left: 0; right: 0; top: 22px; text-align: center; font-size: 40px; line-height: 1; text-shadow: 0 1px 10px rgba(30,20,30,.55); transition: opacity .3s; }
 .shelf-door[aria-selected='true'] .shelf-num { opacity: 0; }
 .shelf-name { position: absolute; left: 50%; bottom: 24px; writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); white-space: nowrap; font-size: 20px; font-weight: 500; text-shadow: 0 1px 8px rgba(30,20,30,.6); transition: opacity .3s; }

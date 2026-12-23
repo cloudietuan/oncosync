@@ -39,7 +39,14 @@ export function StainQuiz() {
         )}
       </div>
 
-      {round < 0 && <button type="button" onClick={() => go(0)} className={`${big} mt-6 !bg-[var(--rd-lime)] !text-[#1E1C1B]`}><Microscope size={17} aria-hidden="true" />Start</button>}
+      {round < 0 && (
+        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-5">
+          <button type="button" onClick={() => go(0)} className={`${big} !bg-[var(--rd-lime)] !text-[#1E1C1B]`}><Microscope size={17} aria-hidden="true" />Start</button>
+          <span aria-hidden="true" className="grid min-w-[240px] flex-1 grid-cols-6 gap-2 sm:gap-4">
+            {QUIZ.map((s, i) => <img key={s.id} src={photo(i)} alt="" loading="lazy" className="aspect-square w-full rounded-full object-cover ring-1 ring-white/20" />)}
+          </span>
+        </div>
+      )}
 
       {q && (
         <div className="mt-6 grid items-center gap-6 md:grid-cols-[minmax(0,460px)_minmax(0,1fr)] md:gap-10">

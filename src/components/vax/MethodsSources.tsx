@@ -171,10 +171,10 @@ const MethodsSources = () => {
   const toc: [string, string][] = [
     [ids.data, 'Data provenance'],
     [ids.geo, 'About GSE62452'],
-    [ids.stats, 'Statistical methods'],
     [ids.releases, 'Releases'],
-    [ids.defaults, 'Figure defaults'],
     [ids.clinical, 'Clinical scales'],
+    [ids.stats, 'Statistical methods'],
+    [ids.defaults, 'Figure defaults'],
     [ids.verify, 'How it is checked'],
     [ids.refs, 'References'],
   ];
@@ -228,7 +228,7 @@ const MethodsSources = () => {
         </p>
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
           {datasets.map(d => (
-            <div key={d.name} className={`rounded-[22px] p-4 space-y-2 min-w-0 ${d.kind === 'fictional' ? 'fiction-frame' : 'bg-white/70 border border-white'}`}>
+            <div key={d.name} className={`rounded-[22px] p-4 space-y-2 min-w-0 sm:[&:last-child:nth-child(odd)]:col-span-2 md:[&:last-child:nth-child(odd)]:col-span-1 lg:[&:last-child:nth-child(odd)]:col-span-2 ${d.kind === 'fictional' ? 'fiction-frame' : 'bg-white/70 border border-white'}`}>
               <DataBadge kind={d.kind} />
               <p className="font-semibold text-[14px]">{d.name}</p>
               <p className="text-[13px] text-muted-foreground leading-relaxed">{d.what}</p>
@@ -258,36 +258,48 @@ const MethodsSources = () => {
           <p>APOC1 is on a different scale in every study, so patients are never pooled. The average on the figure combines the six finished hazard ratios with a DerSimonian-Laird random effects model. We added it after seeing the six results. All six groups appear on the home and story pages. The workspace uses GSE62452.</p>
         </Section>
 
-        <Section id={ids.releases} n="03" title="Releases" lead="and change log">
-          <p className="text-[13px] text-muted-foreground">
-            Every figure and export carries a release label so results can be traced to the exact data version.
-          </p>
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Data releases table, scrollable">
-            <table className="text-[13px]">
-              <thead><tr><th scope="col">Dataset</th><th scope="col">Release</th><th scope="col">Date</th></tr></thead>
-              <tbody>
-                {Object.values(DATASETS).filter(d => d.key !== 'simulated' && d.key !== 'hypothetical').map(d => (
-                  <tr key={d.key}>
-                    <td className="font-medium align-top">{d.name}</td>
-                    <td className="align-top whitespace-nowrap">{d.release}</td>
-                    <td className="align-top whitespace-nowrap">{d.date}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <ol className="space-y-2 text-[13px]">
-            {GSE62452_CHANGELOG.map(c => (
-              <li key={c.release} className="rounded-[18px] bg-white/70 p-3">
-                <p className="font-medium">{c.release} · {c.date} <span className="font-normal text-muted-foreground">(commit {c.commit})</span></p>
-                <p className="mt-1 text-muted-foreground">{c.summary}</p>
+        <div className="flex min-w-0 flex-col gap-4">
+          <Section id={ids.releases} n="03" title="Releases" lead="and change log">
+            <p className="text-[13px] text-muted-foreground">
+              Every figure and export carries a release label so results can be traced to the exact data version.
+            </p>
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Data releases table, scrollable">
+              <table className="text-[13px]">
+                <thead><tr><th scope="col">Dataset</th><th scope="col">Release</th><th scope="col">Date</th></tr></thead>
+                <tbody>
+                  {Object.values(DATASETS).filter(d => d.key !== 'simulated' && d.key !== 'hypothetical').map(d => (
+                    <tr key={d.key}>
+                      <td className="font-medium align-top">{d.name}</td>
+                      <td className="align-top whitespace-nowrap">{d.release}</td>
+                      <td className="align-top whitespace-nowrap">{d.date}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <ol className="space-y-2 text-[13px]">
+              {GSE62452_CHANGELOG.map(c => (
+                <li key={c.release} className="rounded-[18px] bg-white/70 p-3">
+                  <p className="font-medium">{c.release} · {c.date} <span className="font-normal text-muted-foreground">(commit {c.commit})</span></p>
+                  <p className="mt-1 text-muted-foreground">{c.summary}</p>
+                </li>
+              ))}
+            </ol>
+          </Section>
+
+          <Section id={ids.clinical} n="04" title="Clinical scales" lead="and thresholds" className="grow">
+            <ul className="list-disc pl-5 space-y-2 text-[13px]">
+              <li>
+                <strong>CTCAE v5.0.</strong> The practice safety notes in Start here use Grade 1–3 labels. Real CTCAE grading is term-specific (Grades 1–5, with defined criteria per adverse event), so this is a simplification for demonstration.
               </li>
-            ))}
-          </ol>
-        </Section>
+              <li><strong>Median split.</strong> The Survival screen splits at the median by default because it is pre-specified. Other cutoffs are for exploring and their p-values are not adjusted for cutpoint selection.</li>
+              <li><strong>Stage</strong> is coded as an ordinal 1–4 trend in Cox models, which is a simplification.</li>
+            </ul>
+          </Section>
+        </div>
       </div>
 
-      <Section id={ids.stats} n="04" title="Statistical methods," lead="assumptions and limits">
+      <Section id={ids.stats} n="05" title="Statistical methods," lead="assumptions and limits">
         <p className="text-[13px] text-muted-foreground">
           All computations run in your browser (src/lib/statistics.ts). Unless stated, tests are two-sided, α = 0.05, and p-values are not adjusted for multiple comparisons.
         </p>
@@ -316,7 +328,7 @@ const MethodsSources = () => {
       </Section>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Section id={ids.defaults} n="05" title="Figure" lead="defaults">
+        <Section id={ids.defaults} n="06" title="Figure" lead="defaults">
           <p className="text-[13px] text-muted-foreground">
             The reference configuration. “Use documented defaults” on the Survival screen restores it.
           </p>
@@ -327,27 +339,17 @@ const MethodsSources = () => {
           </div>
         </Section>
 
-        <Section id={ids.clinical} n="06" title="Clinical scales" lead="and thresholds">
-          <ul className="list-disc pl-5 space-y-2 text-[13px]">
-            <li>
-              <strong>CTCAE v5.0.</strong> The practice safety notes in Start here use Grade 1–3 labels. Real CTCAE grading is term-specific (Grades 1–5, with defined criteria per adverse event), so this is a simplification for demonstration.
-            </li>
-            <li><strong>Median split.</strong> The Survival screen splits at the median by default because it is pre-specified. Other cutoffs are for exploring and their p-values are not adjusted for cutpoint selection.</li>
-            <li><strong>Stage</strong> is coded as an ordinal 1–4 trend in Cox models, which is a simplification.</li>
-          </ul>
+        <Section id={ids.verify} n="07" title="How the code" lead="is checked">
+          <p className="text-[13px]">
+            Unit tests (Vitest; src/lib/statistics.test.ts) check the statistics against hand-worked examples, chi-square / t / normal critical values,
+            and published reference results for the classic AML maintenance-chemotherapy dataset (log-rank χ² ≈ 3.4, p ≈ 0.065; Breslow Cox coefficient ≈ 0.90, SE ≈ 0.51, matching R’s survival package).
+            Run <code className="rounded bg-white/70 px-1">npm test</code> to reproduce.
+          </p>
+          <p className="text-[13px]">
+            <strong>Privacy.</strong> The app has no backend. Uploaded files stay in this browser tab and are never transmitted. Only your last screen and Start here role are saved, in localStorage.
+          </p>
         </Section>
       </div>
-
-      <Section id={ids.verify} n="07" title="How the code" lead="is checked">
-        <p className="text-[13px]">
-          Unit tests (Vitest; src/lib/statistics.test.ts) check the statistics against hand-worked examples, chi-square / t / normal critical values,
-          and published reference results for the classic AML maintenance-chemotherapy dataset (log-rank χ² ≈ 3.4, p ≈ 0.065; Breslow Cox coefficient ≈ 0.90, SE ≈ 0.51, matching R’s survival package).
-          Run <code className="rounded bg-white/70 px-1">npm test</code> to reproduce.
-        </p>
-        <p className="text-[13px]">
-          <strong>Privacy.</strong> The app has no backend. Uploaded files stay in this browser tab and are never transmitted. Only your last screen and Start here role are saved, in localStorage.
-        </p>
-      </Section>
 
       <Section id={ids.refs} n="08" title="References">
         <ol className="list-decimal pl-5 space-y-1.5 text-[13px]">

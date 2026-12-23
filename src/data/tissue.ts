@@ -33,4 +33,9 @@ export const QUIZ: QuizSlide[] = [
 const detected = TISSUE_PATIENTS.filter(p => p.reading !== 'Not detected'), missing = TISSUE_PATIENTS.filter(p => p.reading === 'Not detected');
 /** Chance that a random tumour read as stained measures browner than a random one read as not detected (AUC). */
 export const rankAgreement = () => detected.reduce((s, a) => s + missing.reduce((t, b) => t + (a.share > b.share ? 1 : a.share === b.share ? 0.5 : 0), 0), 0) / (detected.length * missing.length);
+/** The middle patient for each reading a pathologist gave. */
+export const typicalShare = (['High', 'Medium', 'Low', 'Not detected'] as const).map(reading => {
+  const s = TISSUE_PATIENTS.filter(p => p.reading === reading).map(p => p.share).sort((a, b) => a - b), m = s.length >> 1;
+  return { reading, n: s.length, share: s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 };
+});
 export const pancreas = TISSUE_PATIENTS.filter(p => p.cancer === 'Pancreatic cancer');

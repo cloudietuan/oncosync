@@ -107,7 +107,7 @@ export function SolarScene() {
   const gap = Math.max(Math.abs(power.right - power.left), Math.abs(power.top - power.bottom));
 
   return (
-    <figure className="rd-solid min-w-0 overflow-hidden p-3">
+    <figure className="rd-solid h-full min-w-0 overflow-hidden p-3">
       <div ref={box} onPointerMove={onPointerMove} onPointerDown={onPointerMove} onPointerLeave={() => { held.current = false; }}
         className="cursor-crosshair touch-pan-y overflow-hidden rounded-[20px] bg-gradient-to-b from-[#BFD7FF] to-[#FFE6CF]">
         <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" role="img"

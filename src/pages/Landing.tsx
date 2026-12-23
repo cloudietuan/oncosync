@@ -16,9 +16,11 @@ import { GUEST_LINE, StoryOpening, useOpening } from '@/components/landing/Story
 import { usePointerFX, ScrollProgress, TopFade } from '@/components/rd/Interact';
 import { Storyline } from '@/components/landing/Storyline';
 import { TeamPhoto } from '@/components/landing/TeamPhoto';
-import { GROUPS, PATIENTS_CHECKED } from '@/components/landing/groups';
+import { GROUPS, PATIENTS_CHECKED, analyseGroup } from '@/components/landing/groups';
 
 const exampleHref = `/app?${new URLSearchParams({ tab: '3', ...kmToParams(DEFAULT_KM_CONFIG) }).toString()}`;
+
+const significant = GROUPS.filter(g => analyseGroup(g.key)!.logRank.p < 0.05).length;
 
 const limitations = [
   `Source: ${DATASETS.gse62452.name}. Of ${geo.tumors} tumours, ${geo.eligible} have complete follow-up (${geo.events} events and ${geo.censored} censored).`,
@@ -37,7 +39,7 @@ const methods = [
 const reveal = {
   initial: { opacity: 0, y: 24 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-60px' },
+  viewport: { once: true },
   transition: { duration: 0.6, ease: [0.2, 0.8, 0.2, 1] as const },
 };
 
@@ -50,13 +52,13 @@ const SectionHead = ({ n, title, sub, id }: { n: string; title: string; sub?: st
 );
 
 const Step = ({ n, id, title, icon: Icon, children, wide = false }: { n: number; id: string; title: string; icon: LucideIcon; children: React.ReactNode; wide?: boolean }) => (
-  <motion.section {...reveal} transition={{ ...reveal.transition, delay: n * 0.06 }} aria-labelledby={id} className={`rd-glass rd-lift min-w-0 rounded-[28px] p-6 sm:p-7 ${wide ? 'md:col-span-2' : ''}`}>
+  <motion.section {...reveal} transition={{ ...reveal.transition, delay: n * 0.06 }} aria-labelledby={id} className={`rd-glass rd-lift flex min-w-0 flex-col rounded-[28px] p-6 sm:p-7 ${wide ? 'md:col-span-2' : ''}`}>
     <div className="flex items-center justify-between gap-3">
       <span className="rd-chip !pl-1.5"><span className="rd-chip-dot">{n}</span>Step {n}</span>
       <span className="grid h-10 w-10 place-items-center rounded-full bg-white/80" aria-hidden="true"><Icon size={17} strokeWidth={1.75} /></span>
     </div>
     <h3 id={id} className="mt-4 text-[24px] font-light tracking-[-0.02em]">{title}</h3>
-    <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-muted-foreground">{children}</div>
+    <div className="mt-3 flex grow flex-col gap-3 text-[15px] leading-relaxed text-muted-foreground">{children}</div>
   </motion.section>
 );
 
@@ -117,12 +119,19 @@ const Landing = () => {
       <section id="study-brief" aria-labelledby="brief-title" className="scroll-mt-24 max-w-6xl mx-auto pt-24 sm:pt-36 pb-16">
         <SectionHead n="+" id="brief-title" title="Study" sub="brief" />
         <div className="grid md:grid-cols-2 gap-4 sm:gap-5">
-          <Step n={1} id="brief-question" title="Question" icon={ClipboardList}>
+          <Step n={1} id="brief-question" title="Question" icon={ClipboardList} wide>
+            <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
             <p>
               In six public pancreatic ductal adenocarcinoma cohorts, does higher APOC1 go with shorter overall survival? This is a
               first screen before considering APOC1 as a vaccine target. We made the two parts of the vaccine in the lab (Qβ virus-like particles and an APOC1 peptide), but
               had not joined or tested them.
             </p>
+            <dl className="grid grid-cols-3 gap-3 text-foreground sm:gap-6">
+              {([[PATIENTS_CHECKED, 'patients checked'], [GROUPS.length, 'separate groups'], [significant, 'with a clear link']] as const).map(([n, l]) => (
+                <div key={l} className="flex flex-col-reverse justify-end gap-2"><dt className="text-[13px] leading-snug text-muted-foreground sm:text-[14px]">{l}</dt><dd className="rd-dot text-[42px] leading-none sm:text-[72px]">{n}</dd></div>
+              ))}
+            </dl>
+            </div>
           </Step>
 
           <Step n={2} id="brief-result" title="The result" icon={BarChart3}>
@@ -136,13 +145,13 @@ const Landing = () => {
           </Step>
 
           <Step n={3} id="brief-limits" title="Limitations" icon={TriangleAlert}>
-            <ul className="list-disc space-y-2 pl-5">
-              {limitations.map(l => <li key={l}>{l}</li>)}
+            <ul className="flex grow flex-col">
+              {limitations.map(l => <li key={l} className="flex grow items-center border-t border-foreground/10 py-3">{l}</li>)}
             </ul>
           </Step>
 
-          <Step n={4} id="brief-methods" title="Methods and downloads" icon={BookOpenText}>
-            <dl className="grid gap-2">
+          <Step n={4} id="brief-methods" title="Methods and downloads" icon={BookOpenText} wide>
+            <dl className="grid gap-2 md:grid-cols-3">
               {methods.map(([name, detail]) => (
                 <div key={name} className="rounded-2xl bg-white/70 p-3">
                   <dt className="font-medium text-[14px] text-foreground">{name}</dt>
@@ -154,7 +163,7 @@ const Landing = () => {
               Statistics are unit-tested against reference results, including R’s survival package on the classic AML dataset.
             </p>
             <LandingDownloads />
-            <Link to="/methods" className="inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-medium text-foreground hover:underline underline-offset-2">
+            <Link to="/methods" className="inline-flex min-h-[44px] items-center gap-1.5 self-start text-[15px] font-medium text-foreground hover:underline underline-offset-2">
               Full methods, sources and data change log <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </Step>

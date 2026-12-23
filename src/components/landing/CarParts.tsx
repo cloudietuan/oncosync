@@ -31,7 +31,7 @@ export function CarParts() {
   const at = (dy: number) => `translate(0 ${dy.toFixed(1)})`;
 
   return (
-    <figure className="rd-solid min-w-0 overflow-hidden p-3">
+    <figure className="rd-solid h-full min-w-0 overflow-hidden p-3">
       <div ref={box} className="overflow-hidden rounded-[20px] bg-gradient-to-b from-[#FFF3C4] to-[#F6D23B]">
         <svg viewBox="0 0 400 300" className="block w-full" role="img"
           aria-label="Side view of our car. Solar panels sit on a clear cover, above the Arduino, the batteries and supercapacitor, the wheels, and the sensors at the front.">

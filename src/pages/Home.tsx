@@ -13,7 +13,7 @@ import { DEATHS, GROUPS, PATIENTS_CHECKED, useGroup, type GroupKey } from '@/com
 
 const HERO_HELIX = { turns: 2.2, amp: 10, rungs: 16, width: 3.2, pad: 6 };
 
-const rise = (d = 0) => ({ initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.25 }, transition: { duration: 0.6, delay: d, ease: [0.2, 0.8, 0.2, 1] as const } });
+const rise = (d = 0) => ({ initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.05 }, transition: { duration: 0.6, delay: d, ease: [0.2, 0.8, 0.2, 1] as const } });
 
 const Screen = ({ to, num, icon: Icon, title, desc, tone, photo }: { to: string; num: string; icon: LucideIcon; title: string; desc: string; tone: string; photo?: string }) => (
   <Link to={to} className={`group ${tone} rd-tilt relative isolate flex h-full overflow-hidden min-h-[140px] sm:min-h-[190px] flex-col p-5 sm:p-6`}>
@@ -94,9 +94,9 @@ const Home = () => {
 
         {/* The analysis itself, playable. */}
         <section id="how" aria-labelledby="how-title" className="mx-auto max-w-6xl scroll-mt-24 px-3 pt-20 sm:px-6 sm:pt-28">
-          <motion.div {...rise()} className="px-1">
+          <motion.div {...rise()} className="grid gap-x-12 gap-y-4 px-1 lg:grid-cols-[1.25fr_1fr] lg:items-end">
             <h2 id="how-title" className="rd-display max-w-[16ch] text-[38px] sm:text-[60px]">Watch it happen, then try to break it.</h2>
-            <p className="mt-4 max-w-[56ch] text-[16px] leading-relaxed text-muted-foreground">
+            <p className="max-w-[56ch] text-[16px] leading-relaxed text-muted-foreground lg:pb-2">
               These are real people from six public studies. Pick a group and press play to follow them through the study. Then drag the cutoff between high and low APOC1 and see if you can make the difference look real.
             </p>
           </motion.div>

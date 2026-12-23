@@ -42,12 +42,12 @@ export const OtherGroupsResult = () => {
     <>
       <p className="text-[15px] leading-relaxed">The same test on five more separate groups:</p>
       <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Results for the other patient groups, scrollable">
-        <table className="w-full text-[13px] tabular-nums">
+        <table className="w-full text-[13px] tabular-nums max-lg:[&_:is(th,td)]:!pl-0 max-lg:[&_:is(th,td)]:!pr-2 max-lg:[&_:is(th,td):last-child]:!pr-0 max-lg:[&_th]:!normal-case max-lg:[&_th]:!tracking-normal">
           <thead><tr>{['Study', 'Patients', 'Hazard ratio (95% CI)', 'p'].map(h => <th key={h} scope="col" className="py-1.5 pr-3 text-left font-medium text-foreground">{h}</th>)}</tr></thead>
           <tbody>
             {GROUPS.slice(1).map(g => {
               const r = analyseGroup(g.key)!;
-              return <tr key={g.key} className="border-t border-foreground/10"><td className="whitespace-nowrap py-1.5 pr-3">{g.source}</td><td className="pr-3">{r.n}</td><td className="whitespace-nowrap pr-3">{r.hrGroup.toFixed(2)} ({r.hrGroupCI[0].toFixed(2)} to {r.hrGroupCI[1].toFixed(2)})</td><td>{r.logRank.p.toFixed(3)}</td></tr>;
+              return <tr key={g.key} className="border-t border-foreground/10"><td className="whitespace-nowrap py-1.5 pr-3">{g.source}</td><td className="pr-3">{r.n}</td><td className="py-1.5 pr-3">{r.hrGroup.toFixed(2)} <span className="whitespace-nowrap">({r.hrGroupCI[0].toFixed(2)} to {r.hrGroupCI[1].toFixed(2)})</span></td><td>{r.logRank.p.toFixed(3)}</td></tr>;
             })}
           </tbody>
         </table>

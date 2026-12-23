@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Flame, ImageUp, Layers, MapPin, RotateCcw, SearchCheck, SquareSplitHorizontal, X } from 'lucide-react';
 import { DEFAULT_CUTOFF, brownestSpot, stainedShare } from '@/lib/stain';
-import { HPA_URL, TISSUE_PATIENTS, TISSUE_SAMPLES, rankAgreement } from '@/data/tissue';
+import { HPA_URL, TISSUE_PATIENTS, TISSUE_SAMPLES, rankAgreement, typicalShare } from '@/data/tissue';
 import { LightField } from '@/components/rd/LightField';
 import { PatientPlot } from './PatientPlot';
 import { StainQuiz } from './StainQuiz';
@@ -143,7 +143,7 @@ const TissueScreen = () => {
             {problem && <p role="alert" className="mt-2 text-[13px] font-medium text-[#A32A12]">{problem}</p>}
           </section>
 
-          <section aria-labelledby="read-title" className="rd-glass flex-1 p-5 sm:p-6">
+          <section aria-labelledby="read-title" className="rd-glass flex flex-1 flex-col p-5 sm:p-6">
             <h2 id="read-title" className="text-[13px] text-muted-foreground">{sample ? `${sample.name} · ${sample.person}` : file!.name}</h2>
             <p className="mt-2 flex items-end gap-3"><span className="rd-dot text-[68px] sm:text-[84px]">{pct(total)}</span><span className="pb-2 text-[14px] leading-tight">of the tissue<br />is brown</span></p>
             {slide?.warning && file && <p role="alert" className="mt-3 rounded-2xl bg-[#FBE3D8] p-3 text-[13.5px] text-[#7A230F]">{WARN[slide.warning]}</p>}
@@ -153,6 +153,19 @@ const TissueScreen = () => {
                 <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{sample.note}</p>
               </>
             ) : <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">Look at where the brown is. Brown inside the tumour cells is what counts. Brown in blood or empty gaps does not.</p>}
+            <div className="mt-auto pt-6">
+              <h3 className="border-t border-foreground/10 pt-5 text-[14px] font-medium">How brown is a typical tumour?</h3>
+              <dl className="mt-3 space-y-3">
+                {typicalShare.map(t => (
+                  <div key={t.reading} className="grid grid-cols-[112px_minmax(0,1fr)_40px] items-center gap-3 text-[13px]">
+                    <dt className="leading-tight">{t.reading}<span className="block text-[12px] text-muted-foreground">{t.n} {t.n === 1 ? 'patient' : 'patients'}</span></dt>
+                    <dd aria-hidden="true" className="relative h-3 rounded-full bg-black/[.06]"><span className="absolute inset-y-0 left-0 rounded-full bg-[#8A5A3C]" style={{ width: `${t.share * 100}%` }} />{standard && total !== null && <span className="absolute -inset-y-1.5 w-0.5 bg-[#3F51C8] transition-[left] duration-300 motion-reduce:transition-none" style={{ left: `${total * 100}%` }} />}</dd>
+                    <dd className="text-right tabular-nums">{pct(t.share)}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-3 text-[12.5px] leading-relaxed text-muted-foreground">{standard ? 'Grouped by what the pathologist said. The blue line is this photo.' : 'Measured at the 0.20 cutoff. Reset it to compare this photo.'}</p>
+            </div>
           </section>
         </div>
       </div>
@@ -165,9 +178,9 @@ const TissueScreen = () => {
           <p className="mb-5 mt-1.5 text-[14px] text-muted-foreground">{standard ? 'Each dot is one person. The rows are what a pathologist said.' : 'The dots were measured at 0.20. Reset the cutoff to compare this photo.'}</p>
           <PatientPlot share={standard ? total : null} />
         </section>
-        <section aria-labelledby="limit-title" className="rd-ink p-5 sm:p-7">
+        <section aria-labelledby="limit-title" className="rd-ink flex flex-col p-5 sm:p-7">
           <h2 id="limit-title" className="text-[24px] font-light tracking-tight">What this can't do</h2>
-          <ul className="mt-4 space-y-3.5 text-[14.5px] leading-relaxed text-white/80">
+          <ul className="mt-4 flex grow flex-col justify-between gap-3.5 text-[14.5px] leading-relaxed text-white/80">
             <li><b className="font-medium text-white">It only reads APOC1 stains.</b> The slide has to be stained with an APOC1 antibody that turns brown. A CT, an MRI or a normal pink H&amp;E slide won't show APOC1.</li>
             <li><b className="font-medium text-white">It finds brown, not tumour.</b> Blood plasma has APOC1 in it too. Pick the tricky pancreas sample to see how that can fool it.</li>
             <li><b className="font-medium text-white">It won't say yes or no.</b> A tumour the pathologist called stained came out browner than one they didn't {Math.round(rankAgreement() * 100)} times out of 100. That's decent, but it isn't a diagnosis.</li>
