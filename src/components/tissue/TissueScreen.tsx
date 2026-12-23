@@ -87,7 +87,7 @@ const TissueScreen = () => {
           </div>
           {view === 'split' ? <p className="mt-4 text-center text-[13px] text-white/70">Photo on the left, stain on the right. Drag the line.</p> : (
             <>
-              <p className="mt-4 text-center text-[13px] text-white/70"><span className="hidden [@media(hover:hover)]:inline">Move your cursor to look around. Click to hold the magnifier still, click again to let go.</span><span className="[@media(hover:hover)]:hidden">Drag the magnifier, or tap a spot to send it there.</span></p>
+              <p className="mt-4 text-center text-[13px] text-white/70"><span className="hidden [@media(hover:hover)]:inline">Move your cursor to look around. Click to hold the magnifier still, click again to let go.</span><span className="[@media(hover:hover)]:hidden">Slide your finger over the photo. The magnifier floats above it so you can see. Tap a spot to send it there, pinch to zoom.</span></p>
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                 <ZoomButtons zoom={zoom} onZoom={setZoom} />
                 <div role="group" aria-label="Magnifier size" className={group}>{SIZES.map(([l, name, v]) => <button key={l} type="button" aria-label={name} aria-pressed={size === v} onClick={() => setSize(v)} className={`min-w-[44px] ${seg(size === v)}`}>{l}</button>)}</div>

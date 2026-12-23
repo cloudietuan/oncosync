@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { PhoneMenu } from '@/components/rd/PhoneMenu';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { Object3D } from '@/components/rd/Clay';
 
@@ -40,8 +41,9 @@ const OUT: string[] = [
 
 const ProductionAccess = () => (
   <div className="min-h-screen bg-background">
-    <header className="h-14 px-4 sm:px-6 flex items-center gap-3 border-b border-foreground/5 sticky top-0 bg-background/95 backdrop-blur z-10">
+    <header className="h-16 px-4 sm:px-6 flex items-center gap-3 border-b border-foreground/5 sticky top-0 bg-background/95 backdrop-blur z-10">
       <Link to="/?tab=11" className="vax-btn-ghost min-h-[44px] -ml-2"><ArrowLeft size={16} aria-hidden="true" /> Sample workspace</Link>
+      <PhoneMenu className="ml-auto" />
     </header>
     <main id="main-content" className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
       <div className="rd-hero">

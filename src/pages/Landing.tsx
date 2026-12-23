@@ -10,8 +10,9 @@ import { LandingKMResult, LandingDownloads, OtherGroupsResult } from '@/componen
 import { DEFAULT_KM_CONFIG, kmToParams } from '@/lib/figureConfig';
 import { DATASETS } from '@/data/provenance';
 import { LogoMark, Wordmark } from '@/components/rd/Logo';
+import { PhoneMenu } from '@/components/rd/PhoneMenu';
 import { Backdrop, LightField } from '@/components/rd/LightField';
-import { StoryOpening, useOpening } from '@/components/landing/StoryOpening';
+import { GUEST_LINE, StoryOpening, useOpening } from '@/components/landing/StoryOpening';
 import { usePointerFX, ScrollProgress, TopFade } from '@/components/rd/Interact';
 import { Storyline } from '@/components/landing/Storyline';
 import { TeamPhoto } from '@/components/landing/TeamPhoto';
@@ -88,6 +89,7 @@ const Landing = () => {
           <a href="#study-brief" className="!hidden sm:!inline-flex rd-row !px-3.5">Study brief</a>
           <Link to="/methods" className="!hidden sm:!inline-flex rd-row !px-3.5">Methods</Link>
           <Link to="/app?tab=0" className="rd-pill-dark !min-h-[44px] !px-4 text-[14px]">Workspace <ArrowUpRight size={15} aria-hidden="true" /></Link>
+          <PhoneMenu />
         </nav>
       </div>
     </header>
@@ -96,7 +98,7 @@ const Landing = () => {
       {/* The three of us */}
       <section aria-labelledby="hero-title" className="mx-auto grid max-w-6xl items-center gap-10 pt-12 sm:pt-16 lg:min-h-[calc(100svh-92px)] lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:pt-6">
         <div className="px-1">
-          {guest && <p className="lux-hand mb-3 text-[44px] leading-none sm:text-[56px]">For {guest},</p>}
+          {guest && <p id={GUEST_LINE} style={{ visibility: showing ? 'hidden' : undefined }} className="lux-hand mb-3 text-[44px] leading-none sm:text-[56px]">For {guest},</p>}
           <h1 id="hero-title" className="rd-display text-[46px] sm:text-[68px] lg:text-[76px]">Three of us.<br />Four science fairs.</h1>
           <p className="mt-6 max-w-[46ch] text-[17px] leading-relaxed text-muted-foreground">
             We're Anthony, Joshua and John. We built a solar tracker, a car that drives itself and a keyboard that makes electricity. Then we tried something in cancer research. This is how it went, year by year.

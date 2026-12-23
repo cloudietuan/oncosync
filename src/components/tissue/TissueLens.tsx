@@ -11,7 +11,11 @@ export const stepZoom = (z: number, by: number) => ZOOMS[Math.max(0, Math.min(ZO
 export const REACH = 0.46;
 const TAP = 10;
 /** How long a floating lens waits after a finger lifts, in ms. */
-const REST = 2500;
+const REST = 4000;
+/** A finger that stays put this long, in ms, picks the glass up. Quicker than that might be a scroll. */
+const HOLD = 130;
+/** Clear space between a finger and the edge of the glass, in pixels. */
+const ABOVE = 26;
 
 /** Screen pixels for a box this wide, in steps so a resize doesn't redraw constantly. */
 const pixels = (el: HTMLElement | null) => Math.ceil(((el?.clientWidth ?? 0) * Math.min(window.devicePixelRatio || 1, 2)) / 50) * 50;
@@ -55,16 +59,18 @@ export interface LensHandle { /** Slides the lens to a spot, 0 to 1 across the v
 /**
  * A real tissue core with a magnifying glass on it.
  * Mouse: it follows the cursor, no pressing. Click to hold it still, click again to let go.
- * Touch: drag the glass, or tap a spot. Keyboard: arrows to move, + and - to zoom.
+ * Touch: slide sideways, or rest a finger anywhere, and the glass comes to it and floats just above it so nothing is covered. Tap to send it, pinch to zoom. Keyboard: arrows to move, + and - to zoom.
  * With `drift` it floats around by itself until someone reaches for it, then carries on from wherever they left it.
  */
 export const TissueLens = forwardRef<LensHandle, {
   slide: Slide | null; label: string; cutoff?: number; /** Sharper photo for the lens. */ detail?: Detail;
   /** Show the stain view everywhere, not just under the lens. */ whole?: boolean; /** Show only the brown stain in the lens, or the plain photo. */ stain?: boolean;
   /** Lens radius as a share of the width. */ lens?: number; drift?: boolean; zoom?: number; onZoom?: (z: number) => void; onRead?: (share: number | null) => void; children?: React.ReactNode;
-}>(function TissueLens({ slide, detail, label, cutoff = DEFAULT_CUTOFF, whole = false, stain = true, lens = 0.17, drift = false, zoom = 2, onZoom, onRead, children }, ref) {
+}>(function TissueLens({ slide, detail, label, cutoff = DEFAULT_CUTOFF, whole = false, stain = true, lens: asked = 0.17, drift = false, zoom = 2, onZoom, onRead, children }, ref) {
   const box = useRef<HTMLDivElement>(null), base = useRef<HTMLCanvasElement>(null), glass = useRef<HTMLCanvasElement>(null), knob = useRef<HTMLButtonElement>(null);
-  const at = useRef({ x: 0.6, y: 0.4 }), held = useRef<{ dx: number; dy: number } | null>(null), press = useRef<{ x: number; y: number } | null>(null);
+  const [finger] = useState(() => !!window.matchMedia?.('(hover: none) and (pointer: coarse)').matches);
+  const lens = finger ? Math.min(0.28, asked * 1.25) : asked; // small screens need a bigger glass
+  const at = useRef({ x: 0.6, y: 0.4 }), held = useRef(false), hold = useRef(0), fingers = useRef(new Map<number, { x: number; y: number }>()), pinch = useRef(0), press = useRef<{ x: number; y: number } | null>(null);
   const over = useRef(false), keyed = useRef(false), restUntil = useRef(0), target = useRef({ x: 0, y: 0 }), followId = useRef(0), dragFrom = useRef<{ x: number; y: number; wasParked: boolean } | null>(null);
   const parked = useRef(false), [isParked, setIsParked] = useState(false);
   const park = (on: boolean) => { parked.current = on; setIsParked(on); };
@@ -179,31 +185,59 @@ export const TissueLens = forwardRef<LensHandle, {
       e.preventDefault(); sum += e.deltaY;
       if (Math.abs(sum) > 18) { zoomTo.current(sum < 0 ? 1 : -1); sum = 0; }
     };
-    el.addEventListener('wheel', wheel, { passive: false });
-    return () => { io.disconnect(); el.removeEventListener('wheel', wheel); };
+    // Once the glass is in hand, the page stays put.
+    const still = (e: TouchEvent) => { if ((held.current || pinch.current) && e.cancelable) e.preventDefault(); };
+    el.addEventListener('wheel', wheel, { passive: false }); el.addEventListener('touchmove', still, { passive: false });
+    return () => { io.disconnect(); el.removeEventListener('wheel', wheel); el.removeEventListener('touchmove', still); window.clearTimeout(hold.current); };
   }, []);
 
   const where = (e: React.PointerEvent) => { const b = box.current!.getBoundingClientRect(); return { x: (e.clientX - b.left) / b.width, y: (e.clientY - b.top) / b.height }; };
   const onSample = (p: { x: number; y: number }) => Math.hypot(p.x - 0.5, p.y - 0.5) <= 0.5;
+  /** The glass sits just above the finger, so you can see what it shows. */
+  const above = (p: { x: number; y: number }) => follow(p.x, p.y - lens - ABOVE / (box.current!.clientWidth || 1));
+  const grab = (p: { x: number; y: number }, id: number) => {
+    window.clearTimeout(hold.current); press.current = null; held.current = true;
+    box.current!.setPointerCapture(id); knob.current!.dataset.lift = ''; navigator.vibrate?.(8);
+    above(p);
+  };
+  const spread = () => { const [a, b] = [...fingers.current.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   const down = (e: React.PointerEvent) => {
-    if (e.button !== 0 || !e.isPrimary) return;
+    if (e.button !== 0) return;
     const p = where(e);
     if (e.pointerType === 'mouse') { dragFrom.current = { x: e.clientX, y: e.clientY, wasParked: parked.current }; if (onSample(p)) follow(p.x, p.y); return; }
-    mine();
-    if (!knob.current!.contains(e.target as Node)) { press.current = { x: e.clientX, y: e.clientY }; return; } // might be a scroll, wait and see
-    held.current = { dx: at.current.x - p.x, dy: at.current.y - p.y };
-    box.current!.setPointerCapture(e.pointerId);
-    e.preventDefault();
-  };
-  const cancel = () => { press.current = null; if (held.current) { held.current = null; restUntil.current = performance.now() + REST; cancelAnimationFrame(drawId.current); draw(); } };
-  const move = (e: React.PointerEvent) => {
+    if (e.isPrimary) fingers.current.clear();
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    mine(); window.clearTimeout(hold.current);
+    if (fingers.current.size === 2 && onZoom) { drop(); pinch.current = spread(); return; }
     if (!e.isPrimary) return;
+    if (knob.current!.contains(e.target as Node)) { grab(p, e.pointerId); return; }
+    press.current = { x: e.clientX, y: e.clientY }; // might be a scroll, wait and see
+    if (onSample(p)) hold.current = window.setTimeout(() => { if (press.current) grab(p, e.pointerId); }, HOLD);
+  };
+  const drop = () => { window.clearTimeout(hold.current); press.current = null; if (knob.current) delete knob.current.dataset.lift; if (held.current) { held.current = false; restUntil.current = performance.now() + REST; } };
+  const cancel = (e: React.PointerEvent) => {
+    fingers.current.delete(e.pointerId);
+    if (pinch.current) { if (fingers.current.size < 2) { pinch.current = 0; restUntil.current = performance.now() + REST; } return; }
+    if (e.isPrimary) drop();
+  };
+  const move = (e: React.PointerEvent) => {
     const p = where(e);
     if (e.pointerType === 'mouse') {
       if (!(e.buttons & 1)) dragFrom.current = null;
       over.current = onSample(p);
       if (over.current && (!parked.current || dragFrom.current)) follow(p.x, p.y);
-    } else if (held.current) { at.current = inside(p.x + held.current.dx, p.y + held.current.dy); drawSoon(); }
+      return;
+    }
+    if (!fingers.current.has(e.pointerId)) return;
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch.current && fingers.current.size === 2) {
+      const now = spread(), by = now / pinch.current;
+      if (by > 1.22 || by < 0.82) { zoomTo.current(by > 1 ? 1 : -1); pinch.current = now; }
+    } else if (held.current) above(p);
+    else if (press.current) {
+      const dx = Math.abs(e.clientX - press.current.x), dy = Math.abs(e.clientY - press.current.y);
+      if (dx > 6 && dx > dy) grab(p, e.pointerId); else if (dy > TAP) window.clearTimeout(hold.current);
+    }
   };
   const leave = (e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
@@ -211,15 +245,14 @@ export const TissueLens = forwardRef<LensHandle, {
     if (drift) { keyed.current = false; park(false); }
   };
   const up = (e: React.PointerEvent) => {
-    if (!e.isPrimary) return;
     if (e.pointerType === 'mouse') {
       const from = dragFrom.current; dragFrom.current = null;
       // A plain click holds or lets go. Dragging it somewhere means leave it there.
       if (from) park(Math.hypot(e.clientX - from.x, e.clientY - from.y) < TAP ? !from.wasParked : true);
       return;
     }
-    if (press.current && Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) < TAP) { const p = where(e); restUntil.current = performance.now() + REST; glide(p.x, p.y, 240); }
-    cancel();
+    if (e.isPrimary && press.current && Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) < TAP) { const p = where(e); restUntil.current = performance.now() + REST; glide(p.x, p.y, 240); }
+    cancel(e);
   };
   const key = (e: React.KeyboardEvent) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -232,7 +265,7 @@ export const TissueLens = forwardRef<LensHandle, {
 
   return (
     <div ref={box} className="relative aspect-square w-full cursor-crosshair select-none" style={{ touchAction: 'pan-y', WebkitTouchCallout: 'none' }}
-      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={leave} onPointerCancel={cancel} onLostPointerCapture={cancel}>
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={leave} onPointerCancel={cancel} onLostPointerCapture={e => { if (e.target === e.currentTarget) cancel(e); /* picking up the glass moves the grip off a child, which isn't letting go */ }} onContextMenu={e => { if (held.current) e.preventDefault(); }}>
       <canvas ref={base} role="img" aria-label={label} className={`absolute inset-0 h-full w-full transition-opacity duration-500 ${slide ? 'opacity-100' : 'opacity-0'}`} />
       {children}
       <button ref={knob} type="button" aria-label={`Magnifier. Arrow keys move it${onZoom ? ', plus and minus zoom' : ''}.`} onKeyDown={key} data-held={isParked || undefined}

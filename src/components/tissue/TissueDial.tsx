@@ -40,7 +40,7 @@ export function TissueDial({ disc }: { disc: React.RefObject<HTMLDivElement> }) 
         </div>
       </div>
       <div className="mt-3 flex items-center justify-between gap-4">
-        <p className="flex items-start gap-2 text-[13px] leading-snug text-white/70"><Move size={14} aria-hidden="true" className="mt-0.5 shrink-0" /><span>Real {s.name.toLowerCase()}. <span className="hidden [@media(hover:hover)]:inline">Move your cursor over it to look around.</span><span className="[@media(hover:hover)]:hidden">Drag the magnifier to look around.</span> It shows only the APOC1 stain. {say}</span></p>
+        <p className="flex items-start gap-2 text-[13px] leading-snug text-white/70"><Move size={14} aria-hidden="true" className="mt-0.5 shrink-0" /><span>Real {s.name.toLowerCase()}. <span className="hidden [@media(hover:hover)]:inline">Move your cursor over it to look around.</span><span className="[@media(hover:hover)]:hidden">Slide your finger over it. The magnifier floats above so you can see. Pinch to zoom.</span> It shows only the APOC1 stain. {say}</span></p>
         <ZoomButtons zoom={zoom} onZoom={z => { setNear(true); setZoom(z); }} />
       </div>
     </div>

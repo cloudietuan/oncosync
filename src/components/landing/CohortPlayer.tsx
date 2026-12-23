@@ -135,7 +135,9 @@ export function CohortPlayer({ r }: { r: KMFigureData }) {
             <rect x="0" y={cutY - 22} width={w} height="44" fill="transparent" />
             <line x1="0" x2={w} y1={cutY} y2={cutY} stroke="#fff" strokeDasharray="4 5" opacity=".85" />
             <rect x={w - 118} y={cutY - 14} width="112" height="28" rx="14" fill="#fff" />
-            <text x={w - 62} y={cutY + 4.5} textAnchor="middle" fontSize="12.5" fontWeight="600" fill="#1E1C1B">↕ Drag cutoff</text>
+            {/* Drawn, not typed: phones turn the arrow character into a blue emoji. */}
+            <path d={`M${w - 103} ${cutY - 3}l4 -4l4 4M${w - 103} ${cutY + 3}l4 4l4 -4M${w - 99} ${cutY - 6}v12`} fill="none" stroke="#1E1C1B" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <text x={w - 88} y={cutY + 4.5} fontSize="12.5" fontWeight="600" fill="#1E1C1B">Drag cutoff</text>
           </g>
         </svg>
         <input type="range" min={0} max={maxT} step={1} value={Math.round(t)} aria-label="Day of follow-up" onChange={e => { setPlaying(false); setT(+e.target.value); }} className="h-11 w-full cursor-pointer accent-[#DDF247]" />

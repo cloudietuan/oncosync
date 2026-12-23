@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, LayoutGrid, ChartSpline, Microscope, BookOpen, Sparkles, Trophy, type LucideIcon } from 'lucide-react';
 import { LogoMark, Wordmark, Helix } from '@/components/rd/Logo';
+import { PhoneMenu } from '@/components/rd/PhoneMenu';
 import { Backdrop, LightField } from '@/components/rd/LightField';
 import { TissueDial } from '@/components/tissue/TissueDial';
 import { usePointerFX, ScrollProgress, TopFade } from '@/components/rd/Interact';
@@ -52,6 +53,7 @@ const Home = () => {
             <a href="#how" className="rd-row !hidden !px-3.5 md:!inline-flex">Try it</a>
             <Link to="/about" className="rd-row !hidden !px-3.5 sm:!inline-flex">The story</Link>
             <Link to="/app?tab=0" className="rd-pill-dark !min-h-[44px] !px-4 text-[14px]">Open app <ArrowUpRight size={15} aria-hidden="true" /></Link>
+            <PhoneMenu />
           </nav>
         </div>
       </header>
@@ -63,7 +65,7 @@ const Home = () => {
           <span aria-hidden="true" className="absolute inset-0 -z-[1] bg-[linear-gradient(90deg,rgba(9,9,12,.72),transparent_55%)] max-lg:bg-[linear-gradient(rgba(9,9,12,.7),transparent_55%)]" />
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-14 pt-[124px] sm:px-6 sm:pb-20 sm:pt-[150px] lg:min-h-[820px] lg:grid-cols-[1.05fr_.95fr] lg:gap-8">
             <motion.div {...rise()}>
-              <p className="rd-chip !border-white/20 !bg-white/10 !pl-4 !text-white">A student project by John Vu, Joshua John and Anthony Zhu</p>
+              <p className="rd-chip !border-white/20 !bg-white/10 !pl-4 !text-white max-sm:!whitespace-nowrap max-sm:!px-3 max-sm:!text-[11.5px]">A student project by John Vu, Joshua John and Anthony Zhu</p>
               <h1 id="home-title" className="rd-display mt-6 text-[42px] sm:text-[60px] lg:text-[68px]">
                 Does APOC1 matter in pancreatic cancer? <span className="text-white/60">We checked {PATIENTS_CHECKED} patients.</span>
               </h1>

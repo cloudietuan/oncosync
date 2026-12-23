@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * OncoSync mark: DNA bent into an O, plus the straight helix, both drawn live on a canvas so they can turn.
- * Idle: slow turn. Hover: speeds up. Click: spin burst. Drag (interactive): twist it by hand.
+ * OncoSync mark: one DNA strand tied into a ribbon. Plus the straight helix, drawn live on a canvas so it can turn.
+ * Helix idle: slow turn. Hover: speeds up. Click: spin burst. Drag (interactive): twist it by hand.
  * Reduced motion: a still frame.
  */
 
@@ -56,44 +56,77 @@ export function drawHelix(ctx: CanvasRenderingContext2D, size: number, phase: nu
   for (const s of segs) s.draw(ctx);
 }
 
+/** The strand runs from blue through violet to orange, the same two ends the loading strand has. */
+const INK = [[70, 86, 214], [139, 92, 224], [240, 122, 74]];
+const along = (t: number, c: number[][]) => t < 0.5 ? mix(c[0], c[1], t * 2) : mix(c[1], c[2], t * 2 - 1);
+const LOOP = [[15, 59], [25, 47], [49, 35], [49, 19.5], [49, 10.5], [41.5, 5], [32, 5], [22.5, 5], [15, 10.5], [15, 19.5], [15, 35], [39, 47], [49, 59]];
+/** A point on the ribbon, 0 to 1, tail to tail. The first tail passes in front of the second. */
+const loopAt = (t: number) => {
+  const k = Math.min(3.9999, t * 4), n = Math.floor(k), f = k - n, g = 1 - f, p = LOOP.slice(n * 3, n * 3 + 4);
+  const at = (d: number) => g * g * g * p[0][d] + 3 * g * g * f * p[1][d] + 3 * g * f * f * p[2][d] + f * f * f * p[3][d];
+  return { x: at(0) - 32, y: at(1), z: 8 * (1 - 2 * t) };
+};
+const RUNGS = [0.028, 0.1, 0.335, 0.4];
+
 /**
- * The mark: the same double helix bent round into an O. Two strands weave over and under each other,
- * and the dark edge on each one keeps the crossings readable at small sizes.
+ * The mark: one strand of DNA tied into an awareness ribbon, with an O for the loop.
+ * `turn` spins it about its own upright axis, in radians. At 0 it faces you.
  */
-export function drawRing(ctx: CanvasRenderingContext2D, size: number, phase: number, opts: { twists?: number; radius?: number; amp?: number; width?: number; rungs?: boolean; bg?: number[]; edge?: number } = {}) {
-  const { twists = 3, radius = 17.5, amp = 5, width = 5.6, rungs = false, bg = BG, edge = 2.4 } = opts;
-  const k = size / 64, c = 32 * k, N = twists * (size > 80 ? 60 : 28);
-  const pt = (i: number, s: 1 | -1) => {
-    const a = (i / N) * Math.PI * 2 - Math.PI / 2, th = twists * a + phase * 1.4 + (s < 0 ? Math.PI : 0), r = (radius + amp * Math.sin(th)) * k;
-    const turn = a + phase * 0.22;
-    return { x: c + Math.cos(turn) * r, y: c + Math.sin(turn) * r, d: Math.cos(th) };
-  };
-  const segs: Seg[] = [];
-  for (const s of [1, -1] as const) for (let i = 0; i < N; i++) {
-    const p = pt(i - 0.15, s), q = pt(i + 1.15, s), m = pt(i + 0.5, s), f = (m.d + 1) / 2, col = mix(bg, s > 0 ? LIME : WHITE, 0.42 + 0.58 * f), w = width * k * (0.74 + 0.3 * f);
-    // Edge first, then colour, both sorted by depth, so the front strand cuts a clean gap in the back one.
-    if (edge) segs.push({ d: m.d - 0.22, draw: g => { g.strokeStyle = rgba(bg); g.lineCap = 'butt'; g.lineWidth = w + edge * k; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); } });
-    segs.push({ d: m.d, draw: g => { g.strokeStyle = rgba(col); g.lineCap = 'round'; g.lineWidth = w; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); } });
+export function drawRibbon(ctx: CanvasRenderingContext2D, size: number, turn: number, { colors = INK, width = 6.6, gap = 2.6 }: { colors?: number[][]; width?: number; gap?: number } = {}) {
+  const k = size / 64, N = 72, cos = Math.cos(turn), sin = Math.sin(turn);
+  const pt = (t: number) => { const p = loopAt(t), e = 700 / (700 - (p.z * cos - p.x * sin)); return { x: (32 + (p.x * cos + p.z * sin) * e) * k, y: p.y * k, d: p.z * cos - p.x * sin }; };
+  ctx.lineCap = 'round';
+  for (const t of RUNGS) {
+    const a = pt(t), b = pt(1 - t);
+    ctx.strokeStyle = rgba(along(0.5, colors), 0.5); ctx.lineWidth = width * k * 0.36;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   }
-  if (rungs) for (let i = 0; i < N; i += N / twists / 4) {
-    const p = pt(i, 1), q = pt(i, -1);
-    segs.push({ d: -2, draw: g => { g.strokeStyle = rgba(WHITE, 0.3); g.lineWidth = width * k * 0.3; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); } });
+  const segs: Seg[] = [];
+  for (let i = 0; i < N; i++) {
+    const a = pt(i / N), b = pt((i + 1) / N), d = (a.d + b.d) / 2, w = width * k * (1 + d * 0.007);
+    const line = (c: CanvasRenderingContext2D) => { c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); };
+    // Cut a clean gap around whatever is in front, so the crossing reads on any background.
+    segs.push({ d: d - 3, draw: c => { c.globalCompositeOperation = 'destination-out'; c.lineCap = 'butt'; c.lineWidth = w + gap * 2 * k; line(c); c.globalCompositeOperation = 'source-over'; } });
+    segs.push({ d, draw: c => { c.strokeStyle = rgba(along((i + 0.5) / N, colors)); c.lineCap = 'round'; c.lineWidth = w; line(c); } });
   }
   segs.sort((p, q) => p.d - q.d);
   for (const s of segs) s.draw(ctx);
 }
 
-type Painter = (ctx: CanvasRenderingContext2D, size: number, phase: number) => void;
-/** Few twists when tiny so it still reads, more when there is room. */
-export const markPainter = (size: number): Painter => size < 60
-  ? (c, s, p) => drawRing(c, s, p, { twists: 3, radius: 17, amp: 5.2, width: 6 })
-  : (c, s, p) => drawRing(c, s, p, { twists: 5, radius: 21, amp: 5, width: 4, rungs: true, edge: 1.6 });
-const smallMark = markPainter(36);
+/** The ribbon, still until you reach for it. Hover or click and it turns once, then comes back to face you. */
+export function Ribbon({ size, colors, className = '' }: { size: number; colors?: number[][]; className?: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const cv = ref.current; if (!cv) return;
+    let ctx: CanvasRenderingContext2D | null = null;
+    try { ctx = cv.getContext('2d'); } catch { /* jsdom */ }
+    if (!ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cv.width = size * dpr; cv.height = size * dpr; ctx.scale(dpr, dpr);
+    let turn = 0, vel = 0, goal = 0, raf = 0, last = 0;
+    const paint = () => { ctx!.clearRect(0, 0, size, size); drawRibbon(ctx!, size, turn, { colors }); };
+    paint();
+    if (reduced()) return;
+    const tick = (now: number) => {
+      const dt = Math.min(0.03, (now - last) / 1000); last = now;
+      vel += ((goal - turn) * 22 - vel * 6.4) * dt; turn += vel * dt;
+      const done = Math.abs(goal - turn) < 0.002 && Math.abs(vel) < 0.01;
+      if (done) turn = goal = vel = 0;
+      paint(); raf = done ? 0 : requestAnimationFrame(tick);
+    };
+    const spin = (n: number) => { if (goal - turn > Math.PI * 2) return; goal += Math.PI * 2 * n; if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const once = () => spin(1), twice = () => spin(2);
+    const host = (cv.closest('.rd-brand, a, button') as HTMLElement | null) ?? cv;
+    host.addEventListener('pointerenter', once); host.addEventListener('click', once); window.addEventListener('oncosync:landed', twice);
+    return () => { cancelAnimationFrame(raf); host.removeEventListener('pointerenter', once); host.removeEventListener('click', once); window.removeEventListener('oncosync:landed', twice); };
+  }, [size, colors]);
+  return <canvas ref={ref} style={{ width: size, height: size }} className={className} aria-hidden="true" />;
+}
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Live helix canvas. `interactive` turns on drag-to-twist and a grab cursor. */
-export function Helix({ size, interactive = false, idle = 0.7, opts, painter, className = '', label }: { size: number; /** Draws something other than the straight helix, for example the ring mark. */ painter?: Painter; interactive?: boolean; idle?: number; opts?: Parameters<typeof drawHelix>[3]; className?: string; label?: string }) {
+export function Helix({ size, interactive = false, idle = 0.7, opts, className = '', label }: { size: number; interactive?: boolean; idle?: number; opts?: Parameters<typeof drawHelix>[3]; className?: string; label?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current; if (!cv) return;
@@ -104,7 +137,7 @@ export function Helix({ size, interactive = false, idle = 0.7, opts, painter, cl
     cv.width = size * dpr; cv.height = size * dpr; ctx.scale(dpr, dpr);
     let phase = 0.9, vel = idle, target = idle, raf = 0, last = performance.now(), visible = true;
     let drag: { x: number; t: number } | null = null;
-    const paint = () => { ctx!.clearRect(0, 0, size, size); if (painter) painter(ctx!, size, phase); else drawHelix(ctx!, size, phase, opts); };
+    const paint = () => { ctx!.clearRect(0, 0, size, size); drawHelix(ctx!, size, phase, opts); };
     paint();
     if (reduced()) return;
     const host = (cv.closest('.rd-brand, a, button') as HTMLElement | null) ?? cv;
@@ -138,7 +171,7 @@ export function Helix({ size, interactive = false, idle = 0.7, opts, painter, cl
       host.removeEventListener('pointerenter', enter); host.removeEventListener('pointerleave', leave); host.removeEventListener('click', click);
       cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up);
     };
-  }, [size, interactive, idle, opts, painter]);
+  }, [size, interactive, idle, opts]);
   return (
     <canvas ref={ref} style={{ width: size, height: size, touchAction: interactive ? 'pan-y' : undefined }}
       className={`${interactive ? 'cursor-grab active:cursor-grabbing' : ''} ${className}`}
@@ -146,12 +179,9 @@ export function Helix({ size, interactive = false, idle = 0.7, opts, painter, cl
   );
 }
 
-/** Brand mark: dark rounded tile with a warm glow and the live DNA ring. */
+/** Brand mark: the DNA ribbon on its own, no tile. */
 export const LogoMark = ({ size = 36, className = '' }: { size?: number; className?: string }) => (
-  <span className={`rd-logo relative inline-grid place-items-center shrink-0 overflow-hidden ${className}`} style={{ width: size, height: size, borderRadius: size * 0.3 }} aria-hidden="true">
-    <span className="rd-logo-glow absolute inset-0" />
-    <Helix size={size} painter={smallMark} className="relative" />
-  </span>
+  <span className={`rd-logo inline-grid shrink-0 place-items-center ${className}`} style={{ width: size, height: size }} aria-hidden="true"><Ribbon size={size} /></span>
 );
 
 export const Wordmark = ({ className = '' }: { className?: string }) => (

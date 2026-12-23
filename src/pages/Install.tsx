@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Download, Smartphone, Monitor, CheckCircle2, ArrowLeft, Zap, WifiOff, Shield, Dna, Sparkles } from 'lucide-react';
+import { Download, Smartphone, Monitor, CheckCircle2, ArrowLeft, Zap, WifiOff, Shield, Sparkles } from 'lucide-react';
+import { Ribbon } from '@/components/rd/Logo';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 
@@ -8,6 +9,7 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+const WHITE = [[255, 255, 255], [255, 255, 255], [255, 255, 255]];
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const perks = [
@@ -86,7 +88,7 @@ const Install = () => {
           </button>
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
-              <Dna size={14} className="text-primary-foreground" />
+              <Ribbon size={20} colors={WHITE} />
             </div>
             <span className="text-[13px] font-bold tracking-tight" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>OncoSync</span>
           </div>
@@ -112,7 +114,7 @@ const Install = () => {
             transition={{ duration: 0.8, ease, delay: 0.1 }}
           >
             <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent" />
-            <Dna size={36} className="text-white relative z-10" />
+            <Ribbon size={44} colors={WHITE} className="relative z-10" />
           </motion.div>
 
           <motion.div

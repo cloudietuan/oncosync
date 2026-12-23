@@ -8,6 +8,7 @@ import DataBadge, { KIND_TO_DATASET, type DataKind } from '@/components/vax/Data
 import ProvenanceLabel from '@/components/vax/ProvenanceLabel';
 import { ChartSkeleton } from '@/components/vax/ChartSkeleton';
 import { Rail, BottomBar, Brand, NAV } from '@/components/rd/Nav';
+import { PhoneMenu } from '@/components/rd/PhoneMenu';
 import { Backdrop } from '@/components/rd/LightField';
 import { usePointerFX, ScrollProgress, CommandMenu, NextUp } from '@/components/rd/Interact';
 import {
@@ -92,8 +93,9 @@ const Index = () => {
             <p className="hidden md:flex items-center gap-2 text-[13px] text-muted-foreground"><span>OncoSync</span><span aria-hidden="true">→</span><span className="text-foreground font-medium">{crumb}</span></p>
             <div className="flex items-center gap-2">
               <CommandMenu screens={NAV} setTab={setTab} />
-              <button type="button" onClick={() => setTab(METHODS_TAB)} className="rd-round" aria-label="Methods and sources"><BookOpen size={17} strokeWidth={1.75} aria-hidden="true" /></button>
-              <Link to="/about" className="rd-round" aria-label="About the project"><Info size={17} strokeWidth={1.75} aria-hidden="true" /></Link>
+              <button type="button" onClick={() => setTab(METHODS_TAB)} className="rd-round max-md:!hidden" aria-label="Methods and sources"><BookOpen size={17} strokeWidth={1.75} aria-hidden="true" /></button>
+              <Link to="/about" className="rd-round max-md:!hidden" aria-label="About the project"><Info size={17} strokeWidth={1.75} aria-hidden="true" /></Link>
+              <PhoneMenu tab={tab} setTab={setTab} />
             </div>
           </div>
 
