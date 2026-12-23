@@ -30,26 +30,6 @@ export const geoSummary = {
 export const isGeo = (expr: ExpressionData | null, clin: ClinicalRecord[] | null) =>
   expr?.samples === GSE62452_SAMPLES && clin === GSE62452_CLIN;
 
-export interface Batch {
-  id: string;
-  date: string;
-  volume: number;
-  iptg: number;
-  hours: number;
-  gel: boolean;
-  sds: number | string;
-  linker: string;
-  peptide: string;
-  status: string;
-  notes: string;
-}
-
-export const DEMO_BATCHES: Batch[] = [
-  { id:'QB-2024-001', date:'2024-09-15', volume:500, iptg:0.5, hours:4, gel:true, sds:2.8, linker:'SMPH', peptide:'v2', status:'completed', notes:'Pilot batch' },
-  { id:'QB-2024-002', date:'2024-10-22', volume:1000, iptg:1.0, hours:5, gel:true, sds:3.2, linker:'SMPH', peptide:'v2', status:'completed', notes:'Scale-up' },
-  { id:'QB-2024-003', date:'2024-11-30', volume:2000, iptg:1.5, hours:5, gel:true, sds:3.5, linker:'SMPH', peptide:'v3', status:'in_progress', notes:'Production batch' }
-];
-
 export interface SafetyLog {
   profile_id: string;
   dose: number;

@@ -74,7 +74,7 @@ export const DATASETS: Record<DatasetKey, DatasetRelease> = {
     release: 'OncoSync Demo 26Q1 r1',
     date: '2026-02-10',
     status: 'simulated',
-    source: 'Invented examples written for the app (VLP batches, adverse events, immune markers).',
+    source: 'Invented examples written for the app (adverse events, immune markers).',
   },
   fictional: {
     key: 'fictional',
