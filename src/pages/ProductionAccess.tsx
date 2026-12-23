@@ -55,7 +55,7 @@ const ProductionAccess = () => (
           data handling, access policy and validation plan. Nothing on this page is built yet.
         </p>
         </div>
-        <Object3D name="clipboard" tint="#fff" size={96} />
+        <span className="hidden shrink-0 sm:block"><Object3D name="clipboard" tint="#fff" size={96} /></span>
         </div>
       </div>
 

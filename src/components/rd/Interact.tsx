@@ -4,12 +4,10 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Search, Sparkles, Info, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from '@/components/ui/command';
 
-const CARD = '.rd-glass, .rd-solid, .rd-ink, .rd-blob';
 const MAGNET = '.rd-round, .rd-round-btn, .rd-pill-dark, .vax-btn-primary';
 
 /**
  * One pointer listener for the whole page:
- *  - cards get a soft light that follows the cursor
  *  - .rd-tilt cards lean toward the cursor in 3D
  *  - round and primary buttons are pulled a few pixels toward the cursor
  * Off for touch screens and for reduced motion.
@@ -19,26 +17,16 @@ export function usePointerFX() {
     const fine = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
     const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (!fine || calm) return;
-    let card: HTMLElement | null = null, tilt: HTMLElement | null = null, mag: HTMLElement | null = null, raf = 0;
+    let tilt: HTMLElement | null = null, mag: HTMLElement | null = null, raf = 0;
     let ev: PointerEvent | null = null;
-    const ensureGlow = (el: HTMLElement) => {
-      if (el.querySelector(':scope > .rd-spot-glow')) return;
-      if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
-      const g = document.createElement('span'); g.className = 'rd-spot-glow'; g.setAttribute('aria-hidden', 'true');
-      el.appendChild(g);
-    };
-    const reset = (el: HTMLElement | null, kind: 'card' | 'tilt' | 'mag') => {
+    const reset = (el: HTMLElement | null, kind: 'tilt' | 'mag') => {
       if (!el) return;
-      if (kind === 'card') el.classList.remove('rd-spot-on');
       if (kind === 'tilt') { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); }
       if (kind === 'mag') { el.style.setProperty('--tx', '0px'); el.style.setProperty('--ty', '0px'); }
     };
     const frame = () => {
       raf = 0; if (!ev) return;
       const t = ev.target as Element | null;
-      const c = t?.closest?.(CARD) as HTMLElement | null;
-      if (c !== card) { reset(card, 'card'); card = c; if (c) { ensureGlow(c); c.classList.add('rd-spot-on'); } }
-      if (c) { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', `${ev.clientX - r.left}px`); c.style.setProperty('--my', `${ev.clientY - r.top}px`); }
       const tl = t?.closest?.('.rd-tilt') as HTMLElement | null;
       if (tl !== tilt) { reset(tilt, 'tilt'); tilt = tl; }
       if (tl) { const r = tl.getBoundingClientRect(); const px = (ev.clientX - r.left) / r.width - 0.5, py = (ev.clientY - r.top) / r.height - 0.5;
@@ -49,7 +37,7 @@ export function usePointerFX() {
         m.style.setProperty('--tx', `${((ev.clientX - r.left - r.width / 2) * s).toFixed(1)}px`); m.style.setProperty('--ty', `${((ev.clientY - r.top - r.height / 2) * s).toFixed(1)}px`); }
     };
     const move = (e: PointerEvent) => { ev = e; if (!raf) raf = requestAnimationFrame(frame); };
-    const out = () => { reset(card, 'card'); reset(tilt, 'tilt'); reset(mag, 'mag'); card = tilt = mag = null; };
+    const out = () => { reset(tilt, 'tilt'); reset(mag, 'mag'); tilt = mag = null; };
     window.addEventListener('pointermove', move, { passive: true });
     document.documentElement.addEventListener('pointerleave', out);
     return () => { window.removeEventListener('pointermove', move); document.documentElement.removeEventListener('pointerleave', out); cancelAnimationFrame(raf); };
@@ -66,7 +54,7 @@ export function ScrollProgress() {
 
 export type Screen = { tab: number; label: string; num: string; icon: LucideIcon; blurb: string };
 
-/** ⌘K / Ctrl+K quick-jump menu, plus number keys 1-4 for the screens. */
+/** ⌘K / Ctrl+K quick-jump menu, plus number keys 1-5 for the screens. */
 export function CommandMenu({ screens, setTab }: { screens: readonly Screen[]; setTab: (t: number) => void }) {
   const [open, setOpen] = useState(false);
   const nav = useNavigate();
@@ -137,3 +125,14 @@ export function NextUp({ screens, tab, setTab }: { screens: readonly Screen[]; t
   );
 }
 
+
+/** Once the dark opening is behind you, fades the page out under the floating header so half-cut words don't show around it. */
+export function TopFade() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const check = () => { const top = document.querySelector('main > section'); setOn(!!top && top.getBoundingClientRect().bottom < 44); };
+    check(); window.addEventListener('scroll', check, { passive: true });
+    return () => window.removeEventListener('scroll', check);
+  }, []);
+  return <span aria-hidden="true" className={`pointer-events-none fixed inset-x-0 top-0 z-[49] h-[104px] bg-[linear-gradient(var(--rd-stage)_62%,transparent)] transition-opacity duration-300 ${on ? 'opacity-100' : 'opacity-0'}`} />;
+}

@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Index from "./pages/Index";
+import { AskCursor } from "@/components/rd/AskCursor";
 import { useAutoInstallPrompt } from "./hooks/useAutoInstallPrompt";
 
 // Secondary routes are code-split; the workspace (/app) stays in the main bundle.
@@ -49,6 +50,7 @@ const App = () => (
         <BrowserRouter>
           <Suspense fallback={<RouteFallback />}>
             <BootReady />
+            <AskCursor />
             <Routes>
               <Route path="/" element={<HomeOrApp />} />
               <Route path="/about" element={<Landing />} />

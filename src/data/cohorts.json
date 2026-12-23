@@ -1,0 +1,3176 @@
+[
+ {
+  "id": "GSE71729",
+  "probe": "APOC1",
+  "samples": [
+   {
+    "id": "GSM1844112",
+    "months": 7.0,
+    "status": 1,
+    "apoc1": 4.864
+   },
+   {
+    "id": "GSM1844113",
+    "months": 11.0,
+    "status": 1,
+    "apoc1": 7.656
+   },
+   {
+    "id": "GSM1844114",
+    "months": 47.0,
+    "status": 0,
+    "apoc1": 5.977
+   },
+   {
+    "id": "GSM1844115",
+    "months": 10.0,
+    "status": 1,
+    "apoc1": 7.997
+   },
+   {
+    "id": "GSM1844116",
+    "months": 1.0,
+    "status": 1,
+    "apoc1": 4.761
+   },
+   {
+    "id": "GSM1844117",
+    "months": 6.0,
+    "status": 1,
+    "apoc1": 8.699
+   },
+   {
+    "id": "GSM1844118",
+    "months": 2.0,
+    "status": 1,
+    "apoc1": 5.94
+   },
+   {
+    "id": "GSM1844119",
+    "months": 2.0,
+    "status": 0,
+    "apoc1": 8.697
+   },
+   {
+    "id": "GSM1844120",
+    "months": 17.0,
+    "status": 0,
+    "apoc1": 7.848
+   },
+   {
+    "id": "GSM1844121",
+    "months": 49.0,
+    "status": 1,
+    "apoc1": 8.333
+   },
+   {
+    "id": "GSM1844122",
+    "months": 52.0,
+    "status": 0,
+    "apoc1": 8.735
+   },
+   {
+    "id": "GSM1844123",
+    "months": 55.0,
+    "status": 0,
+    "apoc1": 5.672
+   },
+   {
+    "id": "GSM1844124",
+    "months": 8.0,
+    "status": 1,
+    "apoc1": 5.857
+   },
+   {
+    "id": "GSM1844125",
+    "months": 19.0,
+    "status": 1,
+    "apoc1": 8.333
+   },
+   {
+    "id": "GSM1844126",
+    "months": 52.0,
+    "status": 0,
+    "apoc1": 4.766
+   },
+   {
+    "id": "GSM1844128",
+    "months": 18.0,
+    "status": 1,
+    "apoc1": 6.73
+   },
+   {
+    "id": "GSM1844129",
+    "months": 29.0,
+    "status": 1,
+    "apoc1": 6.307
+   },
+   {
+    "id": "GSM1844130",
+    "months": 43.0,
+    "status": 0,
+    "apoc1": 5.525
+   },
+   {
+    "id": "GSM1844131",
+    "months": 6.0,
+    "status": 1,
+    "apoc1": 8.753
+   },
+   {
+    "id": "GSM1844132",
+    "months": 42.0,
+    "status": 0,
+    "apoc1": 7.321
+   },
+   {
+    "id": "GSM1844133",
+    "months": 20.0,
+    "status": 1,
+    "apoc1": 6.093
+   },
+   {
+    "id": "GSM1844134",
+    "months": 35.0,
+    "status": 1,
+    "apoc1": 7.94
+   },
+   {
+    "id": "GSM1844135",
+    "months": 13.0,
+    "status": 1,
+    "apoc1": 9.449
+   },
+   {
+    "id": "GSM1844136",
+    "months": 21.0,
+    "status": 1,
+    "apoc1": 9.054
+   },
+   {
+    "id": "GSM1844137",
+    "months": 30.0,
+    "status": 0,
+    "apoc1": 8.49
+   },
+   {
+    "id": "GSM1844138",
+    "months": 33.0,
+    "status": 0,
+    "apoc1": 8.262
+   },
+   {
+    "id": "GSM1844139",
+    "months": 31.0,
+    "status": 1,
+    "apoc1": 7.204
+   },
+   {
+    "id": "GSM1844140",
+    "months": 35.0,
+    "status": 0,
+    "apoc1": 7.366
+   },
+   {
+    "id": "GSM1844141",
+    "months": 13.0,
+    "status": 1,
+    "apoc1": 7.75
+   },
+   {
+    "id": "GSM1844142",
+    "months": 8.0,
+    "status": 1,
+    "apoc1": 8.765
+   },
+   {
+    "id": "GSM1844143",
+    "months": 18.0,
+    "status": 0,
+    "apoc1": 6.203
+   },
+   {
+    "id": "GSM1844144",
+    "months": 4.0,
+    "status": 1,
+    "apoc1": 6.133
+   },
+   {
+    "id": "GSM1844145",
+    "months": 22.0,
+    "status": 0,
+    "apoc1": 8.2
+   },
+   {
+    "id": "GSM1844146",
+    "months": 6.0,
+    "status": 1,
+    "apoc1": 7.732
+   },
+   {
+    "id": "GSM1844147",
+    "months": 10.0,
+    "status": 1,
+    "apoc1": 7.983
+   },
+   {
+    "id": "GSM1844148",
+    "months": 25.0,
+    "status": 0,
+    "apoc1": 5.606
+   },
+   {
+    "id": "GSM1844149",
+    "months": 18.0,
+    "status": 1,
+    "apoc1": 8.899
+   },
+   {
+    "id": "GSM1844150",
+    "months": 13.0,
+    "status": 1,
+    "apoc1": 6.548
+   },
+   {
+    "id": "GSM1844151",
+    "months": 19.0,
+    "status": 0,
+    "apoc1": 7.347
+   },
+   {
+    "id": "GSM1844152",
+    "months": 21.0,
+    "status": 0,
+    "apoc1": 7.217
+   },
+   {
+    "id": "GSM1844153",
+    "months": 23.0,
+    "status": 0,
+    "apoc1": 6.286
+   },
+   {
+    "id": "GSM1844154",
+    "months": 15.0,
+    "status": 1,
+    "apoc1": 6.916
+   },
+   {
+    "id": "GSM1844155",
+    "months": 11.0,
+    "status": 1,
+    "apoc1": 6.419
+   },
+   {
+    "id": "GSM1844156",
+    "months": 4.0,
+    "status": 1,
+    "apoc1": 6.29
+   },
+   {
+    "id": "GSM1844157",
+    "months": 13.0,
+    "status": 0,
+    "apoc1": 8.265
+   },
+   {
+    "id": "GSM1844158",
+    "months": 1.0,
+    "status": 1,
+    "apoc1": 7.44
+   },
+   {
+    "id": "GSM1844159",
+    "months": 10.0,
+    "status": 1,
+    "apoc1": 8.326
+   },
+   {
+    "id": "GSM1844160",
+    "months": 59.0,
+    "status": 0,
+    "apoc1": 8.186
+   },
+   {
+    "id": "GSM1844161",
+    "months": 21.0,
+    "status": 1,
+    "apoc1": 5.012
+   },
+   {
+    "id": "GSM1844162",
+    "months": 41.0,
+    "status": 1,
+    "apoc1": 7.032
+   },
+   {
+    "id": "GSM1844163",
+    "months": 23.0,
+    "status": 1,
+    "apoc1": 7.422
+   },
+   {
+    "id": "GSM1844164",
+    "months": 7.0,
+    "status": 1,
+    "apoc1": 9.048
+   },
+   {
+    "id": "GSM1844165",
+    "months": 1.0,
+    "status": 0,
+    "apoc1": 8.743
+   },
+   {
+    "id": "GSM1844166",
+    "months": 18.0,
+    "status": 0,
+    "apoc1": 7.203
+   },
+   {
+    "id": "GSM1844167",
+    "months": 15.0,
+    "status": 1,
+    "apoc1": 7.208
+   },
+   {
+    "id": "GSM1844168",
+    "months": 8.0,
+    "status": 1,
+    "apoc1": 7.97
+   },
+   {
+    "id": "GSM1844169",
+    "months": 28.0,
+    "status": 1,
+    "apoc1": 7.234
+   },
+   {
+    "id": "GSM1844170",
+    "months": 1.0,
+    "status": 0,
+    "apoc1": 7.776
+   },
+   {
+    "id": "GSM1844171",
+    "months": 1.0,
+    "status": 1,
+    "apoc1": 6.872
+   },
+   {
+    "id": "GSM1844172",
+    "months": 4.0,
+    "status": 1,
+    "apoc1": 7.518
+   },
+   {
+    "id": "GSM1844173",
+    "months": 10.0,
+    "status": 1,
+    "apoc1": 8.44
+   },
+   {
+    "id": "GSM1844174",
+    "months": 33.0,
+    "status": 1,
+    "apoc1": 6.241
+   },
+   {
+    "id": "GSM1844175",
+    "months": 7.0,
+    "status": 1,
+    "apoc1": 6.239
+   },
+   {
+    "id": "GSM1844177",
+    "months": 52.0,
+    "status": 0,
+    "apoc1": 8.098
+   },
+   {
+    "id": "GSM1844178",
+    "months": 45.0,
+    "status": 1,
+    "apoc1": 8.238
+   },
+   {
+    "id": "GSM1844179",
+    "months": 16.0,
+    "status": 1,
+    "apoc1": 7.65
+   },
+   {
+    "id": "GSM1844180",
+    "months": 18.0,
+    "status": 1,
+    "apoc1": 6.457
+   },
+   {
+    "id": "GSM1844181",
+    "months": 9.0,
+    "status": 1,
+    "apoc1": 5.655
+   },
+   {
+    "id": "GSM1844182",
+    "months": 12.0,
+    "status": 1,
+    "apoc1": 7.905
+   },
+   {
+    "id": "GSM1844185",
+    "months": 32.0,
+    "status": 1,
+    "apoc1": 9.09
+   },
+   {
+    "id": "GSM1844188",
+    "months": 7.0,
+    "status": 1,
+    "apoc1": 8.179
+   },
+   {
+    "id": "GSM1844189",
+    "months": 3.0,
+    "status": 1,
+    "apoc1": 9.501
+   },
+   {
+    "id": "GSM1844190",
+    "months": 3.0,
+    "status": 1,
+    "apoc1": 6.059
+   },
+   {
+    "id": "GSM1844191",
+    "months": 15.0,
+    "status": 1,
+    "apoc1": 7.486
+   },
+   {
+    "id": "GSM1844192",
+    "months": 26.0,
+    "status": 1,
+    "apoc1": 6.42
+   },
+   {
+    "id": "GSM1844193",
+    "months": 13.0,
+    "status": 1,
+    "apoc1": 7.224
+   },
+   {
+    "id": "GSM1844194",
+    "months": 33.0,
+    "status": 0,
+    "apoc1": 8.731
+   },
+   {
+    "id": "GSM1844196",
+    "months": 4.0,
+    "status": 1,
+    "apoc1": 6.475
+   },
+   {
+    "id": "GSM1844198",
+    "months": 15.0,
+    "status": 0,
+    "apoc1": 8.579
+   },
+   {
+    "id": "GSM1844199",
+    "months": 13.0,
+    "status": 0,
+    "apoc1": 9.697
+   },
+   {
+    "id": "GSM1844200",
+    "months": 4.0,
+    "status": 0,
+    "apoc1": 8.089
+   },
+   {
+    "id": "GSM1844201",
+    "months": 10.0,
+    "status": 0,
+    "apoc1": 7.107
+   },
+   {
+    "id": "GSM1844202",
+    "months": 2.0,
+    "status": 0,
+    "apoc1": 6.413
+   },
+   {
+    "id": "GSM1844203",
+    "months": 8.0,
+    "status": 0,
+    "apoc1": 11.432
+   },
+   {
+    "id": "GSM1844204",
+    "months": 7.0,
+    "status": 0,
+    "apoc1": 8.515
+   },
+   {
+    "id": "GSM1844205",
+    "months": 8.0,
+    "status": 0,
+    "apoc1": 6.571
+   },
+   {
+    "id": "GSM1844206",
+    "months": 8.0,
+    "status": 0,
+    "apoc1": 6.985
+   },
+   {
+    "id": "GSM1844207",
+    "months": 17.0,
+    "status": 1,
+    "apoc1": 7.87
+   },
+   {
+    "id": "GSM1844208",
+    "months": 2.0,
+    "status": 1,
+    "apoc1": 8.548
+   },
+   {
+    "id": "GSM1844209",
+    "months": 14.0,
+    "status": 1,
+    "apoc1": 7.035
+   },
+   {
+    "id": "GSM1844210",
+    "months": 4.0,
+    "status": 1,
+    "apoc1": 7.822
+   },
+   {
+    "id": "GSM1844211",
+    "months": 1.0,
+    "status": 0,
+    "apoc1": 8.031
+   },
+   {
+    "id": "GSM1844212",
+    "months": 29.0,
+    "status": 0,
+    "apoc1": 5.792
+   },
+   {
+    "id": "GSM1844213",
+    "months": 1.0,
+    "status": 0,
+    "apoc1": 9.257
+   },
+   {
+    "id": "GSM1844214",
+    "months": 8.0,
+    "status": 1,
+    "apoc1": 7.566
+   },
+   {
+    "id": "GSM1844215",
+    "months": 54.0,
+    "status": 1,
+    "apoc1": 8.106
+   },
+   {
+    "id": "GSM1844216",
+    "months": 6.0,
+    "status": 1,
+    "apoc1": 6.927
+   },
+   {
+    "id": "GSM1844217",
+    "months": 7.0,
+    "status": 1,
+    "apoc1": 9.458
+   },
+   {
+    "id": "GSM1844218",
+    "months": 7.0,
+    "status": 1,
+    "apoc1": 7.062
+   },
+   {
+    "id": "GSM1844219",
+    "months": 13.0,
+    "status": 1,
+    "apoc1": 8.585
+   },
+   {
+    "id": "GSM1844220",
+    "months": 16.0,
+    "status": 1,
+    "apoc1": 8.289
+   },
+   {
+    "id": "GSM1844221",
+    "months": 15.0,
+    "status": 1,
+    "apoc1": 5.99
+   },
+   {
+    "id": "GSM1844222",
+    "months": 6.0,
+    "status": 1,
+    "apoc1": 11.176
+   },
+   {
+    "id": "GSM1844223",
+    "months": 7.0,
+    "status": 1,
+    "apoc1": 7.319
+   },
+   {
+    "id": "GSM1844224",
+    "months": 18.0,
+    "status": 1,
+    "apoc1": 9.103
+   },
+   {
+    "id": "GSM1844225",
+    "months": 7.0,
+    "status": 1,
+    "apoc1": 7.965
+   },
+   {
+    "id": "GSM1844226",
+    "months": 22.0,
+    "status": 1,
+    "apoc1": 8.99
+   },
+   {
+    "id": "GSM1844227",
+    "months": 25.0,
+    "status": 1,
+    "apoc1": 6.652
+   },
+   {
+    "id": "GSM1844228",
+    "months": 30.0,
+    "status": 0,
+    "apoc1": 6.647
+   },
+   {
+    "id": "GSM1844229",
+    "months": 22.0,
+    "status": 1,
+    "apoc1": 6.821
+   },
+   {
+    "id": "GSM1844230",
+    "months": 6.0,
+    "status": 1,
+    "apoc1": 8.476
+   },
+   {
+    "id": "GSM1844231",
+    "months": 14.0,
+    "status": 1,
+    "apoc1": 8.065
+   },
+   {
+    "id": "GSM1844232",
+    "months": 1.0,
+    "status": 0,
+    "apoc1": 7.959
+   },
+   {
+    "id": "GSM1844233",
+    "months": 6.0,
+    "status": 0,
+    "apoc1": 8.755
+   },
+   {
+    "id": "GSM1844234",
+    "months": 7.0,
+    "status": 1,
+    "apoc1": 8.328
+   },
+   {
+    "id": "GSM1844235",
+    "months": 19.0,
+    "status": 1,
+    "apoc1": 8.457
+   },
+   {
+    "id": "GSM1844236",
+    "months": 3.0,
+    "status": 1,
+    "apoc1": 9.43
+   },
+   {
+    "id": "GSM1844237",
+    "months": 19.0,
+    "status": 1,
+    "apoc1": 7.16
+   },
+   {
+    "id": "GSM1844238",
+    "months": 17.0,
+    "status": 1,
+    "apoc1": 7.958
+   },
+   {
+    "id": "GSM1844239",
+    "months": 1.0,
+    "status": 0,
+    "apoc1": 7.34
+   },
+   {
+    "id": "GSM1844240",
+    "months": 20.0,
+    "status": 1,
+    "apoc1": 6.937
+   },
+   {
+    "id": "GSM1844241",
+    "months": 2.0,
+    "status": 1,
+    "apoc1": 5.179
+   },
+   {
+    "id": "GSM1844249",
+    "months": 24.0,
+    "status": 1,
+    "apoc1": 6.352
+   }
+  ]
+ },
+ {
+  "id": "GSE57495",
+  "probe": "merck-NM_001645_x_at",
+  "samples": [
+   {
+    "id": "GSM1383778",
+    "months": 13.5333,
+    "status": 1,
+    "apoc1": 9.17369
+   },
+   {
+    "id": "GSM1383779",
+    "months": 36.3667,
+    "status": 1,
+    "apoc1": 11.04916
+   },
+   {
+    "id": "GSM1383780",
+    "months": 6.2,
+    "status": 1,
+    "apoc1": 11.85625
+   },
+   {
+    "id": "GSM1383781",
+    "months": 79.8333,
+    "status": 0,
+    "apoc1": 10.65145
+   },
+   {
+    "id": "GSM1383782",
+    "months": 5.0333,
+    "status": 1,
+    "apoc1": 10.94727
+   },
+   {
+    "id": "GSM1383783",
+    "months": 20.6333,
+    "status": 1,
+    "apoc1": 10.55057
+   },
+   {
+    "id": "GSM1383784",
+    "months": 12.5333,
+    "status": 1,
+    "apoc1": 12.5905
+   },
+   {
+    "id": "GSM1383785",
+    "months": 63.6667,
+    "status": 0,
+    "apoc1": 11.70603
+   },
+   {
+    "id": "GSM1383786",
+    "months": 17.5333,
+    "status": 1,
+    "apoc1": 11.01939
+   },
+   {
+    "id": "GSM1383787",
+    "months": 28.3333,
+    "status": 1,
+    "apoc1": 10.84021
+   },
+   {
+    "id": "GSM1383788",
+    "months": 45.2333,
+    "status": 0,
+    "apoc1": 11.19711
+   },
+   {
+    "id": "GSM1383789",
+    "months": 20.5,
+    "status": 1,
+    "apoc1": 8.88971
+   },
+   {
+    "id": "GSM1383790",
+    "months": 15.9,
+    "status": 1,
+    "apoc1": 10.98561
+   },
+   {
+    "id": "GSM1383791",
+    "months": 37.7333,
+    "status": 1,
+    "apoc1": 10.86949
+   },
+   {
+    "id": "GSM1383792",
+    "months": 9.2667,
+    "status": 1,
+    "apoc1": 12.56836
+   },
+   {
+    "id": "GSM1383793",
+    "months": 57.8667,
+    "status": 0,
+    "apoc1": 10.40318
+   },
+   {
+    "id": "GSM1383794",
+    "months": 31.5667,
+    "status": 1,
+    "apoc1": 11.20164
+   },
+   {
+    "id": "GSM1383795",
+    "months": 30.1333,
+    "status": 1,
+    "apoc1": 9.37219
+   },
+   {
+    "id": "GSM1383796",
+    "months": 54.1,
+    "status": 0,
+    "apoc1": 10.02855
+   },
+   {
+    "id": "GSM1383797",
+    "months": 7.8333,
+    "status": 1,
+    "apoc1": 11.19554
+   },
+   {
+    "id": "GSM1383798",
+    "months": 37.8,
+    "status": 0,
+    "apoc1": 11.93269
+   },
+   {
+    "id": "GSM1383799",
+    "months": 49.5,
+    "status": 0,
+    "apoc1": 9.75367
+   },
+   {
+    "id": "GSM1383800",
+    "months": 29.0667,
+    "status": 1,
+    "apoc1": 11.30725
+   },
+   {
+    "id": "GSM1383801",
+    "months": 16.1667,
+    "status": 1,
+    "apoc1": 11.21371
+   },
+   {
+    "id": "GSM1383802",
+    "months": 2.9333,
+    "status": 1,
+    "apoc1": 11.66095
+   },
+   {
+    "id": "GSM1383803",
+    "months": 31.7333,
+    "status": 1,
+    "apoc1": 9.93668
+   },
+   {
+    "id": "GSM1383804",
+    "months": 26.3333,
+    "status": 1,
+    "apoc1": 9.84787
+   },
+   {
+    "id": "GSM1383805",
+    "months": 8.8667,
+    "status": 1,
+    "apoc1": 10.32726
+   },
+   {
+    "id": "GSM1383806",
+    "months": 10.6,
+    "status": 1,
+    "apoc1": 10.42402
+   },
+   {
+    "id": "GSM1383807",
+    "months": 21.5,
+    "status": 1,
+    "apoc1": 12.27657
+   },
+   {
+    "id": "GSM1383808",
+    "months": 30.5333,
+    "status": 1,
+    "apoc1": 10.45979
+   },
+   {
+    "id": "GSM1383809",
+    "months": 19.5,
+    "status": 1,
+    "apoc1": 11.71127
+   },
+   {
+    "id": "GSM1383810",
+    "months": 13.9333,
+    "status": 1,
+    "apoc1": 11.196
+   },
+   {
+    "id": "GSM1383811",
+    "months": 30.2667,
+    "status": 0,
+    "apoc1": 8.93411
+   },
+   {
+    "id": "GSM1383812",
+    "months": 33.4667,
+    "status": 0,
+    "apoc1": 10.6531
+   },
+   {
+    "id": "GSM1383813",
+    "months": 17.9333,
+    "status": 1,
+    "apoc1": 9.13934
+   },
+   {
+    "id": "GSM1383814",
+    "months": 28.6667,
+    "status": 0,
+    "apoc1": 7.53396
+   },
+   {
+    "id": "GSM1383815",
+    "months": 4.5,
+    "status": 1,
+    "apoc1": 10.46104
+   },
+   {
+    "id": "GSM1383816",
+    "months": 20.0333,
+    "status": 1,
+    "apoc1": 11.21926
+   },
+   {
+    "id": "GSM1383817",
+    "months": 27.1,
+    "status": 0,
+    "apoc1": 10.76798
+   },
+   {
+    "id": "GSM1383818",
+    "months": 36.9,
+    "status": 0,
+    "apoc1": 9.0005
+   },
+   {
+    "id": "GSM1383819",
+    "months": 33.0,
+    "status": 1,
+    "apoc1": 10.52424
+   },
+   {
+    "id": "GSM1383820",
+    "months": 15.6333,
+    "status": 1,
+    "apoc1": 10.86776
+   },
+   {
+    "id": "GSM1383821",
+    "months": 16.2333,
+    "status": 1,
+    "apoc1": 10.75196
+   },
+   {
+    "id": "GSM1383822",
+    "months": 16.4333,
+    "status": 1,
+    "apoc1": 10.78423
+   },
+   {
+    "id": "GSM1383823",
+    "months": 8.8333,
+    "status": 1,
+    "apoc1": 11.56701
+   },
+   {
+    "id": "GSM1383824",
+    "months": 33.4667,
+    "status": 0,
+    "apoc1": 9.13073
+   },
+   {
+    "id": "GSM1383825",
+    "months": 12.1667,
+    "status": 1,
+    "apoc1": 11.97959
+   },
+   {
+    "id": "GSM1383826",
+    "months": 21.9,
+    "status": 0,
+    "apoc1": 11.97969
+   },
+   {
+    "id": "GSM1383827",
+    "months": 11.5,
+    "status": 0,
+    "apoc1": 12.34233
+   },
+   {
+    "id": "GSM1383828",
+    "months": 9.9333,
+    "status": 1,
+    "apoc1": 10.43393
+   },
+   {
+    "id": "GSM1383829",
+    "months": 29.1667,
+    "status": 0,
+    "apoc1": 11.01549
+   },
+   {
+    "id": "GSM1383830",
+    "months": 15.5,
+    "status": 1,
+    "apoc1": 11.41944
+   },
+   {
+    "id": "GSM1383831",
+    "months": 29.6667,
+    "status": 0,
+    "apoc1": 11.09014
+   },
+   {
+    "id": "GSM1383832",
+    "months": 24.2333,
+    "status": 0,
+    "apoc1": 11.37943
+   },
+   {
+    "id": "GSM1383833",
+    "months": 17.6667,
+    "status": 1,
+    "apoc1": 9.97492
+   },
+   {
+    "id": "GSM1383834",
+    "months": 25.6333,
+    "status": 0,
+    "apoc1": 11.50461
+   },
+   {
+    "id": "GSM1383835",
+    "months": 21.1333,
+    "status": 1,
+    "apoc1": 11.90758
+   },
+   {
+    "id": "GSM1383836",
+    "months": 22.7,
+    "status": 0,
+    "apoc1": 11.55609
+   },
+   {
+    "id": "GSM1383837",
+    "months": 13.6,
+    "status": 1,
+    "apoc1": 11.3818
+   },
+   {
+    "id": "GSM1383838",
+    "months": 23.2333,
+    "status": 0,
+    "apoc1": 11.96266
+   },
+   {
+    "id": "GSM1383839",
+    "months": 7.4667,
+    "status": 1,
+    "apoc1": 10.47067
+   },
+   {
+    "id": "GSM1383840",
+    "months": 3.7667,
+    "status": 1,
+    "apoc1": 10.49994
+   }
+  ]
+ },
+ {
+  "id": "GSE79668",
+  "probe": "APOC1 (log2 CPM)",
+  "samples": [
+   {
+    "id": "GSM2100851",
+    "months": 12.9117,
+    "status": 1,
+    "apoc1": 4.34892
+   },
+   {
+    "id": "GSM2100852",
+    "months": 14.7515,
+    "status": 1,
+    "apoc1": 2.17547
+   },
+   {
+    "id": "GSM2100853",
+    "months": 22.8994,
+    "status": 1,
+    "apoc1": 3.47409
+   },
+   {
+    "id": "GSM2100854",
+    "months": 24.115,
+    "status": 1,
+    "apoc1": 2.15824
+   },
+   {
+    "id": "GSM2100855",
+    "months": 17.8398,
+    "status": 1,
+    "apoc1": 2.99106
+   },
+   {
+    "id": "GSM2100856",
+    "months": 18.7926,
+    "status": 1,
+    "apoc1": 1.67743
+   },
+   {
+    "id": "GSM2100857",
+    "months": 12.1889,
+    "status": 1,
+    "apoc1": 3.21631
+   },
+   {
+    "id": "GSM2100858",
+    "months": 40.4107,
+    "status": 1,
+    "apoc1": 1.81
+   },
+   {
+    "id": "GSM2100859",
+    "months": 51.384,
+    "status": 1,
+    "apoc1": 5.63581
+   },
+   {
+    "id": "GSM2100860",
+    "months": 0.9856,
+    "status": 1,
+    "apoc1": 4.93345
+   },
+   {
+    "id": "GSM2100861",
+    "months": 23.0637,
+    "status": 1,
+    "apoc1": 1.41833
+   },
+   {
+    "id": "GSM2100862",
+    "months": 20.4025,
+    "status": 1,
+    "apoc1": 2.92299
+   },
+   {
+    "id": "GSM2100863",
+    "months": 6.8994,
+    "status": 1,
+    "apoc1": 6.00729
+   },
+   {
+    "id": "GSM2100864",
+    "months": 6.2094,
+    "status": 1,
+    "apoc1": 0.98561
+   },
+   {
+    "id": "GSM2100865",
+    "months": 95.4743,
+    "status": 1,
+    "apoc1": 0.59841
+   },
+   {
+    "id": "GSM2100866",
+    "months": 21.0924,
+    "status": 1,
+    "apoc1": 4.00212
+   },
+   {
+    "id": "GSM2100867",
+    "months": 7.2936,
+    "status": 1,
+    "apoc1": 3.79374
+   },
+   {
+    "id": "GSM2100868",
+    "months": 103.9179,
+    "status": 0,
+    "apoc1": 1.646
+   },
+   {
+    "id": "GSM2100869",
+    "months": 2.2012,
+    "status": 1,
+    "apoc1": 1.26106
+   },
+   {
+    "id": "GSM2100870",
+    "months": 13.9302,
+    "status": 1,
+    "apoc1": 5.71908
+   },
+   {
+    "id": "GSM2100871",
+    "months": 104.115,
+    "status": 0,
+    "apoc1": 3.3422
+   },
+   {
+    "id": "GSM2100872",
+    "months": 19.4497,
+    "status": 1,
+    "apoc1": 0.64258
+   },
+   {
+    "id": "GSM2100873",
+    "months": 24.345,
+    "status": 1,
+    "apoc1": 1.51276
+   },
+   {
+    "id": "GSM2100874",
+    "months": 8.4107,
+    "status": 1,
+    "apoc1": 3.08787
+   },
+   {
+    "id": "GSM2100875",
+    "months": 50.7269,
+    "status": 1,
+    "apoc1": 1.90669
+   },
+   {
+    "id": "GSM2100876",
+    "months": 26.5791,
+    "status": 1,
+    "apoc1": 1.65203
+   },
+   {
+    "id": "GSM2100877",
+    "months": 98.3984,
+    "status": 0,
+    "apoc1": 4.88957
+   },
+   {
+    "id": "GSM2100878",
+    "months": 18.2998,
+    "status": 1,
+    "apoc1": 0.30694
+   },
+   {
+    "id": "GSM2100879",
+    "months": 9.1663,
+    "status": 1,
+    "apoc1": 2.59629
+   },
+   {
+    "id": "GSM2100880",
+    "months": 14.193,
+    "status": 1,
+    "apoc1": 3.37069
+   },
+   {
+    "id": "GSM2100881",
+    "months": 32.0329,
+    "status": 1,
+    "apoc1": 2.28961
+   },
+   {
+    "id": "GSM2100882",
+    "months": 19.3511,
+    "status": 1,
+    "apoc1": 1.88155
+   },
+   {
+    "id": "GSM2100883",
+    "months": 6.538,
+    "status": 1,
+    "apoc1": 4.61915
+   },
+   {
+    "id": "GSM2100884",
+    "months": 1.1828,
+    "status": 1,
+    "apoc1": 2.60898
+   },
+   {
+    "id": "GSM2100885",
+    "months": 9.6263,
+    "status": 1,
+    "apoc1": 0.33547
+   },
+   {
+    "id": "GSM2100886",
+    "months": 9.5606,
+    "status": 1,
+    "apoc1": 1.10698
+   },
+   {
+    "id": "GSM2100887",
+    "months": 7.7207,
+    "status": 1,
+    "apoc1": 3.95315
+   },
+   {
+    "id": "GSM2100888",
+    "months": 8.0164,
+    "status": 1,
+    "apoc1": 2.36407
+   },
+   {
+    "id": "GSM2100889",
+    "months": 18.4312,
+    "status": 1,
+    "apoc1": 4.12106
+   },
+   {
+    "id": "GSM2100890",
+    "months": 18.1684,
+    "status": 1,
+    "apoc1": 2.43962
+   },
+   {
+    "id": "GSM2100891",
+    "months": 15.6715,
+    "status": 1,
+    "apoc1": 1.05176
+   },
+   {
+    "id": "GSM2100892",
+    "months": 51.0554,
+    "status": 1,
+    "apoc1": 1.08342
+   },
+   {
+    "id": "GSM2100893",
+    "months": 47.77,
+    "status": 0,
+    "apoc1": 2.75295
+   },
+   {
+    "id": "GSM2100894",
+    "months": 47.3101,
+    "status": 0,
+    "apoc1": 2.15161
+   },
+   {
+    "id": "GSM2100895",
+    "months": 20.0411,
+    "status": 1,
+    "apoc1": 3.40556
+   },
+   {
+    "id": "GSM2100896",
+    "months": 20.6653,
+    "status": 1,
+    "apoc1": 2.47557
+   },
+   {
+    "id": "GSM2100897",
+    "months": 21.2567,
+    "status": 1,
+    "apoc1": 2.01508
+   },
+   {
+    "id": "GSM2100898",
+    "months": 49.4456,
+    "status": 0,
+    "apoc1": 4.65832
+   },
+   {
+    "id": "GSM2100899",
+    "months": 36.5667,
+    "status": 1,
+    "apoc1": 3.83196
+   },
+   {
+    "id": "GSM2100900",
+    "months": 10.2177,
+    "status": 1,
+    "apoc1": 3.91614
+   },
+   {
+    "id": "GSM2100901",
+    "months": 5.2895,
+    "status": 1,
+    "apoc1": 3.24524
+   }
+  ]
+ },
+ {
+  "id": "E-MTAB-6134",
+  "probe": "11757373_x_at",
+  "samples": [
+   {
+    "id": "PANC102",
+    "months": 44.18,
+    "status": 1,
+    "apoc1": 8.46875
+   },
+   {
+    "id": "PANC103",
+    "months": 52.37,
+    "status": 1,
+    "apoc1": 5.9331
+   },
+   {
+    "id": "PANC104",
+    "months": 117.53,
+    "status": 0,
+    "apoc1": 5.48119
+   },
+   {
+    "id": "PANC105",
+    "months": 117.3,
+    "status": 0,
+    "apoc1": 6.00833
+   },
+   {
+    "id": "PANC106",
+    "months": 6.18,
+    "status": 1,
+    "apoc1": 6.43799
+   },
+   {
+    "id": "PANC107",
+    "months": 13.36,
+    "status": 0,
+    "apoc1": 5.12595
+   },
+   {
+    "id": "PANC109",
+    "months": 1.64,
+    "status": 0,
+    "apoc1": 4.84245
+   },
+   {
+    "id": "PANC110",
+    "months": 93.49,
+    "status": 0,
+    "apoc1": 5.77485
+   },
+   {
+    "id": "PANC111",
+    "months": 22.47,
+    "status": 1,
+    "apoc1": 5.5039
+   },
+   {
+    "id": "PANC112",
+    "months": 43.29,
+    "status": 1,
+    "apoc1": 5.85809
+   },
+   {
+    "id": "PANC113",
+    "months": 99.93,
+    "status": 0,
+    "apoc1": 6.75722
+   },
+   {
+    "id": "PANC114",
+    "months": 3.98,
+    "status": 1,
+    "apoc1": 5.50723
+   },
+   {
+    "id": "PANC115",
+    "months": 31.97,
+    "status": 0,
+    "apoc1": 5.55481
+   },
+   {
+    "id": "PANC116",
+    "months": 66.84,
+    "status": 0,
+    "apoc1": 6.11749
+   },
+   {
+    "id": "PANC117",
+    "months": 66.32,
+    "status": 0,
+    "apoc1": 5.23334
+   },
+   {
+    "id": "PANC118",
+    "months": 42.47,
+    "status": 0,
+    "apoc1": 5.56358
+   },
+   {
+    "id": "PANC119",
+    "months": 22.47,
+    "status": 1,
+    "apoc1": 7.79698
+   },
+   {
+    "id": "PANC120",
+    "months": 31.78,
+    "status": 1,
+    "apoc1": 7.33189
+   },
+   {
+    "id": "PANC121",
+    "months": 15.92,
+    "status": 0,
+    "apoc1": 6.26856
+   },
+   {
+    "id": "PANC122",
+    "months": 46.38,
+    "status": 1,
+    "apoc1": 5.43983
+   },
+   {
+    "id": "PANC123",
+    "months": 18.49,
+    "status": 0,
+    "apoc1": 5.28835
+   },
+   {
+    "id": "PANC124",
+    "months": 3.13,
+    "status": 1,
+    "apoc1": 6.22398
+   },
+   {
+    "id": "PANC125",
+    "months": 35.53,
+    "status": 1,
+    "apoc1": 4.72316
+   },
+   {
+    "id": "PANC126",
+    "months": 2.86,
+    "status": 0,
+    "apoc1": 5.61491
+   },
+   {
+    "id": "PANC127",
+    "months": 21.81,
+    "status": 1,
+    "apoc1": 7.8431
+   },
+   {
+    "id": "PANC128",
+    "months": 86.78,
+    "status": 0,
+    "apoc1": 6.6281
+   },
+   {
+    "id": "PANC129",
+    "months": 77.37,
+    "status": 1,
+    "apoc1": 6.48756
+   },
+   {
+    "id": "PANC130",
+    "months": 16.97,
+    "status": 1,
+    "apoc1": 5.05484
+   },
+   {
+    "id": "PANC131",
+    "months": 5.92,
+    "status": 1,
+    "apoc1": 6.05008
+   },
+   {
+    "id": "PANC132",
+    "months": 19.14,
+    "status": 1,
+    "apoc1": 6.6818
+   },
+   {
+    "id": "PANC134",
+    "months": 51.38,
+    "status": 0,
+    "apoc1": 5.20598
+   },
+   {
+    "id": "PANC135",
+    "months": 49.08,
+    "status": 0,
+    "apoc1": 7.49104
+   },
+   {
+    "id": "PANC136",
+    "months": 9.21,
+    "status": 1,
+    "apoc1": 5.84531
+   },
+   {
+    "id": "PANC137",
+    "months": 11.25,
+    "status": 1,
+    "apoc1": 5.70424
+   },
+   {
+    "id": "PANC138",
+    "months": 10.59,
+    "status": 0,
+    "apoc1": 6.74639
+   },
+   {
+    "id": "PANC139",
+    "months": 6.25,
+    "status": 1,
+    "apoc1": 4.53815
+   },
+   {
+    "id": "PANC140",
+    "months": 16.22,
+    "status": 1,
+    "apoc1": 5.2206
+   },
+   {
+    "id": "PANC141",
+    "months": 30.46,
+    "status": 1,
+    "apoc1": 6.22227
+   },
+   {
+    "id": "PANC142",
+    "months": 54.11,
+    "status": 0,
+    "apoc1": 5.30894
+   },
+   {
+    "id": "PANC143",
+    "months": 33.32,
+    "status": 1,
+    "apoc1": 4.50441
+   },
+   {
+    "id": "PANC144",
+    "months": 58.98,
+    "status": 0,
+    "apoc1": 5.89399
+   },
+   {
+    "id": "PANC145",
+    "months": 25.26,
+    "status": 1,
+    "apoc1": 4.23849
+   },
+   {
+    "id": "PANC147",
+    "months": 11.78,
+    "status": 1,
+    "apoc1": 7.63334
+   },
+   {
+    "id": "PANC148",
+    "months": 19.21,
+    "status": 1,
+    "apoc1": 7.58551
+   },
+   {
+    "id": "PANC149",
+    "months": 12.6,
+    "status": 1,
+    "apoc1": 5.97167
+   },
+   {
+    "id": "PANC150",
+    "months": 43.06,
+    "status": 1,
+    "apoc1": 4.20305
+   },
+   {
+    "id": "PANC151",
+    "months": 35.07,
+    "status": 1,
+    "apoc1": 6.31129
+   },
+   {
+    "id": "PANC152",
+    "months": 17.3,
+    "status": 1,
+    "apoc1": 5.92812
+   },
+   {
+    "id": "PANC153",
+    "months": 53.88,
+    "status": 0,
+    "apoc1": 4.70048
+   },
+   {
+    "id": "PANC154",
+    "months": 43.22,
+    "status": 0,
+    "apoc1": 5.47711
+   },
+   {
+    "id": "PANC155",
+    "months": 34.34,
+    "status": 1,
+    "apoc1": 5.37905
+   },
+   {
+    "id": "PANC156",
+    "months": 11.18,
+    "status": 1,
+    "apoc1": 7.00759
+   },
+   {
+    "id": "PANC158",
+    "months": 3.26,
+    "status": 0,
+    "apoc1": 4.75105
+   },
+   {
+    "id": "PANC159",
+    "months": 33.55,
+    "status": 1,
+    "apoc1": 7.44358
+   },
+   {
+    "id": "PANC160",
+    "months": 15.39,
+    "status": 0,
+    "apoc1": 5.97582
+   },
+   {
+    "id": "PANC161",
+    "months": 49.7,
+    "status": 0,
+    "apoc1": 4.96854
+   },
+   {
+    "id": "PANC163",
+    "months": 46.91,
+    "status": 0,
+    "apoc1": 6.60225
+   },
+   {
+    "id": "PANC164",
+    "months": 11.78,
+    "status": 1,
+    "apoc1": 5.8836
+   },
+   {
+    "id": "PANC165",
+    "months": 22.86,
+    "status": 1,
+    "apoc1": 6.02676
+   },
+   {
+    "id": "PANC166",
+    "months": 21.91,
+    "status": 1,
+    "apoc1": 8.18437
+   },
+   {
+    "id": "PANC167",
+    "months": 32.04,
+    "status": 1,
+    "apoc1": 5.3468
+   },
+   {
+    "id": "PANC168",
+    "months": 20.13,
+    "status": 1,
+    "apoc1": 5.61522
+   },
+   {
+    "id": "PANC169",
+    "months": 30.43,
+    "status": 0,
+    "apoc1": 5.42587
+   },
+   {
+    "id": "PANC170",
+    "months": 40.76,
+    "status": 0,
+    "apoc1": 6.44364
+   },
+   {
+    "id": "PANC171",
+    "months": 6.64,
+    "status": 0,
+    "apoc1": 9.22624
+   },
+   {
+    "id": "PANC173",
+    "months": 24.57,
+    "status": 0,
+    "apoc1": 5.25356
+   },
+   {
+    "id": "PANC174",
+    "months": 39.18,
+    "status": 0,
+    "apoc1": 4.85944
+   },
+   {
+    "id": "PANC175",
+    "months": 33.62,
+    "status": 1,
+    "apoc1": 6.50903
+   },
+   {
+    "id": "PANC176",
+    "months": 24.11,
+    "status": 1,
+    "apoc1": 7.41752
+   },
+   {
+    "id": "PANC178",
+    "months": 11.78,
+    "status": 1,
+    "apoc1": 5.66874
+   },
+   {
+    "id": "PANC179",
+    "months": 22.89,
+    "status": 1,
+    "apoc1": 7.47548
+   },
+   {
+    "id": "PANC180",
+    "months": 35.43,
+    "status": 0,
+    "apoc1": 8.28363
+   },
+   {
+    "id": "PANC181",
+    "months": 30.07,
+    "status": 1,
+    "apoc1": 5.64676
+   },
+   {
+    "id": "PANC182",
+    "months": 20.07,
+    "status": 1,
+    "apoc1": 4.29441
+   },
+   {
+    "id": "PANC184",
+    "months": 19.44,
+    "status": 1,
+    "apoc1": 6.29675
+   },
+   {
+    "id": "PANC185",
+    "months": 4.31,
+    "status": 1,
+    "apoc1": 6.52676
+   },
+   {
+    "id": "PANC186",
+    "months": 19.8,
+    "status": 0,
+    "apoc1": 5.00256
+   },
+   {
+    "id": "PANC187",
+    "months": 21.88,
+    "status": 0,
+    "apoc1": 5.52315
+   },
+   {
+    "id": "PANC188",
+    "months": 14.08,
+    "status": 1,
+    "apoc1": 5.82238
+   },
+   {
+    "id": "PANC189",
+    "months": 24.28,
+    "status": 1,
+    "apoc1": 6.20972
+   },
+   {
+    "id": "PANC190",
+    "months": 18.22,
+    "status": 0,
+    "apoc1": 6.95429
+   },
+   {
+    "id": "PANC191",
+    "months": 25.76,
+    "status": 0,
+    "apoc1": 5.63664
+   },
+   {
+    "id": "PANC192",
+    "months": 27.66,
+    "status": 0,
+    "apoc1": 7.90171
+   },
+   {
+    "id": "PANC193",
+    "months": 19.64,
+    "status": 1,
+    "apoc1": 7.59923
+   },
+   {
+    "id": "PANC194",
+    "months": 17.43,
+    "status": 0,
+    "apoc1": 6.68386
+   },
+   {
+    "id": "PANC195",
+    "months": 5.1,
+    "status": 1,
+    "apoc1": 5.22296
+   },
+   {
+    "id": "PANC196",
+    "months": 20.53,
+    "status": 1,
+    "apoc1": 5.46745
+   },
+   {
+    "id": "PANC197",
+    "months": 23.29,
+    "status": 0,
+    "apoc1": 6.74368
+   },
+   {
+    "id": "PANC198",
+    "months": 7.11,
+    "status": 1,
+    "apoc1": 5.68516
+   },
+   {
+    "id": "PANC199",
+    "months": 10.66,
+    "status": 1,
+    "apoc1": 5.41485
+   },
+   {
+    "id": "PANC200",
+    "months": 27.8,
+    "status": 0,
+    "apoc1": 5.78179
+   },
+   {
+    "id": "PANC201",
+    "months": 27.3,
+    "status": 0,
+    "apoc1": 6.6578
+   },
+   {
+    "id": "PANC202",
+    "months": 6.18,
+    "status": 1,
+    "apoc1": 7.20194
+   },
+   {
+    "id": "PANC203",
+    "months": 28.98,
+    "status": 0,
+    "apoc1": 8.01098
+   },
+   {
+    "id": "PANC204",
+    "months": 8.75,
+    "status": 1,
+    "apoc1": 7.48723
+   },
+   {
+    "id": "PANC205",
+    "months": 25.23,
+    "status": 0,
+    "apoc1": 6.15287
+   },
+   {
+    "id": "PANC206",
+    "months": 28.82,
+    "status": 0,
+    "apoc1": 5.71025
+   },
+   {
+    "id": "PANC207",
+    "months": 22.07,
+    "status": 0,
+    "apoc1": 7.39889
+   },
+   {
+    "id": "PANC208",
+    "months": 21.81,
+    "status": 0,
+    "apoc1": 8.32831
+   },
+   {
+    "id": "PANC209",
+    "months": 9.61,
+    "status": 1,
+    "apoc1": 6.14838
+   },
+   {
+    "id": "PANC210",
+    "months": 21.05,
+    "status": 1,
+    "apoc1": 4.08618
+   },
+   {
+    "id": "PANC211",
+    "months": 20.16,
+    "status": 0,
+    "apoc1": 5.06648
+   },
+   {
+    "id": "PANC212",
+    "months": 19.28,
+    "status": 0,
+    "apoc1": 4.74034
+   },
+   {
+    "id": "PANC241",
+    "months": 49.9,
+    "status": 1,
+    "apoc1": 5.0079
+   },
+   {
+    "id": "PANC242",
+    "months": 54.05,
+    "status": 1,
+    "apoc1": 5.90849
+   },
+   {
+    "id": "PANC245",
+    "months": 24.05,
+    "status": 1,
+    "apoc1": 5.9783
+   },
+   {
+    "id": "PANC253",
+    "months": 41.88,
+    "status": 1,
+    "apoc1": 6.02482
+   },
+   {
+    "id": "PANC255",
+    "months": 56.94,
+    "status": 0,
+    "apoc1": 5.41749
+   },
+   {
+    "id": "PANC260",
+    "months": 37.01,
+    "status": 0,
+    "apoc1": 6.41369
+   },
+   {
+    "id": "PANC219",
+    "months": 18.42,
+    "status": 1,
+    "apoc1": 5.22542
+   },
+   {
+    "id": "PANC222",
+    "months": 67.07,
+    "status": 1,
+    "apoc1": 5.56591
+   },
+   {
+    "id": "PANC226",
+    "months": 20.46,
+    "status": 1,
+    "apoc1": 4.92555
+   },
+   {
+    "id": "PANC230",
+    "months": 38.03,
+    "status": 1,
+    "apoc1": 5.26228
+   },
+   {
+    "id": "PANC233",
+    "months": 12.4,
+    "status": 0,
+    "apoc1": 5.47987
+   },
+   {
+    "id": "PANC234",
+    "months": 61.81,
+    "status": 0,
+    "apoc1": 7.33288
+   },
+   {
+    "id": "PANC236",
+    "months": 23.95,
+    "status": 1,
+    "apoc1": 5.37014
+   },
+   {
+    "id": "PANC1",
+    "months": 10.23,
+    "status": 1,
+    "apoc1": 7.14764
+   },
+   {
+    "id": "PANC2",
+    "months": 143.68,
+    "status": 0,
+    "apoc1": 6.02669
+   },
+   {
+    "id": "PANC3",
+    "months": 6.84,
+    "status": 1,
+    "apoc1": 7.18741
+   },
+   {
+    "id": "PANC4",
+    "months": 23.13,
+    "status": 1,
+    "apoc1": 6.1522
+   },
+   {
+    "id": "PANC6",
+    "months": 45.63,
+    "status": 0,
+    "apoc1": 5.41574
+   },
+   {
+    "id": "PANC7",
+    "months": 28.03,
+    "status": 0,
+    "apoc1": 4.10157
+   },
+   {
+    "id": "PANC8",
+    "months": 9.01,
+    "status": 1,
+    "apoc1": 6.90091
+   },
+   {
+    "id": "PANC9",
+    "months": 11.05,
+    "status": 0,
+    "apoc1": 6.18853
+   },
+   {
+    "id": "PANC10",
+    "months": 32.83,
+    "status": 0,
+    "apoc1": 6.17571
+   },
+   {
+    "id": "PANC11",
+    "months": 10.77,
+    "status": 0,
+    "apoc1": 7.92766
+   },
+   {
+    "id": "PANC12",
+    "months": 24.08,
+    "status": 1,
+    "apoc1": 5.73403
+   },
+   {
+    "id": "PANC13",
+    "months": 24.38,
+    "status": 1,
+    "apoc1": 7.33692
+   },
+   {
+    "id": "PANC14",
+    "months": 12.2,
+    "status": 1,
+    "apoc1": 5.7693
+   },
+   {
+    "id": "PANC15",
+    "months": 35.33,
+    "status": 1,
+    "apoc1": 5.86683
+   },
+   {
+    "id": "PANC17",
+    "months": 84.64,
+    "status": 1,
+    "apoc1": 6.53138
+   },
+   {
+    "id": "PANC18",
+    "months": 94.13,
+    "status": 0,
+    "apoc1": 5.60261
+   },
+   {
+    "id": "PANC19",
+    "months": 130.2,
+    "status": 1,
+    "apoc1": 4.50324
+   },
+   {
+    "id": "PANC20",
+    "months": 12.1,
+    "status": 1,
+    "apoc1": 6.70988
+   },
+   {
+    "id": "PANC21",
+    "months": 34.3,
+    "status": 0,
+    "apoc1": 5.23097
+   },
+   {
+    "id": "PANC22",
+    "months": 19.34,
+    "status": 0,
+    "apoc1": 6.33707
+   },
+   {
+    "id": "PANC23",
+    "months": 26.91,
+    "status": 1,
+    "apoc1": 5.97033
+   },
+   {
+    "id": "PANC24",
+    "months": 13.82,
+    "status": 1,
+    "apoc1": 6.34395
+   },
+   {
+    "id": "PANC28",
+    "months": 26.84,
+    "status": 1,
+    "apoc1": 5.6267
+   },
+   {
+    "id": "PANC29",
+    "months": 20.13,
+    "status": 1,
+    "apoc1": 5.7343
+   },
+   {
+    "id": "PANC30",
+    "months": 106.51,
+    "status": 0,
+    "apoc1": 4.41503
+   },
+   {
+    "id": "PANC31",
+    "months": 12.2,
+    "status": 1,
+    "apoc1": 5.97799
+   },
+   {
+    "id": "PANC32",
+    "months": 1.12,
+    "status": 1,
+    "apoc1": 4.98398
+   },
+   {
+    "id": "PANC35",
+    "months": 15.03,
+    "status": 1,
+    "apoc1": 5.34303
+   },
+   {
+    "id": "PANC36",
+    "months": 1.35,
+    "status": 1,
+    "apoc1": 5.8236
+   },
+   {
+    "id": "PANC37",
+    "months": 1.18,
+    "status": 1,
+    "apoc1": 5.7729
+   },
+   {
+    "id": "PANC38",
+    "months": 21.09,
+    "status": 1,
+    "apoc1": 5.46853
+   },
+   {
+    "id": "PANC39",
+    "months": 9.8,
+    "status": 1,
+    "apoc1": 6.66292
+   },
+   {
+    "id": "PANC41",
+    "months": 11.15,
+    "status": 1,
+    "apoc1": 5.88245
+   },
+   {
+    "id": "PANC42",
+    "months": 8.65,
+    "status": 1,
+    "apoc1": 8.93161
+   },
+   {
+    "id": "PANC43",
+    "months": 12.93,
+    "status": 0,
+    "apoc1": 5.25721
+   },
+   {
+    "id": "PANC44",
+    "months": 21.94,
+    "status": 1,
+    "apoc1": 5.28566
+   },
+   {
+    "id": "PANC45",
+    "months": 30.39,
+    "status": 0,
+    "apoc1": 5.19332
+   },
+   {
+    "id": "PANC46",
+    "months": 39.74,
+    "status": 0,
+    "apoc1": 7.62741
+   },
+   {
+    "id": "PANC47",
+    "months": 6.84,
+    "status": 1,
+    "apoc1": 6.40285
+   },
+   {
+    "id": "PANC48",
+    "months": 7.96,
+    "status": 0,
+    "apoc1": 5.07577
+   },
+   {
+    "id": "PANC51",
+    "months": 59.33,
+    "status": 0,
+    "apoc1": 5.9599
+   },
+   {
+    "id": "PANC53",
+    "months": 54.73,
+    "status": 0,
+    "apoc1": 6.15245
+   },
+   {
+    "id": "PANC54",
+    "months": 10.16,
+    "status": 1,
+    "apoc1": 5.72485
+   },
+   {
+    "id": "PANC55",
+    "months": 7.57,
+    "status": 1,
+    "apoc1": 4.64903
+   },
+   {
+    "id": "PANC57",
+    "months": 92.3,
+    "status": 1,
+    "apoc1": 4.87885
+   },
+   {
+    "id": "PANC58",
+    "months": 37.4,
+    "status": 1,
+    "apoc1": 5.26102
+   },
+   {
+    "id": "PANC60",
+    "months": 44.31,
+    "status": 1,
+    "apoc1": 5.72085
+   },
+   {
+    "id": "PANC61",
+    "months": 12.03,
+    "status": 1,
+    "apoc1": 7.06974
+   },
+   {
+    "id": "PANC63",
+    "months": 9.21,
+    "status": 1,
+    "apoc1": 6.25878
+   },
+   {
+    "id": "PANC65",
+    "months": 19.24,
+    "status": 1,
+    "apoc1": 4.30904
+   },
+   {
+    "id": "PANC66",
+    "months": 42.53,
+    "status": 1,
+    "apoc1": 7.86664
+   },
+   {
+    "id": "PANC67",
+    "months": 16.48,
+    "status": 1,
+    "apoc1": 5.79918
+   },
+   {
+    "id": "PANC68",
+    "months": 10.43,
+    "status": 1,
+    "apoc1": 7.09515
+   },
+   {
+    "id": "PANC69",
+    "months": 14.64,
+    "status": 1,
+    "apoc1": 4.31414
+   },
+   {
+    "id": "PANC70",
+    "months": 12.96,
+    "status": 1,
+    "apoc1": 5.74967
+   },
+   {
+    "id": "PANC71",
+    "months": 14.67,
+    "status": 0,
+    "apoc1": 6.49083
+   },
+   {
+    "id": "PANC73",
+    "months": 42.6,
+    "status": 1,
+    "apoc1": 8.53029
+   },
+   {
+    "id": "PANC75",
+    "months": 10.0,
+    "status": 1,
+    "apoc1": 6.37521
+   },
+   {
+    "id": "PANC77",
+    "months": 21.91,
+    "status": 0,
+    "apoc1": 4.44145
+   },
+   {
+    "id": "PANC78",
+    "months": 12.11,
+    "status": 1,
+    "apoc1": 5.51127
+   },
+   {
+    "id": "PANC79",
+    "months": 16.38,
+    "status": 1,
+    "apoc1": 6.10772
+   },
+   {
+    "id": "PANC80",
+    "months": 16.94,
+    "status": 1,
+    "apoc1": 6.83786
+   },
+   {
+    "id": "PANC81",
+    "months": 20.2,
+    "status": 1,
+    "apoc1": 4.78296
+   },
+   {
+    "id": "PANC82",
+    "months": 40.83,
+    "status": 0,
+    "apoc1": 6.64492
+   },
+   {
+    "id": "PANC83",
+    "months": 3.88,
+    "status": 1,
+    "apoc1": 6.31242
+   },
+   {
+    "id": "PANC86",
+    "months": 17.99,
+    "status": 1,
+    "apoc1": 6.27721
+   },
+   {
+    "id": "PANC87",
+    "months": 146.4,
+    "status": 0,
+    "apoc1": 5.70302
+   },
+   {
+    "id": "PANC88",
+    "months": 9.47,
+    "status": 1,
+    "apoc1": 7.92794
+   },
+   {
+    "id": "PANC89",
+    "months": 19.8,
+    "status": 1,
+    "apoc1": 6.45335
+   },
+   {
+    "id": "PANC90",
+    "months": 19.54,
+    "status": 1,
+    "apoc1": 6.65186
+   },
+   {
+    "id": "PANC92",
+    "months": 13.82,
+    "status": 1,
+    "apoc1": 6.30334
+   },
+   {
+    "id": "PANC93",
+    "months": 24.87,
+    "status": 1,
+    "apoc1": 6.62873
+   },
+   {
+    "id": "PANC94",
+    "months": 40.36,
+    "status": 1,
+    "apoc1": 6.44329
+   },
+   {
+    "id": "PANC95",
+    "months": 11.78,
+    "status": 1,
+    "apoc1": 4.54218
+   },
+   {
+    "id": "PANC97",
+    "months": 12.86,
+    "status": 0,
+    "apoc1": 6.83007
+   },
+   {
+    "id": "PANC98",
+    "months": 10.43,
+    "status": 0,
+    "apoc1": 5.43594
+   },
+   {
+    "id": "PANC99",
+    "months": 20.53,
+    "status": 1,
+    "apoc1": 6.97156
+   },
+   {
+    "id": "PANC100",
+    "months": 8.16,
+    "status": 1,
+    "apoc1": 6.15144
+   },
+   {
+    "id": "PANC101",
+    "months": 23.55,
+    "status": 1,
+    "apoc1": 5.7184
+   },
+   {
+    "id": "PANC213",
+    "months": 12.89,
+    "status": 1,
+    "apoc1": 5.45403
+   },
+   {
+    "id": "PANC214",
+    "months": 6.09,
+    "status": 1,
+    "apoc1": 5.37694
+   },
+   {
+    "id": "PANC216",
+    "months": 28.68,
+    "status": 1,
+    "apoc1": 6.61974
+   },
+   {
+    "id": "PANC217",
+    "months": 32.99,
+    "status": 1,
+    "apoc1": 6.1864
+   },
+   {
+    "id": "PANC218",
+    "months": 8.91,
+    "status": 1,
+    "apoc1": 7.32567
+   },
+   {
+    "id": "PANC220",
+    "months": 13.29,
+    "status": 1,
+    "apoc1": 6.37572
+   },
+   {
+    "id": "PANC221",
+    "months": 57.89,
+    "status": 1,
+    "apoc1": 5.90093
+   },
+   {
+    "id": "PANC223",
+    "months": 99.84,
+    "status": 0,
+    "apoc1": 6.01012
+   },
+   {
+    "id": "PANC224",
+    "months": 101.05,
+    "status": 0,
+    "apoc1": 6.31111
+   },
+   {
+    "id": "PANC227",
+    "months": 105.69,
+    "status": 0,
+    "apoc1": 6.22084
+   },
+   {
+    "id": "PANC228",
+    "months": 53.45,
+    "status": 1,
+    "apoc1": 8.68359
+   },
+   {
+    "id": "PANC229",
+    "months": 18.49,
+    "status": 1,
+    "apoc1": 6.08503
+   },
+   {
+    "id": "PANC231",
+    "months": 15.82,
+    "status": 1,
+    "apoc1": 6.23822
+   },
+   {
+    "id": "PANC232",
+    "months": 70.07,
+    "status": 1,
+    "apoc1": 6.40324
+   },
+   {
+    "id": "PANC238",
+    "months": 11.88,
+    "status": 1,
+    "apoc1": 5.16847
+   },
+   {
+    "id": "PANC239",
+    "months": 17.66,
+    "status": 1,
+    "apoc1": 5.79963
+   },
+   {
+    "id": "PANC240",
+    "months": 21.88,
+    "status": 1,
+    "apoc1": 7.81457
+   },
+   {
+    "id": "PANC244",
+    "months": 5.07,
+    "status": 1,
+    "apoc1": 6.18945
+   },
+   {
+    "id": "PANC246",
+    "months": 33.32,
+    "status": 1,
+    "apoc1": 5.93359
+   },
+   {
+    "id": "PANC247",
+    "months": 8.06,
+    "status": 1,
+    "apoc1": 6.26237
+   },
+   {
+    "id": "PANC248",
+    "months": 20.66,
+    "status": 1,
+    "apoc1": 6.29675
+   },
+   {
+    "id": "PANC249",
+    "months": 16.09,
+    "status": 1,
+    "apoc1": 5.30129
+   },
+   {
+    "id": "PANC250",
+    "months": 8.65,
+    "status": 1,
+    "apoc1": 6.34742
+   },
+   {
+    "id": "PANC251",
+    "months": 42.34,
+    "status": 0,
+    "apoc1": 5.59717
+   },
+   {
+    "id": "PANC252",
+    "months": 10.56,
+    "status": 1,
+    "apoc1": 5.75686
+   },
+   {
+    "id": "PANC254",
+    "months": 11.02,
+    "status": 1,
+    "apoc1": 6.25341
+   },
+   {
+    "id": "PANC256",
+    "months": 55.72,
+    "status": 0,
+    "apoc1": 5.65973
+   },
+   {
+    "id": "PANC257",
+    "months": 27.53,
+    "status": 1,
+    "apoc1": 5.89976
+   },
+   {
+    "id": "PANC258",
+    "months": 50.63,
+    "status": 0,
+    "apoc1": 6.41998
+   },
+   {
+    "id": "PANC259",
+    "months": 3.06,
+    "status": 1,
+    "apoc1": 6.58017
+   },
+   {
+    "id": "PANC261",
+    "months": 30.43,
+    "status": 1,
+    "apoc1": 5.98014
+   },
+   {
+    "id": "PANC262",
+    "months": 38.95,
+    "status": 0,
+    "apoc1": 7.27024
+   },
+   {
+    "id": "PANC263",
+    "months": 25.56,
+    "status": 0,
+    "apoc1": 5.16995
+   },
+   {
+    "id": "PANC264",
+    "months": 20.46,
+    "status": 0,
+    "apoc1": 5.0278
+   },
+   {
+    "id": "PANC265",
+    "months": 19.77,
+    "status": 0,
+    "apoc1": 7.16269
+   },
+   {
+    "id": "PANC266",
+    "months": 22.76,
+    "status": 1,
+    "apoc1": 6.6249
+   },
+   {
+    "id": "PANC267",
+    "months": 18.62,
+    "status": 0,
+    "apoc1": 6.06308
+   },
+   {
+    "id": "PANC268",
+    "months": 26.78,
+    "status": 0,
+    "apoc1": 4.09452
+   },
+   {
+    "id": "PANC269",
+    "months": 17.01,
+    "status": 0,
+    "apoc1": 6.18969
+   },
+   {
+    "id": "PANC270",
+    "months": 24.87,
+    "status": 0,
+    "apoc1": 9.01727
+   },
+   {
+    "id": "PANC271",
+    "months": 11.64,
+    "status": 0,
+    "apoc1": 4.8902
+   },
+   {
+    "id": "PANC272",
+    "months": 10.1,
+    "status": 0,
+    "apoc1": 5.20502
+   },
+   {
+    "id": "PANC273",
+    "months": 15.82,
+    "status": 1,
+    "apoc1": 6.26717
+   },
+   {
+    "id": "PANC274",
+    "months": 8.06,
+    "status": 0,
+    "apoc1": 6.19003
+   },
+   {
+    "id": "PANC275",
+    "months": 11.74,
+    "status": 0,
+    "apoc1": 7.49501
+   },
+   {
+    "id": "PANC276",
+    "months": 14.74,
+    "status": 0,
+    "apoc1": 5.44451
+   },
+   {
+    "id": "PANC277",
+    "months": 13.95,
+    "status": 0,
+    "apoc1": 6.27806
+   },
+   {
+    "id": "PANC279",
+    "months": 11.64,
+    "status": 0,
+    "apoc1": 4.7479
+   },
+   {
+    "id": "PANC280",
+    "months": 12.34,
+    "status": 0,
+    "apoc1": 7.63246
+   },
+   {
+    "id": "PANC281",
+    "months": 12.63,
+    "status": 0,
+    "apoc1": 6.29541
+   },
+   {
+    "id": "PANC282",
+    "months": 109.38,
+    "status": 0,
+    "apoc1": 7.24255
+   },
+   {
+    "id": "PANC283",
+    "months": 5.79,
+    "status": 1,
+    "apoc1": 5.46615
+   },
+   {
+    "id": "PANC285",
+    "months": 64.28,
+    "status": 1,
+    "apoc1": 5.45427
+   },
+   {
+    "id": "PANC286",
+    "months": 4.08,
+    "status": 1,
+    "apoc1": 5.60577
+   },
+   {
+    "id": "PANC288",
+    "months": 28.98,
+    "status": 1,
+    "apoc1": 6.42781
+   },
+   {
+    "id": "PANC289",
+    "months": 26.51,
+    "status": 1,
+    "apoc1": 4.7844
+   },
+   {
+    "id": "PANC290",
+    "months": 35.23,
+    "status": 1,
+    "apoc1": 6.17741
+   },
+   {
+    "id": "PANC291",
+    "months": 3.26,
+    "status": 0,
+    "apoc1": 6.78042
+   },
+   {
+    "id": "PANC292",
+    "months": 112.27,
+    "status": 0,
+    "apoc1": 6.24777
+   },
+   {
+    "id": "PANC293",
+    "months": 9.61,
+    "status": 1,
+    "apoc1": 4.97873
+   },
+   {
+    "id": "PANC294",
+    "months": 37.01,
+    "status": 1,
+    "apoc1": 7.25127
+   },
+   {
+    "id": "PANC295",
+    "months": 7.3,
+    "status": 1,
+    "apoc1": 5.58809
+   },
+   {
+    "id": "PANC296",
+    "months": 6.35,
+    "status": 1,
+    "apoc1": 5.49382
+   },
+   {
+    "id": "PANC297",
+    "months": 75.56,
+    "status": 0,
+    "apoc1": 7.76828
+   },
+   {
+    "id": "PANC298",
+    "months": 15.13,
+    "status": 1,
+    "apoc1": 6.34002
+   },
+   {
+    "id": "PANC300",
+    "months": 9.01,
+    "status": 1,
+    "apoc1": 4.54469
+   },
+   {
+    "id": "PANC301",
+    "months": 85.16,
+    "status": 0,
+    "apoc1": 6.73586
+   },
+   {
+    "id": "PANC302",
+    "months": 82.47,
+    "status": 0,
+    "apoc1": 5.82629
+   },
+   {
+    "id": "PANC303",
+    "months": 61.45,
+    "status": 1,
+    "apoc1": 7.88545
+   },
+   {
+    "id": "PANC305",
+    "months": 16.48,
+    "status": 1,
+    "apoc1": 5.7246
+   },
+   {
+    "id": "PANC307",
+    "months": 75.03,
+    "status": 0,
+    "apoc1": 7.70204
+   },
+   {
+    "id": "PANC309",
+    "months": 20.46,
+    "status": 1,
+    "apoc1": 6.85185
+   },
+   {
+    "id": "PANC310",
+    "months": 6.32,
+    "status": 1,
+    "apoc1": 5.81362
+   },
+   {
+    "id": "PANC311",
+    "months": 32.73,
+    "status": 1,
+    "apoc1": 7.18552
+   },
+   {
+    "id": "PANC312",
+    "months": 25.53,
+    "status": 0,
+    "apoc1": 5.93214
+   },
+   {
+    "id": "PANC314",
+    "months": 13.68,
+    "status": 1,
+    "apoc1": 6.42462
+   },
+   {
+    "id": "PANC315",
+    "months": 12.17,
+    "status": 1,
+    "apoc1": 5.63116
+   },
+   {
+    "id": "PANC316",
+    "months": 7.47,
+    "status": 1,
+    "apoc1": 6.6237
+   },
+   {
+    "id": "PANC318",
+    "months": 17.01,
+    "status": 1,
+    "apoc1": 4.21909
+   },
+   {
+    "id": "PANC319",
+    "months": 5.0,
+    "status": 1,
+    "apoc1": 6.06632
+   },
+   {
+    "id": "PANC320",
+    "months": 23.75,
+    "status": 1,
+    "apoc1": 5.32081
+   },
+   {
+    "id": "PANC321",
+    "months": 18.52,
+    "status": 1,
+    "apoc1": 6.18663
+   },
+   {
+    "id": "PANC322",
+    "months": 60.79,
+    "status": 0,
+    "apoc1": 5.0569
+   },
+   {
+    "id": "PANC323",
+    "months": 43.42,
+    "status": 1,
+    "apoc1": 7.40514
+   },
+   {
+    "id": "PANC324",
+    "months": 25.2,
+    "status": 1,
+    "apoc1": 6.04144
+   },
+   {
+    "id": "PANC326",
+    "months": 50.95,
+    "status": 1,
+    "apoc1": 4.73445
+   },
+   {
+    "id": "PANC327",
+    "months": 67.6,
+    "status": 1,
+    "apoc1": 4.27189
+   },
+   {
+    "id": "PANC329",
+    "months": 62.76,
+    "status": 1,
+    "apoc1": 6.41707
+   },
+   {
+    "id": "PANC330",
+    "months": 7.2,
+    "status": 1,
+    "apoc1": 6.92353
+   },
+   {
+    "id": "PANC331",
+    "months": 30.2,
+    "status": 0,
+    "apoc1": 6.93258
+   },
+   {
+    "id": "PANC332",
+    "months": 10.33,
+    "status": 1,
+    "apoc1": 5.22786
+   },
+   {
+    "id": "PANC334",
+    "months": 124.38,
+    "status": 0,
+    "apoc1": 6.91919
+   },
+   {
+    "id": "PANC335",
+    "months": 8.36,
+    "status": 1,
+    "apoc1": 5.53091
+   }
+  ]
+ }
+]

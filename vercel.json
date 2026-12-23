@@ -4,5 +4,5 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/((?!assets/|science-fair/).*)", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/((?!assets/|science-fair/|tissue/).*)", "destination": "/index.html" }]
 }

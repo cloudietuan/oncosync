@@ -70,13 +70,13 @@ export function PatientStrip({ cohort, threshold, gene = 'APOC1', className = ''
         </svg>
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11.5px] text-muted-foreground">
-        <span>← lower {gene}</span>
-        <span className="inline-flex items-center gap-3">
+        <span className="order-1">← lower {gene}</span>
+        <span className="order-3 sm:order-2 inline-flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-foreground/70" />died</span>
           <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full border-[1.5px] border-foreground/70" />alive at last check</span>
           <span className="inline-flex items-center gap-1.5"><i className="h-3 w-0 border-l border-dashed border-foreground/70" />cutoff</span>
         </span>
-        <span>higher {gene} →</span>
+        <span className="order-2 sm:order-3">higher {gene} →</span>
       </div>
       <p aria-live="polite" className="mt-2 min-h-[44px] rounded-2xl bg-white/70 px-4 py-2.5 text-[13px] leading-snug">
         {cur ? (

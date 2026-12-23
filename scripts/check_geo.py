@@ -1,10 +1,12 @@
-"""Independent default survival check using only Python's standard library. Add "tcga" to check the second cohort."""
+"""Independent default survival check using only Python's standard library. Add "tcga" or a cohort name like GSE71729 to check another one."""
 import json, math, statistics, sys
 from pathlib import Path
 
 days = lambda months: math.floor(months * 365.25/12 + .5)
 if "tcga" in sys.argv:
     rows = [(days(s["months"]), s["status"], s["apoc1"]) for s in json.loads(Path("src/data/tcga.json").read_text())["samples"]]
+elif len(sys.argv) > 1:
+    rows = [(days(s["months"]), s["status"], s["apoc1"]) for c in json.loads(Path("src/data/cohorts.json").read_text()) if c["id"]==sys.argv[1] for s in c["samples"]]
 else:
     raw = json.loads(Path("src/data/geo.json").read_text())
     xs = next(g["values"] for g in raw["genes"] if g["symbol"] == "APOC1")

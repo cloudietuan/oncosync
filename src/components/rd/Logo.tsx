@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * OncoSync mark: a DNA double helix, drawn live on a canvas so it can turn in 3D.
+ * OncoSync mark: DNA bent into an O, plus the straight helix, both drawn live on a canvas so they can turn.
  * Idle: slow turn. Hover: speeds up. Click: spin burst. Drag (interactive): twist it by hand.
  * Reduced motion: a still frame.
  */
@@ -56,10 +56,44 @@ export function drawHelix(ctx: CanvasRenderingContext2D, size: number, phase: nu
   for (const s of segs) s.draw(ctx);
 }
 
+/**
+ * The mark: the same double helix bent round into an O. Two strands weave over and under each other,
+ * and the dark edge on each one keeps the crossings readable at small sizes.
+ */
+export function drawRing(ctx: CanvasRenderingContext2D, size: number, phase: number, opts: { twists?: number; radius?: number; amp?: number; width?: number; rungs?: boolean; bg?: number[]; edge?: number } = {}) {
+  const { twists = 3, radius = 17.5, amp = 5, width = 5.6, rungs = false, bg = BG, edge = 2.4 } = opts;
+  const k = size / 64, c = 32 * k, N = twists * (size > 80 ? 60 : 28);
+  const pt = (i: number, s: 1 | -1) => {
+    const a = (i / N) * Math.PI * 2 - Math.PI / 2, th = twists * a + phase * 1.4 + (s < 0 ? Math.PI : 0), r = (radius + amp * Math.sin(th)) * k;
+    const turn = a + phase * 0.22;
+    return { x: c + Math.cos(turn) * r, y: c + Math.sin(turn) * r, d: Math.cos(th) };
+  };
+  const segs: Seg[] = [];
+  for (const s of [1, -1] as const) for (let i = 0; i < N; i++) {
+    const p = pt(i - 0.15, s), q = pt(i + 1.15, s), m = pt(i + 0.5, s), f = (m.d + 1) / 2, col = mix(bg, s > 0 ? LIME : WHITE, 0.42 + 0.58 * f), w = width * k * (0.74 + 0.3 * f);
+    // Edge first, then colour, both sorted by depth, so the front strand cuts a clean gap in the back one.
+    if (edge) segs.push({ d: m.d - 0.22, draw: g => { g.strokeStyle = rgba(bg); g.lineCap = 'butt'; g.lineWidth = w + edge * k; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); } });
+    segs.push({ d: m.d, draw: g => { g.strokeStyle = rgba(col); g.lineCap = 'round'; g.lineWidth = w; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); } });
+  }
+  if (rungs) for (let i = 0; i < N; i += N / twists / 4) {
+    const p = pt(i, 1), q = pt(i, -1);
+    segs.push({ d: -2, draw: g => { g.strokeStyle = rgba(WHITE, 0.3); g.lineWidth = width * k * 0.3; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); } });
+  }
+  segs.sort((p, q) => p.d - q.d);
+  for (const s of segs) s.draw(ctx);
+}
+
+type Painter = (ctx: CanvasRenderingContext2D, size: number, phase: number) => void;
+/** Few twists when tiny so it still reads, more when there is room. */
+export const markPainter = (size: number): Painter => size < 60
+  ? (c, s, p) => drawRing(c, s, p, { twists: 3, radius: 17, amp: 5.2, width: 6 })
+  : (c, s, p) => drawRing(c, s, p, { twists: 5, radius: 21, amp: 5, width: 4, rungs: true, edge: 1.6 });
+const smallMark = markPainter(36);
+
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Live helix canvas. `interactive` turns on drag-to-twist and a grab cursor. */
-export function Helix({ size, interactive = false, idle = 0.7, opts, className = '', label }: { size: number; interactive?: boolean; idle?: number; opts?: Parameters<typeof drawHelix>[3]; className?: string; label?: string }) {
+export function Helix({ size, interactive = false, idle = 0.7, opts, painter, className = '', label }: { size: number; /** Draws something other than the straight helix, for example the ring mark. */ painter?: Painter; interactive?: boolean; idle?: number; opts?: Parameters<typeof drawHelix>[3]; className?: string; label?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current; if (!cv) return;
@@ -70,7 +104,7 @@ export function Helix({ size, interactive = false, idle = 0.7, opts, className =
     cv.width = size * dpr; cv.height = size * dpr; ctx.scale(dpr, dpr);
     let phase = 0.9, vel = idle, target = idle, raf = 0, last = performance.now(), visible = true;
     let drag: { x: number; t: number } | null = null;
-    const paint = () => { ctx!.clearRect(0, 0, size, size); drawHelix(ctx!, size, phase, opts); };
+    const paint = () => { ctx!.clearRect(0, 0, size, size); if (painter) painter(ctx!, size, phase); else drawHelix(ctx!, size, phase, opts); };
     paint();
     if (reduced()) return;
     const host = (cv.closest('.rd-brand, a, button') as HTMLElement | null) ?? cv;
@@ -104,7 +138,7 @@ export function Helix({ size, interactive = false, idle = 0.7, opts, className =
       host.removeEventListener('pointerenter', enter); host.removeEventListener('pointerleave', leave); host.removeEventListener('click', click);
       cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up);
     };
-  }, [size, interactive, idle, opts]);
+  }, [size, interactive, idle, opts, painter]);
   return (
     <canvas ref={ref} style={{ width: size, height: size, touchAction: interactive ? 'pan-y' : undefined }}
       className={`${interactive ? 'cursor-grab active:cursor-grabbing' : ''} ${className}`}
@@ -112,11 +146,11 @@ export function Helix({ size, interactive = false, idle = 0.7, opts, className =
   );
 }
 
-/** Brand mark: dark rounded tile with a warm glow and the live helix. */
+/** Brand mark: dark rounded tile with a warm glow and the live DNA ring. */
 export const LogoMark = ({ size = 36, className = '' }: { size?: number; className?: string }) => (
   <span className={`rd-logo relative inline-grid place-items-center shrink-0 overflow-hidden ${className}`} style={{ width: size, height: size, borderRadius: size * 0.3 }} aria-hidden="true">
     <span className="rd-logo-glow absolute inset-0" />
-    <Helix size={size} className="relative" />
+    <Helix size={size} painter={smallMark} className="relative" />
   </span>
 );
 

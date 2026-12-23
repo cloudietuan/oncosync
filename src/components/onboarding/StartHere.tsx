@@ -371,8 +371,8 @@ const StartHere = ({ onOpenWorkspace }: { onOpenWorkspace?: () => void }) => {
       <div className="grid gap-4 lg:grid-cols-12">
         <section aria-label="Welcome" className="rd-blob rd-blob-aurora rounded-[28px] p-6 md:p-8 lg:col-span-8 text-white relative overflow-hidden min-h-[260px] flex flex-col justify-between gap-6">
           <span className="rd-chip self-start"><span className="rd-chip-dot" aria-hidden="true">1</span> Sample research workspace</span>
-          <GlassOrb size={150} className="absolute right-6 top-6 hidden sm:block" />
-          <div className="relative max-w-xl sm:pr-40 lg:pr-24 xl:pr-0">
+          <GlassOrb size={150} className="absolute right-6 top-6 hidden sm:block lg:hidden xl:block" />
+          <div className="relative max-w-xl sm:pr-40 lg:pr-0 xl:pr-32">
             <h2 className="rd-display text-[30px] sm:text-[40px] leading-[1.08]">One useful task in about a minute. <span className="text-white/75">No sign-in.</span></h2>
             <p className="mt-3 text-[14.5px] text-white/85 max-w-lg">Pick your role below. Real survival data is public NCBI GEO. Every person, dose and study record is fictional and marked that way.</p>
           </div>
@@ -407,7 +407,7 @@ const StartHere = ({ onOpenWorkspace }: { onOpenWorkspace?: () => void }) => {
           <h2 id="role-title" className="rd-display text-[28px] tracking-tight">Pick <span className="text-foreground/40">your role</span></h2>
           <p className="text-[12px] text-muted-foreground flex items-center gap-1"><KeyRound size={12} aria-hidden="true" /> Demo switch only. Real roles come from your institution's sign-in.</p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3" role="radiogroup" aria-label="Role">
+        <div className="grid gap-4 xl:grid-cols-3" role="radiogroup" aria-label="Role">
           {ROLES.map((r, idx) => {
             const active = role === r.id;
             const finished = !!state.finishedAt[r.id];
@@ -442,8 +442,8 @@ const StartHere = ({ onOpenWorkspace }: { onOpenWorkspace?: () => void }) => {
         </section>
       )}
 
-      <div className="flex flex-col sm:flex-row gap-2 sm:items-center rounded-[28px] sm:rounded-full bg-white/60 border border-white backdrop-blur-xl p-2 sm:pl-5">
-        <span className="text-[12.5px] text-muted-foreground sm:mr-auto" aria-live="polite">
+      <div className="flex flex-col lg:flex-row gap-2 lg:items-center rounded-[28px] lg:rounded-full bg-white/60 border border-white backdrop-blur-xl p-2 lg:pl-5">
+        <span className="text-[12.5px] text-muted-foreground max-lg:px-3 max-lg:pt-2 lg:mr-auto" aria-live="polite">
           {state.updatedAt ? `Saved in this browser at ${time(state.updatedAt)}.` : 'Progress saves automatically in this browser.'}
         </span>
         <button type="button" className="vax-btn-ghost min-h-[44px]" onClick={reset}><RotateCcw size={14} aria-hidden="true" /> Start over</button>

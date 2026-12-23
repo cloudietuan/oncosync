@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { geoSummary as geo } from '@/data/gse62452';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -5,20 +6,22 @@ import {
   ArrowDown, ArrowRight, ArrowUpRight, BarChart3, BookOpenText, ClipboardList, Lock, TriangleAlert,
   type LucideIcon,
 } from 'lucide-react';
-import { LandingKMResult, LandingDownloads, SecondGroupResult } from '@/components/landing/LandingKMText';
+import { LandingKMResult, LandingDownloads, OtherGroupsResult } from '@/components/landing/LandingKMText';
 import { DEFAULT_KM_CONFIG, kmToParams } from '@/lib/figureConfig';
 import { DATASETS } from '@/data/provenance';
-import { LogoMark, Wordmark, HelixOrb } from '@/components/rd/Logo';
-import { usePointerFX, ScrollProgress } from '@/components/rd/Interact';
+import { LogoMark, Wordmark } from '@/components/rd/Logo';
+import { Backdrop, LightField } from '@/components/rd/LightField';
+import { StoryOpening, useOpening } from '@/components/landing/StoryOpening';
+import { usePointerFX, ScrollProgress, TopFade } from '@/components/rd/Interact';
 import { Storyline } from '@/components/landing/Storyline';
-import { PATIENTS_CHECKED } from '@/components/landing/groups';
-import { tcgaSummary as tcga } from '@/data/tcga';
+import { TeamPhoto } from '@/components/landing/TeamPhoto';
+import { GROUPS, PATIENTS_CHECKED } from '@/components/landing/groups';
 
 const exampleHref = `/app?${new URLSearchParams({ tab: '3', ...kmToParams(DEFAULT_KM_CONFIG) }).toString()}`;
 
 const limitations = [
   `Source: ${DATASETS.gse62452.name}. Of ${geo.tumors} tumours, ${geo.eligible} have complete follow-up (${geo.events} events and ${geo.censored} censored).`,
-  `Second source: ${DATASETS.tcga.name}, ${tcga.eligible} confirmed ductal tumours (${tcga.events} events and ${tcga.censored} censored). The two groups are never pooled because APOC1 was measured on different scales.`,
+  `Five more sources with ${PATIENTS_CHECKED - geo.eligible} patients: ${GROUPS.slice(1).map(g => g.source).join(', ')}. Patients are never pooled because APOC1 was measured on a different scale in each study.`,
   'Adjacent tissue does not contribute to survival estimates. These observational cohorts cannot measure vaccine efficacy.',
   'The median split is one exploratory cutpoint. Other cutpoints change the result and p-values are not adjusted for cutpoint selection.',
   'The Qβ VLP vaccine is a concept that has never been built or tested. Nothing here measures a vaccine effect.',
@@ -46,7 +49,7 @@ const SectionHead = ({ n, title, sub, id }: { n: string; title: string; sub?: st
 );
 
 const Step = ({ n, id, title, icon: Icon, children, wide = false }: { n: number; id: string; title: string; icon: LucideIcon; children: React.ReactNode; wide?: boolean }) => (
-  <motion.section {...reveal} transition={{ ...reveal.transition, delay: n * 0.06 }} aria-labelledby={id} className={`rd-glass rd-lift rounded-[28px] p-6 sm:p-7 ${wide ? 'md:col-span-2' : ''}`}>
+  <motion.section {...reveal} transition={{ ...reveal.transition, delay: n * 0.06 }} aria-labelledby={id} className={`rd-glass rd-lift min-w-0 rounded-[28px] p-6 sm:p-7 ${wide ? 'md:col-span-2' : ''}`}>
     <div className="flex items-center justify-between gap-3">
       <span className="rd-chip !pl-1.5"><span className="rd-chip-dot">{n}</span>Step {n}</span>
       <span className="grid h-10 w-10 place-items-center rounded-full bg-white/80" aria-hidden="true"><Icon size={17} strokeWidth={1.75} /></span>
@@ -58,9 +61,18 @@ const Step = ({ n, id, title, icon: Icon, children, wide = false }: { n: number;
 
 const Landing = () => {
   usePointerFX();
+  const { showing, guest, enter, replay } = useOpening();
+  const [run, setRun] = useState(0);
+  const page = useRef<HTMLDivElement>(null);
+  // Keep keyboards and screen readers inside the opening while it covers the page.
+  useEffect(() => { page.current?.toggleAttribute('inert', showing); }, [showing]);
   return (
-  <div className="rd-stage min-h-screen text-foreground overflow-x-clip">
+  <>
+  {showing && <StoryOpening guest={guest} onEnter={enter} />}
+  <div ref={page} className="rd-stage min-h-screen text-foreground overflow-x-clip">
+    <Backdrop />
     <ScrollProgress />
+      <TopFade />
     <a href="#main-content" className="sr-only-focusable fixed left-2 top-2 z-[200] rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background">
       Skip to content
     </a>
@@ -81,34 +93,23 @@ const Landing = () => {
     </header>
 
     <main id="main-content" className="px-3 sm:px-5">
-      {/* Opening */}
-      <section aria-labelledby="hero-title" className="max-w-6xl mx-auto pt-8 sm:pt-12">
-        <motion.div {...reveal} className="rd-blob rd-blob-aurora relative flex min-h-[460px] flex-col p-6 sm:min-h-[540px] sm:p-12">
-          <div className="flex items-start justify-between gap-4">
-            <p className="rd-chip !pl-4 !bg-white/20 !border-white/30 !text-white">The story</p>
-            <HelixOrb size={130} className="hidden sm:grid" />
+      {/* The three of us */}
+      <section aria-labelledby="hero-title" className="mx-auto grid max-w-6xl items-center gap-10 pt-12 sm:pt-16 lg:min-h-[calc(100svh-92px)] lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:pt-6">
+        <div className="px-1">
+          {guest && <p className="lux-hand mb-3 text-[44px] leading-none sm:text-[56px]">For {guest},</p>}
+          <h1 id="hero-title" className="rd-display text-[46px] sm:text-[68px] lg:text-[76px]">Three of us.<br />Four science fairs.</h1>
+          <p className="mt-6 max-w-[46ch] text-[17px] leading-relaxed text-muted-foreground">
+            We're Anthony, Joshua and John. We built a solar tracker, a car that drives itself and a keyboard that makes electricity. Then we tried something in cancer research. This is how it went, year by year.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a href="#grade-9" className="rd-pill-dark min-h-[52px] justify-center px-7 text-[15px]">Start in 9th grade <ArrowDown size={16} aria-hidden="true" /></a>
+            <a href="#study-brief" className="rd-pill-light min-h-[52px] justify-center px-7 text-[15px]">Just the research</a>
           </div>
-          <h1 id="hero-title" className="rd-display mt-auto pt-10 max-w-[14ch] text-[44px] sm:text-[72px] lg:text-[84px]">
-            Four science fairs, from a solar panel to APOC1.
-          </h1>
-          <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-            <p className="max-w-[46ch] text-[16px] leading-relaxed text-white/90">
-              I'm John. OncoSync started as my senior science fair project, but it took three other projects to get there.
-              <span className="mt-3 block font-medium text-white">The short answer: I checked {PATIENTS_CHECKED} patients in two groups and didn't find a clear link between APOC1 and survival.</span>
-            </p>
-            <div className="flex shrink-0 flex-col gap-3">
-              <a href="#grade-9" className="rd-pill-dark !bg-white !text-[var(--rd-ink)] min-h-[48px] justify-center px-6 text-[15px]">
-                Start in 9th grade <ArrowDown size={16} aria-hidden="true" />
-              </a>
-              <a href="#now" className="rd-pill-light !border-white/40 !bg-white/15 !text-white min-h-[48px] justify-center px-6 text-[15px]">
-                Skip to the result
-              </a>
-            </div>
-          </div>
-        </motion.div>
+        </div>
+        <TeamPhoto hold={showing} />
       </section>
 
-      <Storyline exampleHref={exampleHref} />
+      <Storyline key={run} exampleHref={exampleHref} />
 
       {/* Study brief: question, one result, limitations, methods */}
       <section id="study-brief" aria-labelledby="brief-title" className="scroll-mt-24 max-w-6xl mx-auto pt-24 sm:pt-36 pb-16">
@@ -116,7 +117,7 @@ const Landing = () => {
         <div className="grid md:grid-cols-2 gap-4 sm:gap-5">
           <Step n={1} id="brief-question" title="Question" icon={ClipboardList}>
             <p>
-              In two public pancreatic ductal adenocarcinoma cohorts (NCBI GEO GSE62452 and TCGA-PAAD), does higher APOC1 go with shorter overall survival? This is a
+              In six public pancreatic ductal adenocarcinoma cohorts, does higher APOC1 go with shorter overall survival? This is a
               first screen before considering APOC1 as a vaccine target. The vaccine itself (APOC1 epitopes on Qβ virus-like particles) has not been
               made or tested.
             </p>
@@ -124,9 +125,9 @@ const Landing = () => {
 
           <Step n={2} id="brief-result" title="The result" icon={BarChart3}>
             <LandingKMResult />
-            <SecondGroupResult />
+            <OtherGroupsResult />
             <p className="text-[14px]">
-              Both use the same documented default settings. This is exploratory, not evidence for or against
+              All six use the same documented default settings. This is exploratory, not evidence for or against
               APOC1 as a vaccine target.{' '}
               <Link to={exampleHref} className="font-medium text-foreground underline underline-offset-2">Open the first group in the workspace</Link> to change the cutoff and see the Cox model.
             </p>
@@ -159,6 +160,19 @@ const Landing = () => {
       </section>
     </main>
 
+    <section aria-labelledby="thanks-title" className="px-3 pb-6 sm:px-5">
+      <div className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-[32px] bg-[#120E10] px-6 py-14 text-center text-white sm:py-20">
+        <LightField look="horizon" className="-z-[2]" />
+        <span aria-hidden="true" className="absolute inset-0 -z-[1] bg-[radial-gradient(closest-side,rgba(18,14,16,.88),rgba(18,14,16,.5))]" />
+        <h2 id="thanks-title" className="rd-display mx-auto max-w-[18ch] text-[28px] sm:text-[46px]">Thanks for reading{guest && `, ${guest.replace(/ /g, '\u00a0')}`}.</h2>
+        <p className="lux-hand mt-5 text-[44px] leading-tight text-[var(--rd-lime)] sm:text-[62px]">Anthony, Joshua and John</p>
+        <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+          <Link to="/app?tab=0" className="rd-pill-light inline-flex min-h-[52px] items-center justify-center gap-2 !bg-white px-7 text-[15px] !text-[var(--rd-ink)]">Open the app <ArrowRight size={16} aria-hidden="true" /></Link>
+          <button type="button" onClick={() => { window.history.replaceState(window.history.state, '', window.location.pathname); setRun(n => n + 1); replay(); }} className="rd-pill-light inline-flex min-h-[52px] items-center justify-center !border-white/25 !bg-white/10 px-7 text-[15px] !text-white">Close the doors and start over</button>
+        </div>
+      </div>
+    </section>
+
     <footer className="px-3 sm:px-5 pb-8">
       <div className="max-w-6xl mx-auto rd-glass !rounded-[28px] px-5 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-[13px] text-muted-foreground">
         <div className="flex items-center gap-2.5">
@@ -169,12 +183,13 @@ const Landing = () => {
           <Lock size={13} aria-hidden="true" className="shrink-0" />
           <span>Data:{' '}
             <a className="underline underline-offset-2" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE62452" target="_blank" rel="noreferrer">NCBI GEO GSE62452</a>;
-            Yang S, et al. Cancer Res. 2016;76(13):3838–50. And{' '}
-            <a className="underline underline-offset-2" href={DATASETS.tcga.source} target="_blank" rel="noreferrer">TCGA-PAAD via cBioPortal</a>.</span>
+            Yang S, et al. Cancer Res. 2016;76(13):3838–50.{' '}
+            {GROUPS.slice(1).map(g => <a key={g.key} className="mr-1.5 underline underline-offset-2" href={DATASETS[g.key].source} target="_blank" rel="noreferrer">{g.source}</a>)}</span>
         </p>
       </div>
     </footer>
   </div>
+  </>
 );
 };
 

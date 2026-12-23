@@ -1,9 +1,9 @@
-import { Database, FlaskConical, Lightbulb, Upload, VenetianMask } from 'lucide-react';
+import { Database, FlaskConical, Lightbulb, Microscope, Upload, VenetianMask } from 'lucide-react';
 import { DATASETS, type DatasetKey } from '@/data/provenance';
 
-export type DataKind = 'geo' | 'simulated' | 'hypothetical' | 'user' | 'fictional';
+export type DataKind = 'geo' | 'hpa' | 'cohorts' | 'simulated' | 'hypothetical' | 'user' | 'fictional';
 
-export const KIND_TO_DATASET: Record<DataKind, DatasetKey> = { geo: 'gse62452', simulated: 'simulated', hypothetical: 'hypothetical', user: 'user', fictional: 'fictional' };
+export const KIND_TO_DATASET: Record<DataKind, DatasetKey> = { geo: 'gse62452', hpa: 'hpa', cohorts: 'tcga', simulated: 'simulated', hypothetical: 'hypothetical', user: 'user', fictional: 'fictional' };
 
 const config: Record<DataKind, { label: string; className: string; Icon: typeof Database; title: string }> = {
   geo: {
@@ -11,6 +11,18 @@ const config: Record<DataKind, { label: string; className: string; Icon: typeof 
     className: 'vax-badge-blue rd-badge-observed',
     Icon: Database,
     title: 'Public expression and follow-up from NCBI GEO GSE62452. See Methods & Sources.',
+  },
+  cohorts: {
+    label: 'Five public studies',
+    className: 'vax-badge-blue rd-badge-observed',
+    Icon: Database,
+    title: 'Public APOC1 expression and follow-up from TCGA, GEO and ArrayExpress. See Methods & Sources.',
+  },
+  hpa: {
+    label: 'Human Protein Atlas',
+    className: 'vax-badge-blue rd-badge-observed',
+    Icon: Microscope,
+    title: 'Real stained tumour photos and pathologist readings from the Human Protein Atlas. See Methods & Sources.',
   },
   simulated: {
     label: 'Simulated demo data',
@@ -50,7 +62,7 @@ const DataBadge = ({ kind, className = '' }: DataBadgeProps) => {
   return (
     <span className={`${cls} gap-1 whitespace-nowrap ${className}`} title={`${title} Release: ${d.release}${d.date !== 'n/a' ? ` (${d.date})` : ''}.`}>
       <Icon size={12} aria-hidden="true" />
-      {kind === 'geo' && <span className="opacity-80">Observed ·</span>}
+      {(kind === 'geo' || kind === 'cohorts') && <span className="opacity-80">Observed ·</span>}
       <span>{label}</span>
     </span>
   );

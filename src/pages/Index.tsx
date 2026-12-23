@@ -8,6 +8,7 @@ import DataBadge, { KIND_TO_DATASET, type DataKind } from '@/components/vax/Data
 import ProvenanceLabel from '@/components/vax/ProvenanceLabel';
 import { ChartSkeleton } from '@/components/vax/ChartSkeleton';
 import { Rail, BottomBar, Brand, NAV } from '@/components/rd/Nav';
+import { Backdrop } from '@/components/rd/LightField';
 import { usePointerFX, ScrollProgress, CommandMenu, NextUp } from '@/components/rd/Interact';
 import {
   GSE62452_GENES, GSE62452_SAMPLES, GSE62452_EXPR, GSE62452_CLIN,
@@ -16,16 +17,19 @@ import {
 
 // Screens are code-split so the dashboard loads without the analysis bundle.
 const Analysis = lazy(() => import('@/components/vax/Analysis'));
+const TissueScreen = lazy(() => import('@/components/tissue/TissueScreen'));
 const MethodsSources = lazy(() => import('@/components/vax/MethodsSources'));
 const StartHere = lazy(() => import('@/components/onboarding/StartHere'));
 
+export const TISSUE_TAB = 2;
 export const METHODS_TAB = 10;
 export const START_TAB = 11;
 const LAST_TAB_KEY = 'oncosync-last-tab';
 
-/** Four screens. IDs match the old app so links like ?tab=3 keep working. */
+/** Five screens. IDs match the old app so links like ?tab=3 keep working. */
 const TABS: Record<number, { title: string; lead?: string; desc: string; data?: DataKind[] }> = {
   0: { title: 'Does APOC1', lead: 'predict survival?', desc: 'Comparing survival for pancreatic cancer patients with high and low APOC1, using public data from NCBI GEO.', data: ['geo'] },
+  2: { title: 'Is there APOC1', lead: 'in this tissue?', desc: 'Real tumour photos stained for APOC1. Move the lens to pull the stain out, or bring your own slide.', data: ['hpa'] },
   3: { title: 'Survival by', lead: 'APOC1 level', desc: 'Kaplan-Meier, log-rank and Cox models on 65 tumours from GSE62452.', data: ['geo'] },
   10: { title: 'Methods', lead: '& sources', desc: 'Where the data come from, how the statistics work, and what this cannot tell you.' },
   11: { title: 'Practice', lead: 'workspace', desc: 'A practice workspace with made-up records. Pick a role and finish one task in about a minute.' },
@@ -75,6 +79,7 @@ const Index = () => {
 
   return (
     <div className="rd-stage min-h-screen text-foreground">
+      <Backdrop />
       <ScrollProgress />
       <a href="#main-content" className="sr-only-focusable fixed left-2 top-2 z-[200] rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background">Skip to content</a>
 
@@ -116,6 +121,7 @@ const Index = () => {
               <Suspense fallback={<ModuleFallback />}>
                 {tab === 0 && <Overview setTab={setTab} />}
                 {tab === 3 && <Analysis expr={expr} setExpr={setExpr} clin={clin} setClin={setClin} />}
+                {tab === TISSUE_TAB && <TissueScreen />}
                 {tab === METHODS_TAB && <MethodsSources />}
                 {tab === START_TAB && <StartHere onOpenWorkspace={() => setTab(0)} />}
               </Suspense>

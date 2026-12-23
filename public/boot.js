@@ -5,8 +5,11 @@
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var seen = false;
   try { seen = sessionStorage.getItem('oncosync-boot') === '1'; sessionStorage.setItem('oncosync-boot', '1'); } catch (e) { /* private mode */ }
+  // The story page has its own opening, so don't make people sit through two.
+  var doors = false;
+  try { doors = location.pathname.replace(/\/$/, '') === '/about' && !location.hash && sessionStorage.getItem('oncosync-doors') !== '1'; } catch (e) { /* private mode */ }
   // The full build plays once per visit. After that the screen only stays for as long as loading really takes.
-  var BUILD = 1500, minTime = calm || seen ? 0 : BUILD + 350;
+  var BUILD = 1500, minTime = calm || seen || doors ? 0 : BUILD + 350;
   var high = +el.dataset.high, low = +el.dataset.low, total = high + low;
   var canvas = el.querySelector('canvas'), count = el.querySelector('b'), g = canvas.getContext('2d');
   var W = 560, H = 220, dpr = Math.min(window.devicePixelRatio || 1, 2);

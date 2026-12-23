@@ -52,37 +52,50 @@ describe('Landing', () => {
   it('is the story page: one h1, five chapters, named team photo and the study brief', async () => {
     render(<MemoryRouter><Landing /></MemoryRouter>);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/APOC1/);
-    expect(screen.getByText(/started as my senior science fair project/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/Three of us/);
+    expect(screen.getByText(/We're Anthony, Joshua and John/)).toBeInTheDocument();
     const brief = screen.getAllByRole('link', { name: /Study brief/ });
     expect(brief.some(a => a.getAttribute('href') === '#study-brief')).toBe(true);
-    const explore = screen.getByRole('link', { name: /Explore example/ });
-    expect(explore.getAttribute('href')).toMatch(/tab=3/);
-    expect(explore.getAttribute('href')).toMatch(/gene=APOC1/);
     for (const name of ['Question', 'The result', 'Limitations', 'Methods and downloads']) {
       expect(screen.getByRole('heading', { level: 3, name })).toBeInTheDocument();
     }
-    expect(screen.getByRole('list', { name: /Science fair projects/ }).children).toHaveLength(5);
+    expect(screen.getByText(/log-rank χ²/)).toBeInTheDocument();
     expect(screen.getByText(/Left to right: Anthony Zhu, Joshua John, John Vu/)).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: /Story chapters/ }).querySelectorAll('a')).toHaveLength(5);
-    fireEvent.click(screen.getByRole('button', { name: 'Press key A' }));
-    expect(screen.getByText('1.00')).toBeInTheDocument();
+    expect(screen.getByAltText(/ISEF 2023 booth/)).toBeInTheDocument();
+    expect(screen.queryByText(/Science Fair Club/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'Start in 9th grade' }).getAttribute('href')).toBe('#grade-9');
+
+    // One year at a time, picked from five doors
+    const year = (name: RegExp) => fireEvent.click(screen.getByRole('tab', { name }));
+    const chosen = (name: RegExp) => expect(screen.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getAllByRole('tab')).toHaveLength(5);
+    chosen(/Freshman/);
     expect(screen.getByText(/advanced to ISEF/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Skip to the result' }).getAttribute('href')).toBe('#now');
-    expect(screen.getByText(/didn't find a clear link/)).toBeInTheDocument();
+    year(/Sophomore/);
+    expect(screen.queryByText(/advanced to ISEF/)).toBeNull();
     expect(screen.queryByRole('button', { name: /Eco-Drive poster/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Take the car apart/ }));
     expect(screen.getByRole('button', { name: /Eco-Drive poster/ })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /Group 2: hazard ratio 0.79/ })).toBeInTheDocument();
-    expect(screen.queryByText(/Science Fair Club/)).toBeNull();
+    year(/Junior/);
+    fireEvent.click(screen.getByRole('button', { name: 'Press key A' }));
+    expect(screen.getByText('1.00')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Next, senior year/ }));
+    chosen(/Senior/);
+    fireEvent.click(screen.getByRole('button', { name: /See the poster/ }));
     expect(screen.getByRole('link', { name: /Read the data book/ }).getAttribute('href')).toMatch(/science-fair\/oncosync-data-book\.pdf$/);
     expect(screen.getByRole('button', { name: /poster full size/ })).toBeInTheDocument();
-    expect(screen.getByAltText(/ISEF 2023 booth/)).toBeInTheDocument();
-    expect(screen.getByText(/log-rank χ²/)).toBeInTheDocument();
-    // Hero KM figure (lazy) renders its legend and risk table
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Senior/ }), { key: 'ArrowRight' });
+    chosen(/After the fair/);
+    const explore = screen.getByRole('link', { name: /Try it in the app/ });
+    expect(explore.getAttribute('href')).toMatch(/tab=3/);
+    expect(explore.getAttribute('href')).toMatch(/gene=APOC1/);
+    expect(screen.getByText(/None of them shows a clear link/)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Group 2 · TCGA-PAAD: hazard ratio 0.79/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /See the survival curves/ }));
+    // KM figure (lazy) renders its legend and risk table
     expect(await screen.findByTestId('km-legend')).toBeInTheDocument();
     expect(screen.getByText(/Number at risk/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Group 2/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Group 2/ }));
     expect(await screen.findByText(/High APOC1 \(n=76\)/)).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /methods/i }).length).toBeGreaterThan(0);
   });

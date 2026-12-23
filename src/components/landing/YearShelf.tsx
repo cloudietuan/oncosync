@@ -1,0 +1,34 @@
+import { useRef, type KeyboardEvent } from 'react';
+import { ArrowDown } from 'lucide-react';
+
+export type ShelfYear = { id: string; num: string; label: string; year: string; short: string; img?: string; tone: string; at?: string };
+
+/** Five doors in a row, one for each year. The one you pick swings wide and its story is underneath. */
+export function YearShelf({ years, value, onPick, onRead }: { years: readonly ShelfYear[]; value: number; onPick: (i: number) => void; onRead: () => void }) {
+  const row = useRef<HTMLDivElement>(null);
+  const keys = (e: KeyboardEvent) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    const to = e.key === 'Home' ? 0 : e.key === 'End' ? years.length - 1 : step ? (value + step + years.length) % years.length : -1;
+    if (to < 0) return;
+    e.preventDefault(); onPick(to);
+    row.current?.querySelectorAll<HTMLElement>('[role=tab]')[to]?.focus({ preventScroll: true });
+  };
+  return (
+    <div className="relative">
+      <div ref={row} role="tablist" aria-label="Pick a year" onKeyDown={keys} className="shelf">
+        {years.map((y, i) => {
+          const on = i === value;
+          return (
+            <button key={y.id} type="button" role="tab" id={`tab-${y.id}`} aria-selected={on} aria-controls="year-story" tabIndex={on ? 0 : -1}
+              aria-label={`${y.label}, ${y.year}: ${y.short}`} onClick={() => (on ? onRead() : onPick(i))} className={`shelf-door ${y.tone}`}>
+              {y.img && <img src={`${import.meta.env.BASE_URL}science-fair/${y.img}`} alt="" decoding="async" style={{ objectPosition: y.at }} />}
+              <span className="shelf-num rd-dot">{y.num}</span>
+              <span className="shelf-name">{y.short}</span>
+              <span className="shelf-open"><span className="block text-[14px] text-white/85">{y.label}, {y.year}</span><span className="mt-1 flex items-end justify-between gap-3 text-[30px] font-light leading-none tracking-tight sm:text-[46px]">{y.short}<ArrowDown size={26} strokeWidth={1.5} className="shrink-0" /></span></span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

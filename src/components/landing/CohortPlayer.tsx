@@ -85,7 +85,7 @@ export function CohortPlayer({ r }: { r: KMFigureData }) {
   }, [playing, maxT]);
   useEffect(() => { if (playing && t >= maxT) setPlaying(false); }, [playing, t, maxT]);
 
-  const g = useMemo<Geo>(() => { const rowH = Math.min(w < 560 ? 5 : 6, 440 / rows.length); const top = 8; return { w, padL: w < 560 ? 34 : 46, maxT, rowH, top, kmTop: top + rows.length * rowH + 44, kmH: w < 560 ? 150 : 210 }; }, [w, maxT, rows.length]);
+  const g = useMemo<Geo>(() => { const rowH = Math.min(w < 560 ? 5 : 6, (rows.length > 200 ? 620 : 440) / rows.length); const top = 8; return { w, padL: w < 560 ? 34 : 46, maxT, rowH, top, kmTop: top + rows.length * rowH + 44, kmH: w < 560 ? 150 : 210 }; }, [w, maxT, rows.length]);
   const H = g.kmTop + g.kmH + 26, cutY = g.top + k * g.rowH + 7, headX = xOf(g, t);
   const nearest = useCallback((want: number) => splits.reduce((b, s, i) => (Math.abs(s.k - want) < Math.abs(splits[b].k - want) ? i : b), 0), [splits]);
   const dragCut = (e: PointerEvent) => { if (!dragging.current) return; const b = svg.current!.getBoundingClientRect(); setSi(nearest(Math.round((e.clientY - b.top - g.top - 7) / g.rowH))); };

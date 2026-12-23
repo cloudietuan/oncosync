@@ -43,7 +43,7 @@ export const KMSpark = ({ chart, tall = false }: { chart: { t: number; high: num
         ))}
       </div>
       <p aria-hidden="true" className="ml-8 mt-1 flex justify-between text-[10px] text-muted-foreground"><span>0 mo</span><span>share alive over time →</span><span>{Math.round(tMax / 30.44)} mo</span></p>
-      <p aria-hidden="true" className="ml-8 mt-1 h-4 text-[11.5px] tabular-nums text-foreground/80">
+      <p aria-hidden="true" className="ml-8 mt-1 min-h-[34px] text-[11.5px] leading-[17px] tabular-nums text-foreground/80">
         {hx != null ? `Month ${Math.round((hx * tMax) / 30.44)}: high ${pct(pt.high)} alive · low ${pct(pt.low)} alive` : 'Hover or drag across the curves'}
       </p>
     </div>
@@ -147,7 +147,7 @@ const Overview = ({ setTab }: OverviewProps) => {
           `${geo.eligible} patients is a small cohort. One dataset cannot settle this either way.`,
         ]} /></RevealItem>
         <RevealItem>
-          <section aria-labelledby="ov-concept" className="rd-blob rd-blob-dusk rd-lift h-full p-5 sm:p-6 relative min-h-[240px]">
+          <section aria-labelledby="ov-concept" className="rd-blob rd-blob-dusk rd-lift h-full p-5 pb-[112px] sm:p-6 sm:pb-[112px] relative min-h-[240px]">
             <p className="rd-chip !bg-white/15 !border-white/25 !text-white"><span className="rd-chip-dot">!</span>Concept only</p>
             <h2 id="ov-concept" className="mt-4 text-[20px] font-medium leading-snug max-w-[16ch]">Why APOC1: a vaccine idea</h2>
             <p className="mt-2 text-[13px] text-white/80 leading-relaxed max-w-[30ch]">A Qβ virus-like particle that trains the immune system against APOC1. Never built or tested. Nothing here measures a vaccine effect.</p>
